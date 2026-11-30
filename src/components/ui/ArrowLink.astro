@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  class?: string;
+  stretched?: boolean;
+}
+
+const { href, class: className, stretched = false } = Astro.props;
+const external = /^https?:\/\//.test(href);
+---
+
+<a
+  class:list={['arrow-link', className, { 'stretched-link': stretched }]}
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+>
+  <span><slot /></span>
+  <Icon name={external ? 'external' : 'arrow-right'} size={16} />
+</a>
+
+<style>
+  .arrow-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--text-ui);
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .arrow-link span {
+    text-decoration: underline;
+    text-decoration-color: var(--underline);
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--dur-slow) var(--ease-underline);
+  }
+
+  .arrow-link :global(.icon) {
+    transition: translate var(--dur-base) var(--ease-out);
+  }
+
+  .arrow-link:hover span,
+  :global(*:hover) > .arrow-link.stretched-link span {
+    text-decoration-color: currentColor;
+  }
+
+  .arrow-link:hover :global(.icon),
+  :global(*:hover) > .arrow-link.stretched-link :global(.icon) {
+    translate: 3px 0;
+  }
+</style>

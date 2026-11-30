@@ -1,0 +1,94 @@
+---
+/**
+ * Numbered table of contents. Sticky on wide screens; src/scripts/toc.ts marks
+ * the current section (aria-current="location") and the ones already read.
+ */
+import { pad2 } from '../../lib/format';
+
+interface Props {
+  items: { id: string; label: string }[];
+  title?: string;
+}
+
+const { items, title = 'On this page' } = Astro.props;
+---
+
+<nav class="toc" aria-label={title} data-toc>
+  <p class="toc__title label">{title}</p>
+  <ol role="list">
+    {
+      items.map((item, i) => (
+        <li>
+          <a href={`#${item.id}`}>
+            <span class="toc__num">{pad2(i + 1)}</span>
+            <span>{item.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  import '../../scripts/toc';
+</script>
+
+<style>
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    align-self: start;
+  }
+
+  .toc__title {
+    margin-bottom: var(--space-3);
+  }
+
+  .toc ol {
+    border-top: 1px solid var(--line);
+  }
+
+  .toc li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .toc a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.6rem 0.25rem;
+    font-size: var(--text-small);
+    line-height: 1.35;
+    color: var(--ink-3);
+    text-decoration: none;
+    transition: color var(--dur-base) ease;
+  }
+
+  .toc__num {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+
+  .toc a:hover,
+  .toc a:global(.is-read),
+  .toc a[aria-current='location'] {
+    color: var(--ink);
+  }
+
+  .toc a[aria-current='location'] .toc__num {
+    color: var(--accent);
+  }
+
+  @media (max-width: 991.98px) {
+    .toc {
+      position: static;
+    }
+
+    .toc ol {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-5);
+    }
+  }
+</style>

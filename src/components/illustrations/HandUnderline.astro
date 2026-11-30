@@ -1,0 +1,50 @@
+---
+/** A loose clay brush stroke under a phrase. Decorative; draws on once. */
+import { getArt } from '../../illustrations';
+
+interface Props {
+  delay?: number;
+}
+
+const { delay = 900 } = Astro.props;
+const art = getArt('underline');
+---
+
+<svg
+  class="hand-underline"
+  viewBox={art.viewBox}
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  focusable="false"
+  style={`--delay: ${delay}ms`}
+>
+  {art.layers.map((layer) => <path d={layer.d} />)}
+</svg>
+
+<style>
+  .hand-underline {
+    position: absolute;
+    left: -3%;
+    bottom: -0.34em;
+    width: 106%;
+    height: 0.5em;
+    fill: var(--clay);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hand-underline {
+      animation: draw-underline 1000ms var(--ease-out) var(--delay) both;
+    }
+  }
+
+  @keyframes draw-underline {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+</style>

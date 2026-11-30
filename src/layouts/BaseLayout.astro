@@ -1,0 +1,119 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/motion.css';
+import Seo from '../components/layout/Seo.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import SiteHeader from '../components/layout/SiteHeader.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article' | 'profile';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const props = Astro.props;
+
+// Prerender same-site pages on hover (Chromium); PDFs and other files are excluded.
+const speculationRules = {
+  prerender: [
+    {
+      where: {
+        and: [{ href_matches: '/*' }, { not: { href_matches: '/assets/*' } }, { not: { href_matches: '/*.*' } }],
+      },
+      eagerness: 'moderate',
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Runs before first paint: theme + "JS available" flag. The toggle is bound
+      // here with a document-level listener so it works even if bundles fail.
+      (() => {
+        const root = document.documentElement;
+        const media = matchMedia('(prefers-color-scheme: dark)');
+        const stored = () => {
+          try {
+            const t = localStorage.getItem('theme');
+            return t === 'light' || t === 'dark' ? t : null;
+          } catch {
+            return null;
+          }
+        };
+        const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : media.matches);
+        const sync = () => {
+          for (const b of document.querySelectorAll('[data-theme-toggle]')) b.setAttribute('aria-pressed', String(isDark()));
+        };
+        const apply = () => {
+          const t = stored();
+          if (t) root.dataset.theme = t;
+          else delete root.dataset.theme;
+          sync();
+        };
+        root.classList.add('js');
+        apply();
+        document.addEventListener('click', (event) => {
+          const button = event.target instanceof Element ? event.target.closest('[data-theme-toggle]') : null;
+          if (!button) return;
+          const next = isDark() ? 'light' : 'dark';
+          const commit = () => {
+            root.dataset.theme = next;
+            try {
+              localStorage.setItem('theme', next);
+            } catch {}
+            sync();
+          };
+          const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (document.startViewTransition && !calm) {
+            // A skipped transition rejects its promises; the theme still changes.
+            document.startViewTransition(commit).ready.catch(() => {});
+          } else commit();
+        });
+        media.addEventListener('change', sync);
+        document.addEventListener('DOMContentLoaded', sync);
+        addEventListener('pageshow', apply);
+        document.addEventListener('prerenderingchange', apply);
+      })();
+    </script>
+    <Font cssVariable="--font-serif" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-sans" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-mono" />
+    <Seo {...props} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1918" media="(prefers-color-scheme: dark)" />
+    <meta name="generator" content={Astro.generator} />
+    <script type="speculationrules" set:html={JSON.stringify(speculationRules)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+    <script>
+      import '../scripts/reveal';
+      import '../scripts/media';
+      import '../scripts/menu';
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

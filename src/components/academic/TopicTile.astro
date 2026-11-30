@@ -1,0 +1,94 @@
+---
+/** A research topic on the home page: illustration, title, one line, link. */
+import type { Topic } from '../../lib/content';
+import ArtTile from '../illustrations/ArtTile.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  topic: Topic;
+}
+
+const { topic } = Astro.props;
+const href = `/research/${topic.id}/`;
+---
+
+<article class="topic-tile">
+  <ArtTile name={topic.data.illustration} tint={topic.data.tint} transitionName={`topic-${topic.id}`} />
+  <h3 class="topic-tile__title">
+    <a href={href} class="stretched-link">{topic.data.title}</a>
+  </h3>
+  <p class="topic-tile__short">{topic.data.short}</p>
+  <span class="topic-tile__more" aria-hidden="true">
+    Explore <Icon name="arrow-right" size={16} />
+  </span>
+</article>
+
+<style>
+  .topic-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-xl);
+  }
+
+  .topic-tile :global(.art-tile) {
+    transition: background-color var(--dur-slow) ease;
+  }
+
+  .topic-tile :global(.art-tile .illo) {
+    transition: scale 700ms var(--ease-out);
+  }
+
+  .topic-tile:hover :global(.art-tile .illo) {
+    scale: 1.035;
+  }
+
+  .topic-tile__title {
+    margin-top: var(--space-5);
+    font-size: var(--text-h3);
+  }
+
+  .topic-tile__title a {
+    text-decoration: none;
+  }
+
+  .topic-tile:hover .topic-tile__title a {
+    text-decoration: underline;
+    text-decoration-color: var(--underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .topic-tile__title a:focus-visible {
+    outline: none;
+  }
+
+  .topic-tile:has(a:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 6px;
+  }
+
+  .topic-tile__short {
+    margin-top: var(--space-2);
+    color: var(--ink-2);
+  }
+
+  .topic-tile__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: var(--space-4);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .topic-tile__more :global(.icon) {
+    transition: translate var(--dur-base) var(--ease-out);
+  }
+
+  .topic-tile:hover .topic-tile__more :global(.icon) {
+    translate: 3px 0;
+  }
+</style>

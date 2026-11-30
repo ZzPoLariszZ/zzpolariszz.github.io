@@ -1,0 +1,202 @@
+---
+/**
+ * Recent news in reverse chronological order. The newest `visible` items are
+ * shown; older ones sit in a native <details>, so no JS is needed.
+ */
+import type { NewsItem } from '../../lib/content';
+import { formatDate, inline, isoDate, newsKind } from '../../lib/format';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  items: NewsItem[];
+  visible?: number;
+}
+
+const { items, visible = 6 } = Astro.props;
+const recent = items.slice(0, visible);
+const earlier = items.slice(visible);
+
+const related = (item: NewsItem) => {
+  if (item.data.publication) return { href: `/publications/${item.data.publication.id}/`, label: 'Read about the paper' };
+  if (item.data.project) return { href: `/projects/${item.data.project.id}/`, label: 'About the project' };
+  return undefined;
+};
+---
+
+{
+  [recent, earlier].map((group, groupIndex) => {
+    const list = (
+      <ol class="news" role="list">
+        {group.map((item) => {
+          const link = related(item);
+          return (
+            <li class:list={['news__item', { 'news__item--highlight': item.data.highlight }]} data-reveal>
+              <time class="news__date tabular" datetime={isoDate(item.data.date)}>
+                {formatDate(item.data.date)}
+              </time>
+              <div class="news__body">
+                {item.data.highlight && <span class="news__kind">{newsKind[item.data.kind]}</span>}
+                <p class="news__text" set:html={inline(item.data.text)} />
+                {link && (
+                  <a class="news__more" href={link.href}>
+                    {link.label}
+                    <Icon name="arrow-right" size={15} />
+                  </a>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    );
+    if (groupIndex === 0) return list;
+    return group.length > 0 ? (
+      <details class="news-earlier">
+        <summary>
+          <span>Earlier news</span>
+          <span class="news-earlier__count tabular">{group.length}</span>
+        </summary>
+        {list}
+      </details>
+    ) : null;
+  })
+}
+
+<style>
+  .news {
+    border-top: 1px solid var(--line);
+  }
+
+  .news__item {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-block: 1.15rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .news__date {
+    padding-top: 0.15rem;
+    font-size: var(--text-small);
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .news__body {
+    max-width: 46rem;
+  }
+
+  .news__kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .news__kind::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--clay);
+  }
+
+  .news__text {
+    color: var(--ink);
+  }
+
+  .news__item:not(.news__item--highlight) .news__text {
+    color: var(--ink-2);
+  }
+
+  .news__text :global(a) {
+    color: inherit;
+  }
+
+  .news__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .news__more :global(.icon) {
+    transition: translate var(--dur-base) var(--ease-out);
+  }
+
+  .news__more:hover :global(.icon) {
+    translate: 3px 0;
+  }
+
+  .news-earlier summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: fit-content;
+    margin-top: var(--space-5);
+    padding: 0.55rem 0.95rem;
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    list-style: none;
+    transition:
+      box-shadow var(--dur-base) ease,
+      color var(--dur-fast) ease;
+  }
+
+  .news-earlier summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .news-earlier summary::after {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -2px;
+    transition: rotate var(--dur-base) var(--ease-out);
+  }
+
+  .news-earlier[open] summary::after {
+    rotate: 225deg;
+    translate: 0 2px;
+  }
+
+  .news-earlier summary:hover {
+    color: var(--ink);
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      0 0 0 2px var(--line);
+  }
+
+  .news-earlier__count {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+
+  .news-earlier[open] .news {
+    margin-top: var(--space-5);
+  }
+
+  @media (max-width: 567.98px) {
+    .news__item {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+</style>

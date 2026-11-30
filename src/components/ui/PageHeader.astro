@@ -1,0 +1,81 @@
+---
+/** Title block for index pages: label, heading, lead, and a spot illustration. */
+import ArtTile from '../illustrations/ArtTile.astro';
+
+type Tint = 'peach' | 'heather' | 'cactus' | 'oat' | 'sky';
+
+interface Props {
+  label: string;
+  title: string;
+  art?: string;
+  tint?: Tint;
+}
+
+const { label, title, art, tint = 'oat' } = Astro.props;
+---
+
+<header class="page-header container">
+  <div class="page-header__text">
+    <p class="label enter-rise" style="--i: 0">{label}</p>
+    <h1 class="enter-rise" style="--i: 1">{title}</h1>
+    {
+      Astro.slots.has('default') && (
+        <div class="page-header__lead lead enter-rise" style="--i: 2">
+          <slot />
+        </div>
+      )
+    }
+    {
+      Astro.slots.has('meta') && (
+        <div class="page-header__meta enter-rise" style="--i: 3">
+          <slot name="meta" />
+        </div>
+      )
+    }
+  </div>
+  {art && <ArtTile name={art} tint={tint} size="md" class="page-header__art enter-rise" />}
+</header>
+
+<style>
+  .page-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-6);
+    padding-top: var(--page-top);
+    padding-bottom: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .page-header__text {
+    max-width: 46rem;
+  }
+
+  h1 {
+    margin-top: var(--space-3);
+    font-size: var(--text-h1);
+  }
+
+  .page-header__lead {
+    margin-top: var(--space-5);
+    max-width: 40rem;
+  }
+
+  .page-header__meta {
+    margin-top: var(--space-5);
+  }
+
+  :global(.page-header__art) {
+    --i: 2;
+  }
+
+  @media (max-width: 567.98px) {
+    .page-header {
+      grid-template-columns: 1fr;
+    }
+
+    :global(.page-header__art) {
+      display: none;
+    }
+  }
+</style>

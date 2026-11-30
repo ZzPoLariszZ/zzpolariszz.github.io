@@ -1,0 +1,48 @@
+---
+import ArrowLink from './ArrowLink.astro';
+
+interface Props {
+  title: string;
+  id?: string;
+  label?: string;
+  link?: { href: string; label: string };
+  level?: 'h2' | 'h3';
+}
+
+const { title, id, label, link, level = 'h2' } = Astro.props;
+const Heading = level;
+---
+
+<div class="section-header">
+  <div class="section-header__text">
+    {label && <p class="label">{label}</p>}
+    <Heading id={id}>{title}</Heading>
+    {Astro.slots.has('default') && <div class="section-header__intro"><slot /></div>}
+  </div>
+  {link && <ArrowLink href={link.href}>{link.label}</ArrowLink>}
+</div>
+
+<style>
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-6);
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+
+  .section-header__text {
+    max-width: 44rem;
+  }
+
+  .label {
+    margin-bottom: var(--space-3);
+  }
+
+  .section-header__intro {
+    margin-top: var(--space-4);
+    font-size: var(--text-body);
+    color: var(--ink-2);
+  }
+</style>

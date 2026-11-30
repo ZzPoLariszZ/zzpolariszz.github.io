@@ -1,0 +1,83 @@
+---
+/**
+ * Renders a registered hand-inked illustration as inline SVG.
+ * Colours come from CSS variables (--illo-ink, --illo-accent, --illo-paper),
+ * so art follows the theme. Decorative by default; pass `title` to expose it.
+ */
+import { getArt } from '../../illustrations';
+import type { Layer } from '../../lib/ink';
+
+interface Props {
+  name: string;
+  title?: string;
+  class?: string;
+  /** Crop to the drawing itself, so it fills the box (used by tiles). */
+  fit?: boolean;
+}
+
+const { name, title, class: className, fit = false } = Astro.props;
+const art = getArt(name);
+const viewBox = art.viewBox ?? (fit ? art.fit : '70 70 860 860');
+
+// Consecutive layers of the same named part share a <g>, so CSS can move them together.
+const groups: { part?: string; floating?: boolean; layers: Layer[] }[] = [];
+for (const layer of art.layers) {
+  const last = groups[groups.length - 1];
+  if (last && last.part === layer.part) last.layers.push(layer);
+  else groups.push({ part: layer.part, floating: layer.floating, layers: [layer] });
+}
+---
+
+<svg
+  class:list={['illo', className]}
+  viewBox={viewBox}
+  xmlns="http://www.w3.org/2000/svg"
+  role={title ? 'img' : undefined}
+  aria-hidden={title ? undefined : 'true'}
+  focusable="false"
+>
+  {title && <title>{title}</title>}
+  {
+    groups.map((group) =>
+      group.part ? (
+        <g class:list={['part', `part-${group.part}`, { 'part--floating': group.floating }]}>
+          {group.layers.map((layer) => (
+            <path d={layer.d} class={`t-${layer.tone}`} />
+          ))}
+        </g>
+      ) : (
+        group.layers.map((layer) => <path d={layer.d} class={`t-${layer.tone}`} />)
+      ),
+    )
+  }
+</svg>
+
+<style is:global>
+  .illo {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .illo .t-ink {
+    fill: var(--illo-ink);
+  }
+
+  .illo .t-accent {
+    fill: var(--illo-accent);
+  }
+
+  .illo .t-paper {
+    fill: var(--illo-paper);
+  }
+
+  .illo .t-soft {
+    fill: color-mix(in srgb, var(--illo-ink) 14%, transparent);
+  }
+
+  /* Floating parts (smoke, say) only appear when something animates them. */
+  .illo .part--floating {
+    opacity: 0;
+  }
+</style>

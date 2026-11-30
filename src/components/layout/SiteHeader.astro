@@ -1,0 +1,246 @@
+---
+import { site } from '../../data/site';
+import Icon from '../ui/Icon.astro';
+import Brand from './Brand.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+// Research topic pages belong to Home in the navigation.
+const isHomeSection = path.startsWith('/research/');
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <div class="site-header__brand">
+      <Brand />
+    </div>
+
+    <nav class="site-nav" aria-label="Primary">
+      <ul role="list">
+        {
+          site.nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : item.href === '/' && isHomeSection ? 'true' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <ThemeToggle />
+      <button
+        class="menu-button js-only"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        data-menu-button
+      >
+        <span class="visually-hidden">Menu</span>
+        <Icon name="menu" class="i-open" />
+        <Icon name="close" class="i-close" />
+      </button>
+    </div>
+  </div>
+
+  <div class="menu-sheet" id="site-menu" hidden>
+    <nav aria-label="Primary (mobile)">
+      <ul role="list">
+        {
+          site.nav.map((item, i) => (
+            <li style={`--i: ${i}`}>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    view-transition-name: site-header;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: var(--header-h);
+  }
+
+  .site-header__brand {
+    margin-right: auto;
+    line-height: 1;
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .site-nav a {
+    display: inline-block;
+    padding: 0.45rem 0.8rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-ui);
+    font-weight: 450;
+    color: var(--ink-2);
+    text-decoration: none;
+    position: relative;
+    transition:
+      color var(--dur-fast) ease,
+      background-color var(--dur-base) ease;
+  }
+
+  .site-nav a:hover {
+    color: var(--ink);
+    background: var(--paper-sunken);
+  }
+
+  .site-nav a[aria-current] {
+    color: var(--ink);
+  }
+
+  .site-nav a[aria-current]::after {
+    content: '';
+    position: absolute;
+    left: 0.8rem;
+    right: 0.8rem;
+    bottom: 0.2rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--clay);
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .menu-button {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .menu-button:hover {
+    background: var(--paper-sunken);
+  }
+
+  .menu-button :global(.icon) {
+    grid-area: 1 / 1;
+  }
+
+  .menu-button :global(.i-close),
+  .menu-button[aria-expanded='true'] :global(.i-open) {
+    display: none;
+  }
+
+  .menu-button[aria-expanded='true'] :global(.i-close) {
+    display: inline-block;
+  }
+
+  /* Mobile: with JS the nav lives in the menu sheet; without JS it wraps below the brand. */
+  @media (max-width: 833.98px) {
+    :global(html.js) .site-nav {
+      display: none;
+    }
+
+    :global(html:not(.js)) .site-header__inner {
+      flex-wrap: wrap;
+      padding-block: 0.75rem;
+    }
+
+    :global(html:not(.js)) .site-nav {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    :global(html:not(.js)) .site-nav a {
+      padding-inline: 0.6rem;
+    }
+  }
+
+  @media (min-width: 834px) {
+    .menu-button,
+    .menu-sheet {
+      display: none !important;
+    }
+  }
+
+  .menu-sheet {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: var(--gutter);
+    width: min(20rem, 100% - 2 * var(--gutter));
+    padding: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-pop);
+    opacity: 0;
+    translate: 0 -6px;
+    transition:
+      opacity var(--dur-base) ease,
+      translate var(--dur-slow) var(--ease-out);
+  }
+
+  .menu-sheet:global(.is-open) {
+    opacity: 1;
+    translate: none;
+  }
+
+  .menu-sheet li {
+    opacity: 0;
+    translate: 0 12px;
+    transition:
+      opacity 400ms var(--ease-out),
+      translate 500ms var(--ease-out);
+    transition-delay: calc(var(--i) * 50ms + 40ms);
+  }
+
+  .menu-sheet:global(.is-open) li {
+    opacity: 1;
+    translate: none;
+  }
+
+  .menu-sheet a {
+    display: block;
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--serif);
+    font-size: 1.375rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .menu-sheet a:hover {
+    background: var(--paper-sunken);
+  }
+
+  .menu-sheet a[aria-current='page'] {
+    color: var(--accent);
+  }
+</style>

@@ -1,0 +1,103 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'md' | 'sm';
+  icon?: IconName;
+  iconEnd?: IconName;
+  external?: boolean;
+  download?: boolean;
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { href, variant = 'secondary', size = 'md', icon, iconEnd, external, download, class: className, ...rest } = Astro.props;
+const isExternal = external ?? /^https?:\/\//.test(href);
+---
+
+<a
+  class:list={['btn', `btn--${variant}`, `btn--${size}`, className]}
+  href={href}
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener' : undefined}
+  download={download ? '' : undefined}
+  {...rest}
+>
+  {icon && <Icon name={icon} size={size === 'sm' ? 15 : 17} />}
+  <span><slot /></span>
+  {iconEnd && <Icon name={iconEnd} size={size === 'sm' ? 14 : 16} class="btn__end" />}
+</a>
+
+<style>
+  .btn {
+    --ring: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 1.15rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--sans);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      background-color 200ms ease-in-out,
+      box-shadow 200ms ease-in-out,
+      color 100ms ease;
+  }
+
+  .btn--sm {
+    height: 2rem;
+    padding: 0 0.75rem;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+  }
+
+  .btn--primary {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+
+  .btn--primary:hover {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+
+  .btn--secondary {
+    background: var(--paper-sunken);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .btn--secondary:hover {
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      0 0 0 2px var(--line-strong);
+  }
+
+  .btn--ghost {
+    background: transparent;
+    color: var(--ink-2);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .btn--ghost:hover {
+    color: var(--ink);
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      0 0 0 2px var(--line);
+  }
+
+  .btn :global(.btn__end) {
+    transition: translate var(--dur-base) var(--ease-out);
+  }
+
+  .btn:hover :global(.btn__end) {
+    translate: 2px 0;
+  }
+</style>

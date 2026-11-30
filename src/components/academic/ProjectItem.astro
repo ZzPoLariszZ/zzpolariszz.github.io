@@ -1,0 +1,94 @@
+---
+/** One project as an editorial row with its illustration. */
+import { topicsOf, type Project } from '../../lib/content';
+import { formatPeriod, projectKind } from '../../lib/format';
+import ArtTile from '../illustrations/ArtTile.astro';
+import ArrowLink from '../ui/ArrowLink.astro';
+import TopicTags from '../ui/TopicTags.astro';
+
+interface Props {
+  project: Project;
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  variant?: 'full' | 'compact';
+}
+
+const { project, headingLevel = 'h3', variant = 'full' } = Astro.props;
+const { data } = project;
+const topics = await topicsOf(project);
+const Heading = headingLevel;
+const href = `/projects/${project.id}/`;
+const period = formatPeriod(data.period);
+---
+
+<article class:list={['project', `project--${variant}`]} data-reveal>
+  <ArtTile name={data.illustration} tint={data.tint} size={variant === 'full' ? 'md' : 'sm'} />
+  <div class="project__body">
+    <p class="project__meta label">{projectKind[data.kind]} · {period}</p>
+    <Heading class="project__title"><a href={href}>{data.title}</a></Heading>
+    <p class="project__summary">{data.summary}</p>
+    {
+      data.funding && (
+        <p class="project__funding">
+          Funded by {data.funding.funder}
+          {data.role && <span> · {data.role}</span>}
+        </p>
+      )
+    }
+    <div class="project__footer">
+      <ArrowLink href={href}>Read more<span class="visually-hidden"> about {data.title}</span></ArrowLink>
+      <TopicTags topics={topics} />
+    </div>
+  </div>
+</article>
+
+<style>
+  .project {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .project__title {
+    margin-top: var(--space-2);
+    font-size: var(--text-h3);
+  }
+
+  .project__title a {
+    text-decoration: none;
+  }
+
+  .project__title a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--underline);
+  }
+
+  .project__summary {
+    margin-top: var(--space-3);
+    max-width: 42rem;
+    color: var(--ink-2);
+  }
+
+  .project__funding {
+    margin-top: var(--space-2);
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  .project__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+
+  @media (max-width: 567.98px) {
+    .project {
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+  }
+</style>

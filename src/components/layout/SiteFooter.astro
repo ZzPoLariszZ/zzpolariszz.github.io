@@ -1,0 +1,110 @@
+---
+import { scholarUrl, site } from '../../data/site';
+import { formatDate } from '../../lib/format';
+import Brand from './Brand.astro';
+
+const built = formatDate(new Date());
+const contact = [
+  { label: 'Email', href: `mailto:${site.email}` },
+  { label: 'GitHub', href: site.links.github },
+  { label: 'LinkedIn', href: site.links.linkedin },
+  { label: 'Google Scholar', href: scholarUrl },
+  { label: 'ORCID', href: site.links.orcid },
+  { label: 'DBLP', href: site.links.dblp },
+  { label: 'CV (PDF)', href: site.links.cv },
+].filter((link) => link.href);
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <Brand size="sm" />
+      <p class="motto">{site.motto}</p>
+    </div>
+
+    <nav aria-labelledby="footer-explore">
+      <p class="label" id="footer-explore">Explore</p>
+      <ul role="list">
+        {site.nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div>
+      <p class="label" id="footer-contact">Contact</p>
+      <ul role="list" aria-labelledby="footer-contact">
+        {contact.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+
+  <div class="container site-footer__meta">
+    <span>© {new Date().getUTCFullYear()} {site.name}</span>
+    <span>Last updated {built}</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--section-sm);
+    border-top: 1px solid var(--line);
+    padding-top: clamp(3rem, 2.5rem + 2.5vw, 5rem);
+    padding-bottom: var(--space-6);
+    font-size: var(--text-ui);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--space-7);
+  }
+
+  @media (max-width: 833.98px) {
+    .site-footer__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .site-footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .motto {
+    margin-top: var(--space-3);
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink-3);
+  }
+
+  .label {
+    margin-bottom: var(--space-3);
+  }
+
+  ul {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  ul a {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  ul a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--underline);
+  }
+
+  .site-footer__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+    font-size: var(--text-caption);
+    letter-spacing: 0.01em;
+    color: var(--ink-3);
+  }
+</style>

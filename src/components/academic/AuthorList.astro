@@ -1,0 +1,41 @@
+---
+/** Author names; the site owner is emphasised, known people link to their pages. */
+import { peopleIndex } from '../../lib/content';
+
+interface Props {
+  authors: string[];
+  linked?: boolean;
+}
+
+const { authors, linked = true } = Astro.props;
+const index = await peopleIndex();
+const people = authors.map((name, i) => {
+  const person = index.get(name.toLowerCase());
+  return {
+    name,
+    me: Boolean(person?.data.me),
+    url: linked ? person?.data.url : undefined,
+    separator: i < authors.length - 1 ? ', ' : '',
+  };
+});
+// Kept on single lines on purpose: line breaks here would become spaces before the commas.
+---
+
+<span class="authors">
+  {people.map((p) => (p.me ? <><strong class="me">{p.name}</strong>{p.separator}</> : p.url ? <><a href={p.url} target="_blank" rel="noopener">{p.name}</a>{p.separator}</> : <>{p.name}{p.separator}</>))}
+</span>
+
+<style>
+  .me {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--clay);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  a {
+    color: inherit;
+  }
+</style>

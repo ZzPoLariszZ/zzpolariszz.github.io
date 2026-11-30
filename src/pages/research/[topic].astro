@@ -1,0 +1,326 @@
+---
+import { render } from 'astro:content';
+import ProjectItem from '../../components/academic/ProjectItem.astro';
+import PublicationItem from '../../components/academic/PublicationItem.astro';
+import ArtTile from '../../components/illustrations/ArtTile.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import Pill from '../../components/ui/Pill.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getContent, relatedToTopic, type Topic } from '../../lib/content';
+import { pad2, plural } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const { topics } = await getContent();
+  return topics.map((topic, index) => ({
+    params: { topic: topic.id },
+    props: { topic, index },
+  }));
+}
+
+interface Props {
+  topic: Topic;
+  index: number;
+}
+
+const { topic, index } = Astro.props;
+const { topics } = await getContent();
+const { Content } = await render(topic);
+const related = await relatedToTopic(topic.id);
+const others = await Promise.all(
+  topics
+    .filter((t) => t.id !== topic.id)
+    .map(async (t) => ({ topic: t, count: (await relatedToTopic(t.id)).publications.length })),
+);
+---
+
+<BaseLayout title={topic.data.title} description={topic.data.dek}>
+  <article>
+    <header class="topic-hero container">
+      <Breadcrumbs
+        items={[{ label: 'Home', href: '/' }, { label: 'Research', href: '/#research' }, { label: topic.data.title }]}
+      />
+      <div class="topic-hero__grid">
+        <div class="topic-hero__text">
+          <p class="label enter-rise" style="--i: 0">
+            Research topic {pad2(index + 1)} / {pad2(topics.length)}
+          </p>
+          <h1 class="enter-rise" style="--i: 1">{topic.data.title}</h1>
+          <p class="lead enter-rise" style="--i: 2">{topic.data.dek}</p>
+        </div>
+        <div class="topic-hero__panel">
+          <ArtTile
+            name={topic.data.illustration}
+            tint={topic.data.tint}
+            size="lg"
+            transitionName={`topic-${topic.id}`}
+          />
+        </div>
+      </div>
+    </header>
+
+    <div class="container topic-body">
+      <section class="topic-overview" aria-labelledby="overview-title">
+        <h2 id="overview-title">Overview</h2>
+        <div class="prose" data-reveal>
+          <Content />
+        </div>
+      </section>
+
+      <aside class="glance" aria-label="At a glance" data-reveal>
+        <p class="label">At a glance</p>
+        <dl>
+          <div>
+            <dt>Publications</dt>
+            <dd class="tabular">{related.publications.length}</dd>
+          </div>
+          <div>
+            <dt>Projects</dt>
+            <dd class="tabular">{related.projects.length}</dd>
+          </div>
+        </dl>
+        {
+          topic.data.keywords.length > 0 && (
+            <>
+              <p class="label">Keywords</p>
+              <ul class="keywords" role="list">
+                {topic.data.keywords.map((keyword) => (
+                  <li>
+                    <Pill tone="solid">{keyword}</Pill>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </aside>
+    </div>
+
+    <section class="container related" aria-labelledby="related-publications">
+      <SectionHeader
+        title="Related publications"
+        id="related-publications"
+        link={
+          related.publications.length > 0
+            ? { href: `/publications/?topic=${topic.id}`, label: 'See them in Publications' }
+            : undefined
+        }
+      />
+      {
+        related.publications.length > 0 ? (
+          <div class="related__list">
+            {related.publications.map((publication) => (
+              <PublicationItem publication={publication} variant="compact" />
+            ))}
+          </div>
+        ) : (
+          <p class="empty">No publications on this topic yet. Work in progress will appear here.</p>
+        )
+      }
+    </section>
+
+    <section class="container related" aria-labelledby="related-projects">
+      <SectionHeader title="Related projects" id="related-projects" />
+      {
+        related.projects.length > 0 ? (
+          <div class="related__list">
+            {related.projects.map((project) => (
+              <ProjectItem project={project} variant="compact" />
+            ))}
+          </div>
+        ) : (
+          <p class="empty">No projects on this topic yet.</p>
+        )
+      }
+    </section>
+
+    <nav class="container others" aria-labelledby="other-topics">
+      <h2 id="other-topics" class="label">Other research topics</h2>
+      <ul role="list">
+        {
+          others.map(({ topic: other, count }) => (
+            <li class="other" data-reveal>
+              <ArtTile name={other.data.illustration} tint={other.data.tint} size="sm" />
+              <div>
+                <a href={`/research/${other.id}/`} class="stretched-link">
+                  {other.data.title}
+                </a>
+                <p>{plural(count, 'publication')}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .topic-hero {
+    padding-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+
+  .topic-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: center;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    margin-top: clamp(2rem, 1.5rem + 3vw, 4rem);
+  }
+
+  h1 {
+    margin-top: var(--space-3);
+    font-size: var(--text-display);
+    font-weight: var(--weight-display);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+  }
+
+  .lead {
+    margin-top: var(--space-5);
+    max-width: 36rem;
+  }
+
+  /* Graph-paper panel behind the art: a quiet notebook surface. */
+  .topic-hero__panel {
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background-color: var(--paper-raised);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: -1px -1px;
+  }
+
+  .topic-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    padding-top: var(--section-sm);
+  }
+
+  .topic-overview h2 {
+    margin-bottom: var(--space-5);
+  }
+
+  .glance {
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    padding-top: var(--space-2);
+  }
+
+  .glance dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: var(--space-3) 0 var(--space-6);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .glance dl div {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: var(--space-4) 0;
+  }
+
+  .glance dl div + div {
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--line);
+  }
+
+  .glance dd {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+
+  .glance dt {
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  .keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: var(--space-3);
+  }
+
+  .related {
+    padding-top: var(--section-sm);
+  }
+
+  .related__list {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .empty {
+    padding: var(--space-6) 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-3);
+  }
+
+  .others {
+    padding-top: var(--section-sm);
+  }
+
+  .others ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-4);
+  }
+
+  .other {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    transition: background-color var(--dur-base) ease;
+  }
+
+  .other:hover {
+    background: var(--paper-raised);
+  }
+
+  .other :global(.art-tile--sm) {
+    width: 4.5rem;
+    border-radius: 14px;
+  }
+
+  .other a {
+    font-family: var(--serif);
+    font-size: 1.1875rem;
+    text-decoration: none;
+  }
+
+  .other p {
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 833.98px) {
+    .topic-hero__grid,
+    .topic-body {
+      grid-template-columns: 1fr;
+    }
+
+    .topic-hero__panel {
+      max-width: 28rem;
+    }
+
+    .glance {
+      position: static;
+    }
+  }
+</style>

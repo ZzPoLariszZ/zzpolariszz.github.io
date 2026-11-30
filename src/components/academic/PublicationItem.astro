@@ -1,0 +1,122 @@
+---
+/** One publication as an editorial row (used on Publications, topic pages, related bands). */
+import { authorshipOf, topicsOf, type Publication } from '../../lib/content';
+import { rankingTokens } from '../../lib/format';
+import Pill from '../ui/Pill.astro';
+import StatusBadge from '../ui/StatusBadge.astro';
+import TopicTags from '../ui/TopicTags.astro';
+import AuthorList from './AuthorList.astro';
+import RankBadges from './RankBadges.astro';
+import ResourceLinks from './ResourceLinks.astro';
+
+interface Props {
+  publication: Publication;
+  variant?: 'full' | 'compact';
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  showTopics?: boolean;
+}
+
+const { publication, variant = 'full', headingLevel = 'h3', showTopics = true } = Astro.props;
+const { data } = publication;
+const topics = await topicsOf(publication);
+const authorship = await authorshipOf(publication);
+const Heading = headingLevel;
+const href = `/publications/${publication.id}/`;
+---
+
+<article
+  class:list={['pub', `pub--${variant}`]}
+  data-reveal
+  data-pub
+  data-year={data.year}
+  data-topics={data.topics.map((t) => t.id).join(' ')}
+  data-rank={rankingTokens(data.rankings).join(' ')}
+  data-authorship={authorship}
+>
+  <div class="pub__meta">
+    <Pill>{data.venue.short}</Pill>
+    <RankBadges rankings={data.rankings} />
+    <StatusBadge status={data.status} />
+    {variant === 'compact' && <span class="pub__year tabular">{data.year}</span>}
+  </div>
+  <Heading class="pub__title"><a href={href}>{data.title}</a></Heading>
+  <p class="pub__authors"><AuthorList authors={data.authors} /></p>
+  <p class="pub__venue">
+    <em>{data.venue.full}</em>{data.venue.track && `, ${data.venue.track}`}{data.venue.pages && `, pp. ${data.venue.pages}`}
+  </p>
+  {variant === 'full' && data.tldr && <p class="pub__tldr">{data.tldr}</p>}
+  <div class="pub__footer">
+    <ResourceLinks publication={publication} />
+    {showTopics && <TopicTags topics={topics} />}
+  </div>
+</article>
+
+<style>
+  .pub {
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .pub__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+  }
+
+  .pub__year {
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+  }
+
+  .pub__title {
+    margin-top: var(--space-3);
+    font-size: var(--text-h3);
+    line-height: 1.25;
+  }
+
+  .pub--compact .pub__title {
+    font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+  }
+
+  .pub__title a {
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--dur-slow) var(--ease-underline);
+  }
+
+  .pub__title a:hover {
+    background-size: 100% 1px;
+  }
+
+  .pub__authors {
+    margin-top: var(--space-2);
+    font-size: var(--text-ui);
+    color: var(--ink-2);
+  }
+
+  .pub__venue {
+    font-family: var(--serif);
+    font-size: 1rem;
+    color: var(--ink-3);
+  }
+
+  .pub__tldr {
+    margin-top: var(--space-3);
+    max-width: 44rem;
+    font-size: var(--text-ui);
+    color: var(--ink-2);
+  }
+
+  .pub__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+</style>

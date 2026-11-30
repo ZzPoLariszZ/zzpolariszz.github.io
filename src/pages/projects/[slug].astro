@@ -1,0 +1,328 @@
+---
+import { render } from 'astro:content';
+import ProjectItem from '../../components/academic/ProjectItem.astro';
+import PublicationItem from '../../components/academic/PublicationItem.astro';
+import ArtTile from '../../components/illustrations/ArtTile.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import Button from '../../components/ui/Button.astro';
+import TopicTags from '../../components/ui/TopicTags.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getContent, relatedToProject, topicsOf, type Project } from '../../lib/content';
+import { formatMonth, formatPeriod, projectKind } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const { projects } = await getContent();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const topics = await topicsOf(project);
+const related = await relatedToProject(project);
+const period = formatPeriod(data.period);
+---
+
+<BaseLayout title={data.title} description={data.summary} type="article">
+  <article>
+    <header class="project-header container">
+      <Breadcrumbs items={[{ label: 'Projects', href: '/projects/' }, { label: data.title }]} />
+      <div class="project-header__grid">
+        <div>
+          <p class="label enter-rise" style="--i: 0">{projectKind[data.kind]} · {period}</p>
+          <h1 class="enter-rise" style="--i: 1">{data.title}</h1>
+          <p class="lead enter-rise" style="--i: 2">{data.summary}</p>
+          {
+            data.links.length > 0 && (
+              <ul class="project-links enter-rise" style="--i: 3" role="list">
+                {data.links.map((link) => (
+                  <li>
+                    <Button href={link.url} variant="ghost" iconEnd="external">
+                      {link.label}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+        <ArtTile name={data.illustration} tint={data.tint} size="lg" class="project-art enter-rise" />
+      </div>
+    </header>
+
+    <div class="container project-body">
+      <div class="project-main">
+        {
+          data.highlights.length > 0 && (
+            <section aria-labelledby="highlights-title" class="highlights" data-reveal>
+              <h2 id="highlights-title">Highlights</h2>
+              <ul role="list">
+                {data.highlights.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        <section aria-labelledby="description-title" class="description">
+          <h2 id="description-title">Public description</h2>
+          <div class="prose" data-reveal>
+            <Content />
+          </div>
+        </section>
+      </div>
+
+      <aside class="project-meta" aria-label="Project details">
+        <dl>
+          {
+            data.funding && (
+              <>
+                <div>
+                  <dt>Funder</dt>
+                  <dd>{data.funding.funder}</dd>
+                </div>
+                <div>
+                  <dt>Programme</dt>
+                  <dd>
+                    {data.funding.url ? (
+                      <a href={data.funding.url}>{data.funding.programme}</a>
+                    ) : (
+                      data.funding.programme
+                    )}
+                  </dd>
+                </div>
+                {data.funding.phases.length > 0 && (
+                  <div>
+                    <dt>Funding</dt>
+                    <dd>
+                      <ul class="phases" role="list">
+                        {data.funding.phases.map((phase) => (
+                          <li>
+                            <span>{phase.name}</span>
+                            <span class="tabular">{phase.amount}</span>
+                            <span class="phase-date">{formatMonth(phase.date)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+              </>
+            )
+          }
+          {
+            data.pi && (
+              <div>
+                <dt>Principal investigator</dt>
+                <dd>{data.pi}</dd>
+              </div>
+            )
+          }
+          {
+            data.role && (
+              <div>
+                <dt>My role</dt>
+                <dd>{data.role}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Period</dt>
+            <dd>{period}</dd>
+          </div>
+          <div>
+            <dt>Topics</dt>
+            <dd><TopicTags topics={topics} /></dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+
+    {
+      (related.publications.length > 0 || related.projects.length > 0) && (
+        <section class="related-band" aria-labelledby="related-title">
+          <div class="container">
+            <h2 id="related-title">Related work</h2>
+            <p class="related-band__intro">Publications and projects on the same research topics.</p>
+            <div class="related-band__list">
+              {related.publications.map((p) => (
+                <PublicationItem publication={p} variant="compact" />
+              ))}
+              {related.projects.map((p) => (
+                <ProjectItem project={p} variant="compact" />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .project-header {
+    padding-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+
+  .project-header__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem);
+    align-items: center;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    margin-top: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+  }
+
+  h1 {
+    margin-top: var(--space-3);
+    font-size: var(--text-h1);
+    max-width: 22ch;
+  }
+
+  .lead {
+    margin-top: var(--space-5);
+    max-width: 38rem;
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-6);
+  }
+
+  .project-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: clamp(2rem, 1rem + 5vw, 6rem);
+    padding-top: var(--section-sm);
+  }
+
+  .project-main {
+    max-width: 42rem;
+  }
+
+  .highlights {
+    margin-bottom: var(--section-sm);
+  }
+
+  .highlights h2,
+  .description h2 {
+    margin-bottom: var(--space-5);
+  }
+
+  .highlights ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--line);
+  }
+
+  .highlights li {
+    position: relative;
+    padding: var(--space-4) var(--space-4) var(--space-4) 1.4rem;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+
+  .highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.55rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--clay);
+  }
+
+  .project-meta {
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+
+  .project-meta dl {
+    border-top: 1px solid var(--line);
+  }
+
+  .project-meta dl > div {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .project-meta dt {
+    font-size: var(--text-caption);
+    letter-spacing: 0.01em;
+    color: var(--ink-3);
+  }
+
+  .project-meta dd {
+    margin: 0.15rem 0 0;
+    font-size: var(--text-ui);
+  }
+
+  .phases {
+    display: grid;
+    gap: 0.3rem;
+    margin-top: 0.2rem;
+  }
+
+  .phases li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--space-3);
+  }
+
+  .phase-date {
+    grid-column: 1 / -1;
+    font-size: var(--text-caption);
+    color: var(--ink-3);
+  }
+
+  .related-band {
+    margin-top: var(--section);
+    padding-block: var(--section-sm);
+    background: var(--paper-sunken);
+  }
+
+  .related-band__intro {
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-6);
+    color: var(--ink-3);
+  }
+
+  .related-band__list {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .related-band__list :global(.pub),
+  .related-band__list :global(.project) {
+    border-top-color: var(--line-strong);
+  }
+
+  @media (max-width: 991.98px) {
+    .project-header__grid,
+    .project-body {
+      grid-template-columns: 1fr;
+    }
+
+    .project-header__grid :global(.project-art) {
+      max-width: 18rem;
+    }
+
+    .project-meta {
+      position: static;
+    }
+  }
+
+  @media (max-width: 567.98px) {
+    .highlights ul {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

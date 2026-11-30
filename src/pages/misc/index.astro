@@ -1,0 +1,154 @@
+---
+import ArtTile from '../../components/illustrations/ArtTile.astro';
+import ArrowLink from '../../components/ui/ArrowLink.astro';
+import Button from '../../components/ui/Button.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import Pill from '../../components/ui/Pill.astro';
+import { site } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Misc" description={`Independent products and interests of ${site.name} beyond research.`}>
+  <PageHeader label="Misc" title="Beyond research" art="cup" tint="oat">
+    <p>
+      Away from research, I love reading and writing science fiction and fantasy, from imagined futures to worlds that
+      never were. Here is what I build on the side, and a few other things I enjoy.
+    </p>
+  </PageHeader>
+
+  <div class="container">
+    <section class="block" aria-labelledby="products-title">
+      <h2 id="products-title">Independent products</h2>
+      {
+        site.products.map((product) => (
+          <article class="product" data-reveal>
+            <ArtTile name="snowflake" tint="peach" class="product__art" />
+            <div class="product__body">
+              <div class="product__meta">
+                <Pill>{product.kind}</Pill>
+                <span class="label">
+                  {product.license} · {product.status}
+                </span>
+              </div>
+              <h3>{product.name}</h3>
+              <p class="product__description">{product.description}</p>
+              <div class="product__actions">
+                <Button href={product.href} variant="primary" iconEnd="arrow-right">
+                  Project page
+                </Button>
+                <Button href={product.repo} variant="ghost" icon="github" iconEnd="external">
+                  GitHub
+                </Button>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </section>
+
+    <section class="block" aria-labelledby="interests-title">
+      <h2 id="interests-title">Habits</h2>
+      <ul class="interests" role="list" data-reveal>
+        {
+          site.interests.map((interest) => (
+            <li class="interest">
+              <ArtTile name={interest.illustration} tint={interest.tint} />
+              <h3>{interest.title}</h3>
+              <p>{interest.text}</p>
+              {interest.link && <ArrowLink href={interest.link.url}>{interest.link.label}</ArrowLink>}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .block {
+    padding-top: var(--section-sm);
+  }
+
+  .block > h2 {
+    margin-bottom: var(--space-6);
+  }
+
+  .product {
+    display: grid;
+    grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+  }
+
+  .product__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .product h3 {
+    margin-top: var(--space-4);
+    font-size: var(--text-h2);
+  }
+
+  .product__description {
+    margin-top: var(--space-3);
+    max-width: 38rem;
+    font-family: var(--serif);
+    font-size: var(--text-prose);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .product__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: var(--space-6);
+  }
+
+  /* One even row: equal columns, so every tile (and drawing) is the same size. */
+  .interests {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  .interest {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .interest h3 {
+    margin-top: var(--space-2);
+  }
+
+  .interest p {
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 833.98px) {
+    .product {
+      grid-template-columns: 1fr;
+    }
+
+    .product :global(.product__art) {
+      max-width: 14rem;
+    }
+
+    .interests {
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+    }
+
+    .interest {
+      max-width: 30rem;
+    }
+  }
+</style>

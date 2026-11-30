@@ -1,0 +1,77 @@
+---
+/**
+ * An illustration on a rounded, tinted tile — the site's standard way to
+ * present art. `transitionName` lets the tile morph between pages.
+ */
+import Illustration from './Illustration.astro';
+
+type Tint = 'peach' | 'heather' | 'cactus' | 'oat' | 'sky';
+
+interface Props {
+  name: string;
+  tint?: Tint;
+  size?: 'sm' | 'md' | 'lg' | 'fluid';
+  title?: string;
+  transitionName?: string;
+  class?: string;
+}
+
+const { name, tint = 'oat', size = 'fluid', title, transitionName, class: className } = Astro.props;
+---
+
+<div
+  class:list={['art-tile', `art-tile--${tint}`, `art-tile--${size}`, className]}
+  style={transitionName ? `view-transition-name: ${transitionName}` : undefined}
+>
+  <Illustration name={name} title={title} fit />
+</div>
+
+<style>
+  .art-tile {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: var(--radius-xl);
+    background: var(--tile, var(--tile-oat));
+  }
+
+  /* The drawing is sized against the tile itself (padding % would follow the parent). */
+  .art-tile > :global(.illo) {
+    width: var(--art-scale, 86%);
+  }
+
+  .art-tile--sm {
+    width: 7.5rem;
+    border-radius: 20px;
+    --art-scale: 88%;
+  }
+
+  .art-tile--md {
+    width: 11rem;
+    border-radius: 24px;
+  }
+
+  .art-tile--lg {
+    width: min(100%, 30rem);
+  }
+
+  .art-tile--peach {
+    --tile: var(--tile-peach);
+  }
+
+  .art-tile--heather {
+    --tile: var(--tile-heather);
+  }
+
+  .art-tile--cactus {
+    --tile: var(--tile-cactus);
+  }
+
+  .art-tile--oat {
+    --tile: var(--tile-oat);
+  }
+
+  .art-tile--sky {
+    --tile: var(--tile-sky);
+  }
+</style>

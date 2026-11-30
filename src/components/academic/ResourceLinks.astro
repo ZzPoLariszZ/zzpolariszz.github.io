@@ -1,0 +1,50 @@
+---
+/** The real resources of a publication, as buttons. Missing ones are simply absent. */
+import type { Publication } from '../../lib/content';
+import { doiUrl } from '../../lib/format';
+import Button from '../ui/Button.astro';
+import type { IconName } from '../ui/Icon.astro';
+
+interface Props {
+  publication: Publication;
+  size?: 'sm' | 'md';
+  /** Where "Cite" points: the detail page's citation section by default. */
+  citeHref?: string;
+  primary?: boolean;
+}
+
+const { publication, size = 'sm', citeHref, primary = false } = Astro.props;
+const { links, bibtex } = publication.data;
+
+const items: { label: string; href: string; icon: IconName }[] = [];
+if (links.pdf) items.push({ label: 'PDF', href: links.pdf, icon: 'download' });
+if (links.arxiv) items.push({ label: 'arXiv', href: links.arxiv, icon: 'file' });
+if (links.publisher) items.push({ label: links.publisherLabel ?? 'Publisher', href: links.publisher, icon: 'book' });
+if (links.doi && size === 'md') items.push({ label: 'DOI', href: doiUrl(links.doi), icon: 'link' });
+if (links.doi && !links.publisher && size === 'sm') items.push({ label: 'DOI', href: doiUrl(links.doi), icon: 'link' });
+if (links.code) items.push({ label: 'Code', href: links.code, icon: 'code' });
+if (links.data) items.push({ label: 'Data', href: links.data, icon: 'database' });
+if (links.slides) items.push({ label: 'Slides', href: links.slides, icon: 'present' });
+if (links.video) items.push({ label: 'Video', href: links.video, icon: 'play' });
+if (bibtex) items.push({ label: 'Cite', href: citeHref ?? `/publications/${publication.id}/#citation`, icon: 'quote' });
+---
+
+<ul class:list={['resources', `resources--${size}`]} role="list" aria-label="Resources">
+  {
+    items.map((item, i) => (
+      <li>
+        <Button href={item.href} size={size} icon={item.icon} variant={primary && i === 0 ? 'primary' : 'ghost'}>
+          {item.label}
+        </Button>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .resources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>

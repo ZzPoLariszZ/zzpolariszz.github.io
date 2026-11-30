@@ -1,0 +1,121 @@
+# Academic service, professional roles and open-source contributions.
+# `category`: program-committee | artifact-evaluation | reviewing | talks | teaching | research-roles | open-source
+# `year` is the year shown in the list (the venue's year for conferences).
+# `link` (optional) points to a page on this site; venue.url points outside.
+# `links` (optional) are small extra links after the venue, e.g. pull requests.
+
+- id: www26-pc
+  category: program-committee
+  role: Programme Committee Member
+  venue:
+    short: WWW '26
+    full: The ACM Web Conference 2026
+    url: https://www2026.thewebconf.org/
+  year: 2026
+  detail: Security and Privacy Track
+
+- id: woot24-aec
+  category: artifact-evaluation
+  role: Artifact Evaluation Committee Member
+  venue:
+    short: WOOT '24
+    full: 18th USENIX WOOT Conference on Offensive Technologies
+    url: https://www.usenix.org/conference/woot24
+  year: 2024
+
+- id: security26-subreviewer
+  category: reviewing
+  role: External Reviewer
+  venue:
+    short: USENIX Security '26
+    full: 35th USENIX Security Symposium
+    url: https://www.usenix.org/conference/usenixsecurity26
+  year: 2026
+  detail: Cycle 2
+
+- id: security25-subreviewer
+  category: reviewing
+  role: External Reviewer
+  venue:
+    short: USENIX Security '25
+    full: 34th USENIX Security Symposium
+    url: https://www.usenix.org/conference/usenixsecurity25
+  year: 2025
+  detail: Cycles 1 and 2
+
+- id: pets25-subreviewer
+  category: reviewing
+  role: External Reviewer
+  venue:
+    short: PETS '25
+    full: 25th Privacy Enhancing Technologies Symposium
+    url: https://petsymposium.org/cfp25.php
+  year: 2025
+  detail: Issues 1 and 2
+
+- id: wsc26-talk
+  category: talks
+  role: Invited Speaker
+  venue:
+    short: WSC '26
+    full: Web3 Scholars Conference 2026
+    url: https://www.web3scholar.org/wsc2026
+  year: 2026
+  detail: Hong Kong, China
+
+- id: uob-security-networks-25
+  category: teaching
+  role: Graduate Teaching Assistant
+  venue:
+    short: Security & Networks
+    full: University of Birmingham
+  year: 2025
+  detail: Spring 2025
+
+- id: uob-security-networks-24
+  category: teaching
+  role: Graduate Teaching Assistant
+  venue:
+    short: Security & Networks
+    full: University of Birmingham
+  year: 2024
+  detail: Spring 2024
+
+- id: cyberasap-y9-ra
+  category: research-roles
+  role: Research Assistant
+  venue:
+    short: CyberASAP Y9
+    full: Cyber Security Academic Startup Accelerator Programme, Innovate UK
+    url: https://iuk-business-connect.org.uk/programme/cyberasap/
+  year: 2025
+  detail: Phases 1 and 2
+  link: /projects/identifying-money-laundering-on-the-blockchain/
+
+- id: reth-contributions
+  category: open-source
+  role: Contributor
+  venue:
+    short: reth
+    full: Ethereum execution client
+    url: https://github.com/paradigmxyz/reth
+  year: 2024
+  detail: July 2024
+  links:
+    - label: '#9761'
+      url: https://github.com/paradigmxyz/reth/pull/9761
+
+- id: revm-inspectors-contributions
+  category: open-source
+  role: Contributor
+  venue:
+    short: revm-inspectors
+    full: Tracing inspectors for revm, used by reth
+    url: https://github.com/paradigmxyz/revm-inspectors
+  year: 2024
+  detail: July 2024
+  links:
+    - label: '#170'
+      url: https://github.com/paradigmxyz/revm-inspectors/pull/170
+    - label: '#171'
+      url: https://github.com/paradigmxyz/revm-inspectors/pull/171

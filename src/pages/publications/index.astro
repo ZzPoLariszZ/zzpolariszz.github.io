@@ -1,0 +1,444 @@
+---
+import PublicationItem from '../../components/academic/PublicationItem.astro';
+import Icon from '../../components/ui/Icon.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import { site } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { authorshipOf, getContent, hasTopic } from '../../lib/content';
+import { plural, rankingLabel, rankingScale, rankingTokens } from '../../lib/format';
+
+const { publications, topics } = await getContent();
+
+const years = [...new Set(publications.map((p) => p.data.year))].sort((a, b) => b - a);
+const topicFilters = topics
+  .map((topic) => ({ topic, count: publications.filter((p) => hasTopic(p, topic.id)).length }))
+  .filter(({ count }) => count > 0);
+const yearFilters = years.map((year) => ({ year, count: publications.filter((p) => p.data.year === year).length }));
+
+// Authorship: first-authored papers versus co-authored ones.
+const roles = await Promise.all(publications.map(authorshipOf));
+const authorshipFilters = [
+  { value: 'first', label: 'First author', count: roles.filter((role) => role === 'first').length },
+  { value: 'co', label: 'Co-author', count: roles.filter((role) => role === 'co').length },
+];
+
+// One ranking filter for both schemes: CCF-A/B/C and ICORE A*/A/B always (ICORE C if used),
+// coloured by tier. Ranks with no paper yet are shown but disabled.
+const rankFilters = rankingScale
+  .map((r) => ({
+    ...r,
+    label: rankingLabel[r.key](r.rank),
+    token: rankingTokens({ [r.key]: r.rank })[0],
+    count: publications.filter((p) => p.data.rankings[r.key] === r.rank).length,
+  }))
+  .filter((r) => r.tier < 4 || r.count > 0);
+
+const profiles = [
+  { label: 'Google Scholar', href: site.links.scholar },
+  { label: 'DBLP', href: site.links.dblp },
+].filter((p) => p.href);
+---
+
+<BaseLayout
+  title="Publications"
+  description={`Peer-reviewed papers and preprints by ${site.name} on blockchain forensics, privacy-enhancing technologies, and AI for compliance and privacy.`}
+>
+  <PageHeader label="Publications" title="Papers and preprints" art="papers" tint="peach">
+    <p>
+      {plural(publications.length, 'publication')}, newest first. Each has a page with the abstract, key findings
+      and a ready-to-copy citation.
+    </p>
+    {
+      profiles.length > 0 && (
+        <p class="profiles">
+          Also on{' '}
+          {profiles.map((p, i) => (
+            <>
+              <a href={p.href}>{p.label}</a>
+              {i < profiles.length - 1 && ' and '}
+            </>
+          ))}
+          .
+        </p>
+      )
+    }
+  </PageHeader>
+
+  <div class="container">
+    <div class="filters js-only" data-filters role="group" aria-label="Filter publications">
+      <div class="filters__group filters__group--main">
+        <span class="filters__label label" id="filter-topic">Topic</span>
+        <div class="chips" role="group" aria-labelledby="filter-topic">
+          <button type="button" class="chip" data-filter="topic" data-value="" aria-pressed="true">
+            All <span class="chip__count">{publications.length}</span>
+          </button>
+          {
+            topicFilters.map(({ topic, count }) => (
+              <button type="button" class="chip" data-filter="topic" data-value={topic.id} aria-pressed="false">
+                <span class="chip__dot" style={`--dot: var(--tile-${topic.data.tint})`} aria-hidden="true" />
+                {topic.data.title} <span class="chip__count">{count}</span>
+              </button>
+            ))
+          }
+        </div>
+        <button
+          type="button"
+          class="filters__toggle"
+          data-filters-toggle
+          aria-expanded="false"
+          aria-controls="filters-more"
+        >
+          More filters
+          <span class="filters__toggle-count" data-filters-count hidden></span>
+          <Icon name="chevron-down" size={15} class="filters__chevron" />
+        </button>
+      </div>
+
+      <!-- Year, authorship and ranking: collapsed until asked for (filters.ts opens it when one is active). -->
+      <div class="filters__more" id="filters-more" data-filters-more inert>
+        <div class="filters__more-inner">
+      <div class="filters__group">
+        <span class="filters__label label" id="filter-year">Year</span>
+        <div class="chips" role="group" aria-labelledby="filter-year">
+          <button type="button" class="chip" data-filter="year" data-value="" aria-pressed="true">All</button>
+          {
+            yearFilters.map(({ year, count }) => (
+              <button type="button" class="chip" data-filter="year" data-value={String(year)} aria-pressed="false">
+                {year} <span class="chip__count">{count}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div class="filters__group">
+        <span class="filters__label label" id="filter-authorship">
+          Authorship
+        </span>
+        <div class="chips" role="group" aria-labelledby="filter-authorship">
+          <button type="button" class="chip" data-filter="authorship" data-value="" aria-pressed="true">
+            All
+          </button>
+          {
+            authorshipFilters.map(({ value, label, count }) => (
+              <button
+                type="button"
+                class="chip"
+                data-filter="authorship"
+                data-value={value}
+                aria-pressed="false"
+                disabled={count === 0}
+              >
+                {label} <span class="chip__count">{count}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      {
+        rankFilters.length > 0 && (
+          <div class="filters__group">
+            <span class="filters__label label" id="filter-rank">
+              Ranking
+            </span>
+            <div class="chips" role="group" aria-labelledby="filter-rank">
+              <button type="button" class="chip" data-filter="rank" data-value="" aria-pressed="true">
+                All
+              </button>
+              {rankFilters.map(({ token, label, count, tier }) => (
+                <button
+                  type="button"
+                  class="chip"
+                  data-filter="rank"
+                  data-value={token}
+                  aria-pressed="false"
+                  disabled={count === 0}
+                >
+                  <span
+                    class="chip__dot chip__dot--rank"
+                    style={`--dot: var(--rank-${tier}-bg)`}
+                    aria-hidden="true"
+                  />
+                  {label} <span class="chip__count">{count}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      }
+        </div>
+      </div>
+
+      <div class="filters__status">
+        <p aria-live="polite" data-filter-status>Showing all {publications.length} publications</p>
+        <button type="button" class="reset" data-filter-reset hidden>Clear filters</button>
+      </div>
+    </div>
+
+    <div class="years">
+      {
+        years.map((year) => (
+          <section class="year" data-year-group={year} aria-labelledby={`year-${year}`}>
+            <h2 class="year__label" id={`year-${year}`}>
+              {year}
+            </h2>
+            <div class="year__items">
+              {publications
+                .filter((p) => p.data.year === year)
+                .map((publication) => (
+                  <PublicationItem publication={publication} headingLevel="h3" />
+                ))}
+            </div>
+          </section>
+        ))
+      }
+      <div class="empty" data-filter-empty hidden>
+        <p>No publications match these filters.</p>
+        <button type="button" class="reset" data-filter-reset>Clear filters</button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/filters';
+</script>
+
+<style>
+  .profiles {
+    margin-top: var(--space-3);
+    font-family: var(--sans);
+    font-size: var(--text-ui);
+  }
+
+  .filters {
+    --label-col: 5.25rem;
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .filters__group {
+    display: grid;
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-4);
+  }
+
+  .filters__group--main {
+    grid-template-columns: var(--label-col) minmax(0, 1fr) auto;
+  }
+
+  .filters__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    align-self: start;
+    height: 2.125rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .filters__toggle:hover {
+    color: var(--accent);
+  }
+
+  /* How many of the hidden filters are active, so a collapsed bar still says so. */
+  .filters__toggle-count {
+    min-width: 1.25rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--paper);
+  }
+
+  .filters__chevron {
+    transition: rotate var(--dur-base) var(--ease-out);
+  }
+
+  .filters__toggle[aria-expanded='true'] .filters__chevron {
+    rotate: 180deg;
+  }
+
+  /* Opens by growing its row from 0 to its content's height; inert (unfocusable) while closed. */
+  .filters__more {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: calc(-1 * var(--space-4));
+    transition: grid-template-rows 380ms var(--ease-out);
+  }
+
+  .filters__more[data-open] {
+    grid-template-rows: 1fr;
+  }
+
+  .filters__more-inner {
+    display: grid;
+    gap: var(--space-4);
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 0.5rem;
+  }
+
+  .filters__more-inner > :first-child {
+    margin-top: var(--space-4);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2.125rem;
+    padding: 0 0.85rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--ink-2);
+    transition:
+      background-color var(--dur-base) ease,
+      color var(--dur-fast) ease,
+      box-shadow var(--dur-base) ease;
+  }
+
+  .chip:hover:not(:disabled) {
+    color: var(--ink);
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      0 0 0 2px var(--line);
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: none;
+  }
+
+  /* A rank no paper has yet: listed, so the scale is complete, but not selectable. */
+  .chip:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  .chip__dot--rank {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--clay) 55%, transparent);
+  }
+
+  .chip__count {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    opacity: 0.7;
+  }
+
+  .chip__dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+
+  .filters__status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-left: calc(var(--label-col) + var(--space-4));
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  .reset {
+    border: 0;
+    padding: 0;
+    background: none;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .year {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-top: var(--space-7);
+  }
+
+  .year__label {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    align-self: start;
+    padding-top: var(--space-5);
+    font-size: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
+    font-weight: 380;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums;
+    color: var(--ink-3);
+  }
+
+  .year__items {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .empty {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 833.98px) {
+    .year {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .year__label {
+      position: static;
+      padding-top: 0;
+      padding-bottom: var(--space-3);
+    }
+
+    .filters__group,
+    .filters__group--main {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+
+    .filters__toggle {
+      justify-self: start;
+    }
+
+    .filters__status {
+      padding-left: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filters__more,
+    .filters__chevron {
+      transition: none;
+    }
+  }
+</style>

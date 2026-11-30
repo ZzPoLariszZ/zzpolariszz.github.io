@@ -1,0 +1,89 @@
+---
+/** BibTeX with a Copy button (JS) — without JS the block is focusable and selectable. */
+import Icon from './Icon.astro';
+
+interface Props {
+  bibtex: string;
+  id: string;
+}
+
+const { bibtex, id } = Astro.props;
+---
+
+<div class="bibtex">
+  <div class="bibtex__bar">
+    <span class="label">BibTeX</span>
+    <button class="copy-button js-only" type="button" data-copy={id}>
+      <Icon name="copy" size={15} class="i-copy" />
+      <Icon name="check" size={15} class="i-check" />
+      <span data-copy-label>Copy</span>
+    </button>
+  </div>
+  <pre id={id} tabindex="0"><code>{bibtex.trim()}</code></pre>
+</div>
+
+<script>
+  import '../../scripts/copy';
+</script>
+
+<style>
+  .bibtex {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--paper-raised);
+    overflow: hidden;
+  }
+
+  .bibtex__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .copy-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2rem;
+    padding: 0 0.7rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition:
+      background-color var(--dur-base) ease,
+      color var(--dur-fast) ease;
+  }
+
+  .copy-button:hover {
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+
+  .copy-button :global(.i-check),
+  .copy-button:global(.is-copied) :global(.i-copy) {
+    display: none;
+  }
+
+  .copy-button:global(.is-copied) :global(.i-check) {
+    display: inline-block;
+    color: var(--accent);
+  }
+
+  pre {
+    margin: 0;
+    padding: 1rem 1.1rem 1.15rem;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+</style>

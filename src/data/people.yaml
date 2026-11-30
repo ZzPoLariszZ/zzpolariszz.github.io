@@ -1,0 +1,17 @@
+# People who appear as authors, supervisors or collaborators.
+# Add a `url` and every mention of the name (or an alias) links to it.
+# `me: true` marks the site owner, whose name is emphasised in author lists.
+
+- id: endong-liu
+  name: Endong Liu
+  me: true
+
+- id: pascal-berrang
+  name: Pascal Berrang
+  url: https://pascal-berrang.de/
+  aliases: [Dr. Pascal Berrang]
+
+- id: mark-ryan
+  name: Mark Ryan
+  url: https://www.cs.bham.ac.uk/~mdr/
+  aliases: [Mark Dermot Ryan, Prof. Mark Dermot Ryan]

@@ -1,0 +1,96 @@
+# Recent news, newest first (the site sorts by date anyway).
+# `text` accepts inline Markdown: *italic*, **bold**, [links](https://…).
+# `kind`: paper | funding | service | talk | teaching | milestone | open-source
+# `highlight: true` adds the accent dot and a badge.
+# `publication` / `project` link the item to its record (by file name).
+
+- id: 2026-04-23-wsc-talk
+  date: 2026-04-23
+  kind: talk
+  text: Invited talk at the *Web3 Scholars Conference 2026* ([WSC '26](https://www.web3scholar.org/wsc2026)), Hong Kong, China.
+
+- id: 2026-03-03-security26-subreview
+  date: 2026-03-03
+  kind: service
+  text: Sub-reviewer for Cycle 2 of the *35th USENIX Security Symposium* ([Security '26](https://www.usenix.org/conference/usenixsecurity26)).
+
+- id: 2026-01-13-www26-accepted
+  date: 2026-01-13
+  kind: paper
+  highlight: true
+  publication: evasion-under-blockchain-sanctions
+  text: '*Evasion Under Blockchain Sanctions* accepted at *The ACM Web Conference 2026* ([WWW ''26](https://www2026.thewebconf.org/)).'
+
+- id: 2026-01-12-phd-year-3
+  date: 2026-01-12
+  kind: milestone
+  text: Started the third year of my PhD.
+
+- id: 2025-11-02-www26-pc
+  date: 2025-11-02
+  kind: service
+  text: Serving as a member of the Programme Committee for the Security and Privacy Track of *The ACM Web Conference 2026* ([WWW '26](https://www2026.thewebconf.org/)).
+
+- id: 2025-09-25-cyberasap-phase-2
+  date: 2025-09-25
+  kind: funding
+  highlight: true
+  project: identifying-money-laundering-on-the-blockchain
+  text: Funding (£59,952) from the *Cyber Security Academic Startup Accelerator Programme Y9 Phase 2* ([CyberASAP](https://iuk-business-connect.org.uk/programme/cyberasap/)), Innovate UK, UKRI, with Dr. Pascal Berrang as Principal Investigator.
+
+- id: 2025-02-28-cyberasap-phase-1
+  date: 2025-02-28
+  kind: funding
+  highlight: true
+  project: identifying-money-laundering-on-the-blockchain
+  text: Funding (£12,656) from the *Cyber Security Academic Startup Accelerator Programme Y9 Phase 1* ([CyberASAP](https://iuk-business-connect.org.uk/programme/cyberasap/)), Innovate UK, UKRI, with Dr. Pascal Berrang as Principal Investigator.
+
+- id: 2025-02-26-security25-subreview-c2
+  date: 2025-02-26
+  kind: service
+  text: Sub-reviewer for Cycle 2 of the *34th USENIX Security Symposium* ([Security '25](https://www.usenix.org/conference/usenixsecurity25)).
+
+- id: 2025-01-20-pgta-spring-25
+  date: 2025-01-20
+  kind: teaching
+  text: Postgraduate Teaching Assistant for the module *Security & Networks* (Spring 2025).
+
+- id: 2025-01-13-phd-year-2
+  date: 2025-01-13
+  kind: milestone
+  text: Started the second year of my PhD.
+
+- id: 2024-09-18-security25-subreview-c1
+  date: 2024-09-18
+  kind: service
+  text: Sub-reviewer for Cycle 1 of the *34th USENIX Security Symposium* ([Security '25](https://www.usenix.org/conference/usenixsecurity25)).
+
+- id: 2024-09-11-pets25-subreview-i2
+  date: 2024-09-11
+  kind: service
+  text: Sub-reviewer for Issue 2 of the *25th Privacy Enhancing Technologies Symposium* ([PETS '25](https://petsymposium.org/cfp25.php)).
+
+- id: 2024-07-24-first-web3-contributions
+  date: 2024-07-24
+  kind: open-source
+  text: My first contributions to the Web3 ecosystem — [paradigmxyz/reth#9761](https://github.com/paradigmxyz/reth/pull/9761), [paradigmxyz/revm-inspectors#171](https://github.com/paradigmxyz/revm-inspectors/pull/171) and [paradigmxyz/revm-inspectors#170](https://github.com/paradigmxyz/revm-inspectors/pull/170) (Ethereum execution client).
+
+- id: 2024-07-05-pets25-subreview-i1
+  date: 2024-07-05
+  kind: service
+  text: Sub-reviewer for Issue 1 of the *25th Privacy Enhancing Technologies Symposium* ([PETS '25](https://petsymposium.org/cfp25.php)).
+
+- id: 2024-04-21-woot24-aec
+  date: 2024-04-21
+  kind: service
+  text: Served as a member of the Artifact Evaluation Committee for the *18th USENIX WOOT Conference on Offensive Technologies* ([WOOT '24](https://www.usenix.org/conference/woot24)).
+
+- id: 2024-01-15-pgta-spring-24
+  date: 2024-01-15
+  kind: teaching
+  text: Postgraduate Teaching Assistant for the module *Security & Networks* (Spring 2024).
+
+- id: 2024-01-08-phd-start
+  date: 2024-01-08
+  kind: milestone
+  text: Started my PhD at the *Centre for Cyber Security and Privacy* ([UoB-CCSP](https://www.birmingham.ac.uk/research/centre-for-cyber-security-and-privacy/index.aspx)).

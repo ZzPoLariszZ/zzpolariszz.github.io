@@ -1,0 +1,46 @@
+---
+import { publicationStatus } from '../../lib/format';
+
+interface Props {
+  status: keyof typeof publicationStatus;
+}
+
+const { status } = Astro.props;
+---
+
+<span class:list={['status', `status--${status}`]}>{publicationStatus[status]}</span>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+
+  .status::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--ink-3);
+    opacity: 0.55;
+  }
+
+  .status--published::before {
+    background: var(--olive);
+    opacity: 1;
+  }
+
+  .status--accepted::before {
+    background: var(--clay);
+    opacity: 1;
+  }
+
+  .status--under-review::before {
+    background: var(--sky);
+    opacity: 1;
+  }
+</style>

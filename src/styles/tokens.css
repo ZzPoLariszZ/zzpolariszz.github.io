@@ -1,0 +1,174 @@
+/*
+ * Design tokens — the single source for every visual value on the site.
+ * Light values are declared first (fallback for browsers without light-dark()),
+ * then light/dark pairs are set with light-dark(). `color-scheme` follows the
+ * system unless `data-theme` on <html> pins it.
+ * Font families come from Astro's Fonts API (--font-serif / --font-sans / --font-mono).
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --paper: #faf9f5;
+  --paper-raised: #f5f4ed;
+  --paper-sunken: #f0eee6;
+  --line: #e8e6dc;
+  --line-strong: #d1cfc5;
+  --underline: #b0aea5;
+
+  /* Text */
+  --ink: #141413;
+  --ink-2: #30302e;
+  --ink-3: #5e5d59;
+
+  /* Accent (terracotta) — --accent is for text, --clay is decorative only */
+  --accent: #a9502e;
+  --accent-hover: #8f4426;
+  --accent-soft: #f5e4da;
+  --clay: #d97757;
+  --focus: #c46849;
+  --olive: #788c5d;
+  --sky: #6a9bcc;
+  --selection: rgb(198 97 63 / 0.28);
+
+  /*
+   * Venue ranking tiers: one terracotta, deeper for higher tiers.
+   * Tier 1 = CCF-A / ICORE A*, 2 = CCF-B / ICORE A, 3 = CCF-C / ICORE B, 4 = ICORE C.
+   * Built from the accent tokens, so they follow light and dark themes.
+   */
+  --rank-1-bg: var(--accent);
+  --rank-1-ink: var(--paper);
+  --rank-2-bg: color-mix(in srgb, var(--clay) 38%, transparent);
+  --rank-2-ink: #7a3a20;
+  --rank-3-bg: color-mix(in srgb, var(--clay) 14%, transparent);
+  --rank-3-ink: #8f4426;
+  --rank-4-bg: transparent;
+  --rank-4-ink: var(--accent);
+
+  /* Illustration tiles + art */
+  --tile-peach: #ebc9b7;
+  --tile-heather: #cbcadb;
+  --tile-cactus: #bcd1ca;
+  --tile-oat: #e3dacc;
+  --tile-sky: #cfdcea;
+  --illo-ink: var(--ink);
+  --illo-accent: var(--clay);
+  --illo-paper: #fbfaf6;
+  --portrait-paper: #ece5d8;
+
+  /* Loading placeholders */
+  --skeleton: #efede5;
+  --skeleton-hi: #e4e1d6;
+
+  --shadow-color: rgb(0 0 0 / 0.06);
+  --shadow-pop: 0 4px 20px var(--shadow-color), 0 1px 2px var(--shadow-color);
+
+  /* Typography */
+  --serif: var(--font-serif, Georgia, 'Times New Roman', serif);
+  --sans: var(--font-sans, system-ui, -apple-system, 'Segoe UI', sans-serif);
+  --mono: var(--font-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+
+  --text-display: clamp(2.625rem, 2.089rem + 2.679vw, 4.5rem); /* 42 → 72 */
+  --text-h1: clamp(2.125rem, 1.804rem + 1.607vw, 3.25rem); /* 34 → 52 */
+  --text-h2: clamp(1.75rem, 1.607rem + 0.714vw, 2.25rem); /* 28 → 36 */
+  --text-h3: clamp(1.25rem, 1.161rem + 0.446vw, 1.5625rem); /* 20 → 25 */
+  --text-lead: clamp(1.25rem, 1.196rem + 0.268vw, 1.4375rem); /* 20 → 23 */
+  --text-prose: clamp(1.125rem, 1.089rem + 0.179vw, 1.25rem); /* 18 → 20 */
+  --text-body: 1.0625rem; /* 17 */
+  --text-ui: 0.9375rem; /* 15 */
+  --text-small: 0.875rem; /* 14 */
+  --text-caption: 0.75rem; /* 12 */
+
+  --weight-heading: 460;
+  --weight-display: 420;
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.5rem;
+  --space-8: 3rem;
+  --space-9: 4rem;
+  --space-10: 5rem;
+  --space-11: 6rem;
+  --section: clamp(4rem, 2.857rem + 5.714vw, 8rem); /* 64 → 128 */
+  --section-sm: clamp(3rem, 2.429rem + 2.857vw, 5rem); /* 48 → 80 */
+  --page-top: clamp(3rem, 2.143rem + 4.286vw, 6rem); /* 48 → 96 */
+
+  /* Layout */
+  --container: 75rem;
+  --gutter: clamp(1.25rem, 0.536rem + 3.571vw, 4rem);
+  --measure: 40rem;
+  --measure-wide: 46rem;
+  --header-h: 4.5rem;
+  --grid-gap: 2rem;
+
+  /* Shape */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-underline: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 500ms;
+  --dur-reveal: 750ms;
+  --rise: 10px;
+  --stagger: 100ms;
+}
+
+@media (min-width: 1104px) {
+  :root {
+    --header-h: 5rem;
+  }
+}
+
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --paper: light-dark(#faf9f5, #1a1918);
+    --paper-raised: light-dark(#f5f4ed, #1f1e1d);
+    --paper-sunken: light-dark(#f0eee6, #262624);
+    --line: light-dark(#e8e6dc, #30302e);
+    --line-strong: light-dark(#d1cfc5, #3d3d3a);
+    --underline: light-dark(#b0aea5, #5e5d59);
+
+    --ink: light-dark(#141413, #faf9f5);
+    --ink-2: light-dark(#30302e, #c2c0b6);
+    --ink-3: light-dark(#5e5d59, #9c9a92);
+
+    --accent: light-dark(#a9502e, #e08a6a);
+    --accent-hover: light-dark(#8f4426, #eba287);
+    --rank-2-ink: light-dark(#7a3a20, #eba287);
+    --rank-3-ink: light-dark(#8f4426, #e08a6a);
+    --accent-soft: light-dark(#f5e4da, #3a2a23);
+
+    --tile-peach: light-dark(#ebc9b7, #4a3228);
+    --tile-heather: light-dark(#cbcadb, #37354d);
+    --tile-cactus: light-dark(#bcd1ca, #2c4440);
+    --tile-oat: light-dark(#e3dacc, #403a31);
+    --tile-sky: light-dark(#cfdcea, #2b3b4c);
+    --illo-paper: light-dark(#fbfaf6, #232220);
+
+    --skeleton: light-dark(#efede5, #262624);
+    --skeleton-hi: light-dark(#e4e1d6, #302f2c);
+
+    --shadow-color: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.45));
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

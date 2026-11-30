@@ -1,0 +1,57 @@
+---
+/** Light/dark switch. Behaviour lives in the inline head script (BaseLayout). */
+import Icon from '../ui/Icon.astro';
+---
+
+<button class="theme-toggle js-only" type="button" data-theme-toggle aria-pressed="false">
+  <span class="visually-hidden">Dark theme</span>
+  <Icon name="moon" class="i-moon" />
+  <Icon name="sun" class="i-sun" />
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink-2);
+    transition:
+      background-color var(--dur-base) ease,
+      color var(--dur-fast) ease;
+  }
+
+  .theme-toggle:hover {
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+
+  .theme-toggle :global(.icon) {
+    grid-area: 1 / 1;
+  }
+
+  .theme-toggle :global(.i-sun) {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .theme-toggle :global(.i-sun) {
+      display: inline-block;
+    }
+
+    :global(:root:not([data-theme='light'])) .theme-toggle :global(.i-moon) {
+      display: none;
+    }
+  }
+
+  :global(:root[data-theme='dark']) .theme-toggle :global(.i-sun) {
+    display: inline-block;
+  }
+
+  :global(:root[data-theme='dark']) .theme-toggle :global(.i-moon) {
+    display: none;
+  }
+</style>

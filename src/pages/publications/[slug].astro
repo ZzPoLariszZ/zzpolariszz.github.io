@@ -1,0 +1,642 @@
+---
+import { render } from 'astro:content';
+import AuthorList from '../../components/academic/AuthorList.astro';
+import ProjectItem from '../../components/academic/ProjectItem.astro';
+import PublicationItem from '../../components/academic/PublicationItem.astro';
+import RankBadges from '../../components/academic/RankBadges.astro';
+import ResourceLinks from '../../components/academic/ResourceLinks.astro';
+import ArtTile from '../../components/illustrations/ArtTile.astro';
+import BibtexBlock from '../../components/ui/BibtexBlock.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import FactTiles from '../../components/ui/FactTiles.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Pill from '../../components/ui/Pill.astro';
+import Toc from '../../components/ui/Toc.astro';
+import TopicTags from '../../components/ui/TopicTags.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getContent, relatedToPublication, topicsOf, type Publication } from '../../lib/content';
+import {
+  doiUrl,
+  inline,
+  pad2,
+  paperSectionLabel,
+  paragraphs,
+  pointOf,
+  publicationStatus,
+  rankingLabel,
+  splitAccent,
+} from '../../lib/format';
+
+export async function getStaticPaths() {
+  const { publications } = await getContent();
+  return publications.map((publication) => ({ params: { slug: publication.id }, props: { publication } }));
+}
+
+interface Props {
+  publication: Publication;
+}
+
+const { publication } = Astro.props;
+const { data } = publication;
+const { publications } = await getContent();
+const { Content, headings } = await render(publication);
+const topics = await topicsOf(publication);
+const related = await relatedToPublication(publication);
+
+const position = publications.findIndex((p) => p.id === publication.id);
+const newer = publications[position - 1];
+const older = publications[position + 1];
+
+const [before, accent, after] = splitAccent(data.title, data.titleAccent);
+const statusLabel = publicationStatus[data.status];
+const art = topics[0];
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const hasBody = headings.length > 0 || Boolean(publication.body?.trim());
+
+/** A link into the paper's HTML version (e.g. arXiv), like "Paper §3"; a section may name its own version. */
+const paperLink = (section?: string, html = data.paper?.html) =>
+  html && section ? { href: `${html}#${section}`, label: paperSectionLabel(section) } : undefined;
+
+// Methodology → findings → limitations, each with a summary, a link into the paper, and points.
+const blocks = [
+  { id: 'methodology', title: 'Methodology', block: data.methodology, marker: (i: number) => String(i + 1) },
+  { id: 'findings', title: 'Key findings', block: data.findings, marker: (i: number) => String.fromCharCode(97 + i) },
+  { id: 'limitations', title: 'Limitations', block: data.limitations, marker: () => '–' },
+].flatMap(({ block, ...rest }) => (block ? [{ ...rest, ...block, points: block.points.map(pointOf) }] : []));
+
+const sections = [
+  { id: 'abstract', label: 'Abstract' },
+  ...blocks.map((b) => ({ id: b.id, label: b.title })),
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text })),
+  ...(data.bibtex ? [{ id: 'citation', label: 'Citation' }] : []),
+];
+const numberOf = (id: string) => pad2(sections.findIndex((section) => section.id === id) + 1);
+
+const rankings = [
+  data.rankings.ccf && rankingLabel.ccf(data.rankings.ccf),
+  data.rankings.icore && rankingLabel.icore(data.rankings.icore),
+].filter(Boolean);
+const arxivId = data.links.arxiv?.match(/abs\/([^?#]+)/)?.[1];
+
+// Google Scholar / Highwire citation tags.
+const [firstPage, lastPage] = (data.venue.pages ?? '').split(/[–-]+/);
+const citation: [string, string | undefined][] = [
+  ['citation_title', data.title],
+  ...data.authors.map((a): [string, string] => ['citation_author', a]),
+  ['citation_publication_date', String(data.year)],
+  [data.type === 'conference' ? 'citation_conference_title' : 'citation_journal_title', data.type === 'preprint' ? 'arXiv' : data.venue.full],
+  ['citation_firstpage', firstPage || undefined],
+  ['citation_lastpage', lastPage || undefined],
+  ['citation_doi', data.links.doi],
+  ['citation_pdf_url', data.links.pdf ? new URL(data.links.pdf, Astro.site).toString() : undefined],
+  ['citation_abstract_html_url', canonical],
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: data.title,
+  name: data.title,
+  author: data.authors.map((name) => ({ '@type': 'Person', name })),
+  datePublished: String(data.year),
+  abstract: paragraphs(data.abstract).join(' '),
+  url: canonical,
+  isPartOf: { '@type': 'PublicationEvent', name: data.venue.full },
+  ...(data.links.doi ? { identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: data.links.doi } } : {}),
+  sameAs: [data.links.arxiv, data.links.publisher].filter(Boolean),
+  about: topics.map((t) => t.data.title),
+};
+---
+
+<BaseLayout
+  title={data.shortTitle ?? data.title}
+  description={data.tldr ?? paragraphs(data.abstract)[0]}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <Fragment slot="head">
+    {citation.filter(([, content]) => content).map(([name, content]) => <meta name={name} content={content} />)}
+  </Fragment>
+
+  <article class="paper">
+    <header class="paper-header container">
+      <Breadcrumbs items={[{ label: 'Publications', href: '/publications/' }, { label: data.venue.short }]} />
+
+      <div class="paper-header__grid">
+        <div class="paper-header__main">
+          <div class="paper-header__badges enter-rise" style="--i: 0">
+            {art && <ArtTile name={art.data.illustration} tint={art.data.tint} size="sm" class="paper-art" />}
+            <Pill tone={data.status === 'published' || data.status === 'accepted' ? 'accent' : 'neutral'}>
+              {data.venue.short} · {statusLabel}
+            </Pill>
+            <RankBadges rankings={data.rankings} />
+          </div>
+          <h1 class="paper-title enter-rise" style="--i: 1">
+            {before}{accent && <em>{accent}</em>}{after}
+          </h1>
+          <p class="paper-authors enter-rise" style="--i: 2"><AuthorList authors={data.authors} /></p>
+          {data.tldr && <p class="paper-dek lead enter-rise" style="--i: 3">{data.tldr}</p>}
+          <div class="enter-rise" style="--i: 4">
+            <ResourceLinks publication={publication} size="md" primary citeHref="#citation" />
+          </div>
+        </div>
+
+        <aside class="paper-meta enter-rise" style="--i: 3" aria-label="Publication details">
+          <dl>
+            <div>
+              <dt>Venue</dt>
+              <dd>{data.venue.url ? <a href={data.venue.url}>{data.venue.full}</a> : data.venue.full}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{statusLabel}, {data.year}</dd>
+            </div>
+            {
+              rankings.length > 0 && (
+                <div>
+                  <dt>Ranking</dt>
+                  <dd class="paper-meta__ranks">
+                    <RankBadges rankings={data.rankings} />
+                  </dd>
+                </div>
+              )
+            }
+            {
+              data.venue.pages && (
+                <div>
+                  <dt>Pages</dt>
+                  <dd class="tabular">{data.venue.pages}</dd>
+                </div>
+              )
+            }
+            {
+              data.links.doi && (
+                <div>
+                  <dt>DOI</dt>
+                  <dd class="doi">
+                    <a href={doiUrl(data.links.doi)}>{data.links.doi}</a>
+                  </dd>
+                </div>
+              )
+            }
+            <div>
+              <dt>Topics</dt>
+              <dd><TopicTags topics={topics} /></dd>
+            </div>
+          </dl>
+          <button class="copy-link js-only" type="button" data-copy-url>
+            <Icon name="link" size={15} />
+            <span data-copy-label>Copy link</span>
+          </button>
+        </aside>
+      </div>
+
+      {
+        data.facts.length > 0 && (
+          <div class="paper-facts" data-reveal>
+            <FactTiles facts={data.facts} />
+          </div>
+        )
+      }
+    </header>
+
+    <div class="container paper-body">
+      <Toc items={sections} />
+
+      <div class="paper-content">
+        <section id="abstract" class="paper-section" aria-labelledby="abstract-title">
+          <header class="paper-section__head">
+            <div>
+              <span class="paper-section__num mono" aria-hidden="true">{numberOf('abstract')}</span>
+              <h2 id="abstract-title">Abstract</h2>
+            </div>
+            {
+              data.paper && (
+                <a class="paper-ref" href={`${data.paper.html}#${data.paper.abstract}`}>
+                  Paper abstract
+                </a>
+              )
+            }
+          </header>
+          <div class="prose" data-reveal>
+            {paragraphs(data.abstract).map((p) => <p>{p}</p>)}
+          </div>
+        </section>
+
+        {
+          blocks.map((block) => {
+            const link = paperLink(block.section, block.html ?? data.paper?.html);
+            const version = block.html?.match(/v(\d+)$/)?.[1];
+            return (
+              <section id={block.id} class="paper-section" aria-labelledby={`${block.id}-title`}>
+                <header class="paper-section__head">
+                  <div>
+                    <span class="paper-section__num mono" aria-hidden="true">
+                      {numberOf(block.id)}
+                    </span>
+                    <h2 id={`${block.id}-title`}>{block.title}</h2>
+                    {block.summary && <p class="takeaway">{block.summary}</p>}
+                  </div>
+                  {link && (
+                    <a class="paper-ref" href={link.href}>
+                      {`Paper ${version ? `v${version} ` : ''}${link.label}`}
+                    </a>
+                  )}
+                </header>
+                <ol class="findings" role="list">
+                  {block.points.map((point, i) => {
+                    const ref = paperLink(point.section, block.html ?? data.paper?.html);
+                    return (
+                      <li data-reveal>
+                        <span class="findings__num mono" aria-hidden="true">
+                          {block.marker(i)}
+                        </span>
+                        <p>
+                          <Fragment set:html={inline(point.text)} />
+                          {ref && (
+                            <>
+                              {' '}
+                              <a class="point-ref mono" href={ref.href} aria-label={`${ref.label} of the paper`}>
+                                {ref.label}
+                              </a>
+                            </>
+                          )}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            );
+          })
+        }
+
+        {
+          hasBody && (
+            <div class="prose paper-extra">
+              <Content />
+            </div>
+          )
+        }
+
+        {
+          data.bibtex && (
+            <section id="citation" class="paper-section" aria-labelledby="citation-title">
+              <header class="paper-section__head">
+                <div>
+                  <span class="paper-section__num mono" aria-hidden="true">
+                    {numberOf('citation')}
+                  </span>
+                  <h2 id="citation-title">Citation</h2>
+                  <p class="takeaway">If this work is useful to you, please cite it.</p>
+                </div>
+                {arxivId && (
+                  <a class="paper-ref" href={data.links.arxiv}>
+                    arXiv:{arxivId}
+                  </a>
+                )}
+              </header>
+              <BibtexBlock bibtex={data.bibtex} id={`bibtex-${publication.id}`} />
+            </section>
+          )
+        }
+      </div>
+    </div>
+
+    {
+      (related.publications.length > 0 || related.projects.length > 0) && (
+        <section class="related-band" aria-labelledby="related-title">
+          <div class="container">
+            <h2 id="related-title">Related work</h2>
+            <p class="related-band__intro">Other work on the same research topics.</p>
+            <div class="related-band__list">
+              {related.publications.map((p) => (
+                <PublicationItem publication={p} variant="compact" />
+              ))}
+              {related.projects.map((p) => (
+                <ProjectItem project={p} variant="compact" />
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <nav class="container pager" aria-label="More publications">
+      {
+        newer ? (
+          <a class="pager__link" href={`/publications/${newer.id}/`}>
+            <span class="label">
+              <Icon name="arrow-left" size={14} /> Newer
+            </span>
+            <span class="pager__title">{newer.data.shortTitle ?? newer.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      <a class="pager__all" href="/publications/">All publications</a>
+      {
+        older ? (
+          <a class="pager__link pager__link--next" href={`/publications/${older.id}/`}>
+            <span class="label">
+              Older <Icon name="arrow-right" size={14} />
+            </span>
+            <span class="pager__title">{older.data.shortTitle ?? older.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .paper-header {
+    padding-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+
+  .paper-header__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    margin-top: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+  }
+
+  .paper-header__badges {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .paper-header__badges :global(.paper-art) {
+    width: 3.75rem;
+    border-radius: 14px;
+  }
+
+  .paper-title {
+    margin-top: var(--space-5);
+    font-size: var(--text-h1);
+    font-weight: 440;
+    line-height: 1.12;
+    letter-spacing: -0.012em;
+    max-width: 24ch;
+  }
+
+  .paper-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .paper-authors {
+    margin-top: var(--space-4);
+    font-size: var(--text-body);
+    color: var(--ink-2);
+  }
+
+  .paper-dek {
+    margin-block: var(--space-5) var(--space-6);
+    max-width: 40rem;
+  }
+
+  .paper-meta {
+    align-self: start;
+    padding-top: var(--space-2);
+  }
+
+  .paper-meta dl {
+    border-top: 1px solid var(--line);
+  }
+
+  .paper-meta dl > div {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .paper-meta dt {
+    font-size: var(--text-caption);
+    letter-spacing: 0.01em;
+    color: var(--ink-3);
+  }
+
+  .paper-meta dd {
+    margin: 0.15rem 0 0;
+    font-size: var(--text-ui);
+    color: var(--ink);
+  }
+
+  .paper-meta__ranks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-top: 0.15rem;
+  }
+
+  .paper-meta .doi {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .copy-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: var(--space-4);
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .copy-link:hover {
+    color: var(--ink);
+  }
+
+  .copy-link:global(.is-copied) {
+    color: var(--accent);
+  }
+
+  .paper-facts {
+    margin-top: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+  }
+
+  .paper-body {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 5vw, 6rem);
+    padding-top: var(--section-sm);
+  }
+
+  .paper-content {
+    max-width: 42rem;
+  }
+
+  .paper-section + .paper-section,
+  .paper-extra + .paper-section,
+  .paper-section + .paper-extra {
+    margin-top: var(--section-sm);
+  }
+
+  /* Title and summary on the left; the matching place in the paper on the right. */
+  .paper-section__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: var(--space-6);
+    margin-bottom: var(--space-5);
+  }
+
+  .paper-ref,
+  .point-ref {
+    color: var(--accent);
+    text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  .paper-ref {
+    padding-bottom: 0.15rem;
+    font-size: var(--text-small);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .point-ref {
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .paper-ref:hover,
+  .point-ref:hover {
+    color: var(--accent-hover);
+    text-decoration-color: currentColor;
+  }
+
+  .paper-section__num {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .takeaway {
+    margin-top: var(--space-2);
+    color: var(--ink-3);
+  }
+
+  .findings {
+    border-top: 1px solid var(--line);
+  }
+
+  .findings li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .findings__num {
+    padding-top: 0.2rem;
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+  }
+
+  .findings p {
+    font-family: var(--serif);
+    font-size: var(--text-prose);
+    line-height: 1.55;
+  }
+
+  .findings :global(strong) {
+    font-weight: 600;
+  }
+
+  .related-band {
+    margin-top: var(--section);
+    padding-block: var(--section-sm);
+    background: var(--paper-sunken);
+  }
+
+  .related-band__intro {
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-6);
+    color: var(--ink-3);
+  }
+
+  .related-band__list {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .related-band__list :global(.pub),
+  .related-band__list :global(.project) {
+    border-top-color: var(--line-strong);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-5);
+    margin-top: var(--section-sm);
+  }
+
+  .pager__link {
+    display: grid;
+    gap: 0.3rem;
+    text-decoration: none;
+  }
+
+  .pager__link--next {
+    justify-items: end;
+    text-align: right;
+  }
+
+  .pager__link .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .pager__title {
+    font-family: var(--serif);
+    font-size: 1.1875rem;
+    line-height: 1.3;
+  }
+
+  .pager__link:hover .pager__title {
+    text-decoration: underline;
+    text-decoration-color: var(--underline);
+  }
+
+  .pager__all {
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 991.98px) {
+    .paper-header__grid,
+    .paper-body {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 567.98px) {
+    .paper-section__head {
+      grid-template-columns: 1fr;
+      row-gap: var(--space-2);
+    }
+
+    .pager {
+      grid-template-columns: 1fr;
+    }
+
+    .pager__link--next {
+      justify-items: start;
+      text-align: left;
+    }
+  }
+</style>

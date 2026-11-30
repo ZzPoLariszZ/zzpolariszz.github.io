@@ -1,0 +1,76 @@
+---
+/** Key numbers — value above its label, read in source order as label then value. */
+interface Props {
+  facts: { value: string; label: string }[];
+}
+
+const { facts } = Astro.props;
+---
+
+{
+  facts.length > 0 && (
+    <dl class="facts" style={`--count: ${Math.min(facts.length, 4)}`}>
+      {facts.map((fact) => (
+        <div class="fact">
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .fact {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    padding: var(--space-5) var(--space-5) var(--space-5) 0;
+  }
+
+  .fact + .fact {
+    padding-left: var(--space-5);
+    border-left: 1px solid var(--line);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem);
+    font-weight: 420;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--ink);
+  }
+
+  dt {
+    font-size: var(--text-small);
+    line-height: 1.4;
+    color: var(--ink-3);
+    text-wrap: balance;
+  }
+
+  @media (max-width: 833.98px) {
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fact:nth-child(odd) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .fact:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>

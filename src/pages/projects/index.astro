@@ -1,0 +1,72 @@
+---
+import ProjectItem from '../../components/academic/ProjectItem.astro';
+import PageHeader from '../../components/ui/PageHeader.astro';
+import { site } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getContent } from '../../lib/content';
+import { projectKind } from '../../lib/format';
+
+const { projects } = await getContent();
+const kinds = (Object.keys(projectKind) as (keyof typeof projectKind)[]).filter((kind) =>
+  projects.some((p) => p.data.kind === kind),
+);
+const grouped = kinds.length > 1;
+---
+
+<BaseLayout
+  title="Projects"
+  description={`Research projects, prototypes, datasets and research software by ${site.name}.`}
+>
+  <PageHeader label="Projects" title="Research projects" art="compass" tint="sky">
+    <p>Funded research, prototypes, datasets and research software.</p>
+  </PageHeader>
+
+  <div class="container projects">
+    {
+      grouped ? (
+        kinds.map((kind) => (
+          <section aria-labelledby={`kind-${kind}`} class="kind">
+            <h2 id={`kind-${kind}`} class="label">
+              {projectKind[kind]}s
+            </h2>
+            <div class="list">
+              {projects
+                .filter((p) => p.data.kind === kind)
+                .map((project) => (
+                  <ProjectItem project={project} headingLevel="h3" />
+                ))}
+            </div>
+          </section>
+        ))
+      ) : (
+        <div class="list">
+          {projects.map((project) => (
+            <ProjectItem project={project} headingLevel="h2" />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .projects {
+    padding-top: var(--space-4);
+  }
+
+  .list {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .list > :global(.project:first-child) {
+    border-top: 0;
+  }
+
+  .kind + .kind {
+    margin-top: var(--section-sm);
+  }
+
+  .kind .label {
+    margin-bottom: var(--space-3);
+  }
+</style>

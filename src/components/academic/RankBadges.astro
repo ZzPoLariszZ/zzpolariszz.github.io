@@ -1,0 +1,49 @@
+---
+/** Venue rankings (CCF, ICORE) as small badges. Renders nothing for unranked venues. */
+import type { Publication } from '../../lib/content';
+import { rankingLabel, rankingTier } from '../../lib/format';
+
+interface Props {
+  rankings: Publication['data']['rankings'];
+}
+
+const { rankings } = Astro.props;
+const badges = [
+  rankings.ccf && {
+    label: rankingLabel.ccf(rankings.ccf),
+    tier: rankingTier('ccf', rankings.ccf),
+    title: 'China Computer Federation recommended venue',
+  },
+  rankings.icore && {
+    label: rankingLabel.icore(rankings.icore),
+    tier: rankingTier('icore', rankings.icore),
+    title: 'ICORE conference ranking',
+  },
+].filter(Boolean) as { label: string; tier: number; title: string }[];
+---
+
+{
+  badges.map((badge) => (
+    <span class="rank" style={`--bg: var(--rank-${badge.tier}-bg); --fg: var(--rank-${badge.tier}-ink)`} title={badge.title}>
+      {badge.label}
+    </span>
+  ))
+}
+
+<style>
+  /* Deeper terracotta for higher tiers (tokens.css: --rank-N-bg / --rank-N-ink). */
+  .rank {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.45rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--clay) 45%, transparent);
+    font-family: var(--mono);
+    font-size: 0.71875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+</style>

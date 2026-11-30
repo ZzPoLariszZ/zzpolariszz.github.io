@@ -1,0 +1,83 @@
+---
+/**
+ * The portrait as a "printed photo" on warm paper. The white studio backdrop
+ * multiplies into the paper tone. A skeleton sits behind the image while it
+ * loads (src/scripts/media.ts stops the pulse); the image itself is never hidden.
+ */
+import { Picture } from 'astro:assets';
+import portrait from '../../assets/portrait.jpg';
+import { site } from '../../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<figure class:list={['portrait', className]}>
+  <div class="portrait__frame skeleton">
+    <Picture
+      src={portrait}
+      alt={`Portrait of ${site.name}`}
+      widths={[320, 480, 640, 960]}
+      sizes="(min-width: 992px) 264px, (min-width: 568px) 45vw, 320px"
+      formats={['avif', 'webp']}
+      quality={78}
+      priority
+    />
+  </div>
+  <figcaption class="portrait__caption">
+    <Icon name="pin" size={15} class="portrait__pin" />{site.location}
+  </figcaption>
+</figure>
+
+<style>
+  .portrait {
+    margin: 0;
+  }
+
+  .portrait__frame {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background-color: var(--portrait-paper);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent);
+    isolation: isolate;
+  }
+
+  .portrait__frame :global(img) {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+  }
+
+  /* The print stays light on a dark page; soften it slightly. */
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .portrait__frame :global(img) {
+      filter: brightness(0.93);
+    }
+  }
+
+  :global(:root[data-theme='dark']) .portrait__frame :global(img) {
+    filter: brightness(0.93);
+  }
+
+  .portrait__caption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    margin-top: var(--space-3);
+    font-size: var(--text-caption);
+    letter-spacing: 0.01em;
+    color: var(--ink-3);
+  }
+
+  .portrait__caption :global(.portrait__pin) {
+    color: var(--clay);
+  }
+</style>
