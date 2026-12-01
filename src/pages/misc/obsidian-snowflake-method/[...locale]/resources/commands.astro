@@ -1,0 +1,125 @@
+---
+import CtaBand from '../../../../../components/snowflake/CtaBand.astro';
+import GroupedIndex, { type IndexSection } from '../../../../../components/snowflake/GroupedIndex.astro';
+import PageHero from '../../../../../components/snowflake/PageHero.astro';
+import Shortcut from '../../../../../components/snowflake/Shortcut.astro';
+import Button from '../../../../../components/ui/Button.astro';
+import { commandCount, commandGroups, whereLabel } from '../../../../../i18n/snowflake-commands';
+import { localePaths, t, url, type Lang } from '../../../../../i18n/snowflake';
+import SnowflakeLayout from '../../../../../layouts/SnowflakeLayout.astro';
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const groups = commandGroups(lang);
+
+const copy = {
+  en: {
+    eyebrow: 'Command palette',
+    title: 'Every command, *a keystroke away*',
+    dek: `All ${commandCount} commands the plugin adds to Obsidian’s command palette, grouped by what they work on. Open the palette, type a few letters of a name and press Enter. The ones you use most can have a hotkey of their own.`,
+    commands: 'commands',
+    groups: 'groups',
+    palette: 'opens the palette',
+    settings: 'See every setting',
+    nav: 'Groups',
+    filter: 'Filter commands',
+    placeholder: 'Filter by name or by what it does…',
+    none: 'No command matches.',
+  },
+  zh: {
+    eyebrow: '命令面板',
+    title: '所有命令，*一键直达*',
+    dek: `插件在 Obsidian 命令面板中加入的全部 ${commandCount} 条命令，按用途分组。打开命令面板，输入名称里的几个字，再按回车就能运行。常用的命令还可以设置自己的快捷键。`,
+    commands: '条命令',
+    groups: '个分组',
+    palette: '打开命令面板',
+    settings: '查看全部设置',
+    nav: '分组',
+    filter: '筛选命令',
+    placeholder: '按名称或用途筛选…',
+    none: '没有匹配的命令。',
+  },
+}[lang];
+
+const sections: IndexSection[] = groups.map((group) => ({
+  id: group.id,
+  title: group.title,
+  text: group.text,
+  parts: [
+    {
+      rows: group.commands.map((command) => ({
+        id: command.id,
+        name: command.name,
+        text: command.text,
+        badges: command.where ? [whereLabel(lang, command.where)] : undefined,
+      })),
+    },
+  ],
+}));
+---
+
+<SnowflakeLayout lang={lang} path="resources/commands/" title={s.res.commands} description={copy.dek}>
+  <PageHero
+    lang={lang}
+    crumbs={[{ label: s.siteName, href: url(lang) }, { label: s.nav.resources, href: url(lang, 'resources/') }, { label: s.res.commands }]}
+    eyebrow={copy.eyebrow}
+    title={copy.title}
+    dek={copy.dek}
+    art="palette"
+    tint="sky"
+  >
+    <ul role="list" class="stats enter-rise" style="--i: 3">
+      <li><strong>{commandCount}</strong> {copy.commands}</li>
+      <li><strong>{groups.length}</strong> {copy.groups}</li>
+      <li><Shortcut keys={['Ctrl', 'P']} mac={['⌘', 'P']} text={copy.palette} /></li>
+    </ul>
+    <div class="hero-actions enter-rise" style="--i: 4">
+      <Button href={url(lang, 'resources/settings/')} variant="ghost" iconEnd="arrow-right">{copy.settings}</Button>
+    </div>
+  </PageHero>
+
+  <GroupedIndex
+    sections={sections}
+    labels={{ nav: copy.nav, filter: copy.filter, placeholder: copy.placeholder, none: copy.none }}
+  />
+
+  <CtaBand lang={lang} />
+</SnowflakeLayout>
+
+<style>
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-top: var(--space-6);
+    font-size: var(--text-small);
+    color: var(--ink-2);
+  }
+
+  .stats li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .stats strong {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: var(--space-6);
+  }
+</style>

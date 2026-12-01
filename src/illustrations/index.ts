@@ -8,7 +8,10 @@
 import { Sketch, bounds, curve, type Art, type Vec } from '../lib/ink';
 import agents from './agents';
 import books from './books';
+import bug from './bug';
+import bulb from './bulb';
 import camera from './camera';
+import catalogue from './catalogue';
 import chart from './chart';
 import compass from './compass';
 import corkboard from './corkboard';
@@ -22,6 +25,7 @@ import kochSteps from './koch-steps';
 import laundry from './laundry';
 import map from './map';
 import openBook from './open-book';
+import palette from './palette';
 import pan from './pan';
 import papers from './papers';
 import pen from './pen';
@@ -36,6 +40,8 @@ import snowflake from './snowflake';
 import snowflakeMark from './snowflake-mark';
 import speech from './speech';
 import staircase from './staircase';
+import switches from './switches';
+import tags from './tags';
 import typewriter from './typewriter';
 import vault from './vault';
 import wastebasket from './wastebasket';
@@ -50,7 +56,10 @@ function underline(): Art {
 const registry = {
   agents,
   books,
+  bug,
+  bulb,
   camera,
+  catalogue,
   chart,
   compass,
   corkboard,
@@ -64,6 +73,7 @@ const registry = {
   laundry,
   map,
   'open-book': openBook,
+  palette,
   pan,
   papers,
   pen,
@@ -78,6 +88,8 @@ const registry = {
   'snowflake-mark': snowflakeMark,
   speech,
   staircase,
+  switches,
+  tags,
   typewriter,
   underline,
   vault,

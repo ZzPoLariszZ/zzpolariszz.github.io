@@ -1,8 +1,9 @@
 ---
 /**
- * The product site's footer: a dark band, as on the academic site. Columns for
- * features, resources, channels and support; the last line under Follow leads
- * to the author's own (academic) website.
+ * The product site's footer: a dark band, as on the academic site. A column
+ * each for features, resources, where to follow the plugin and how to support
+ * it, the first three as the header's menus group them; the last line under
+ * Follow leads to the author's own (academic) website.
  */
 import { channels, product, sponsors } from '../../data/snowflake';
 import { langLabel, t, url, type Lang } from '../../i18n/snowflake';
@@ -23,14 +24,21 @@ const features = await getFeatures(lang);
 
 const resources = [
   { label: s.res.tutorials, href: url(lang, 'resources/tutorials/') },
+  { label: s.res.commands, href: url(lang, 'resources/commands/') },
+  { label: s.res.settings, href: url(lang, 'resources/settings/') },
   { label: s.res.localApi, href: url(lang, 'resources/local-api/') },
   { label: s.res.reference, href: url(lang, 'resources/local-api/reference/') },
   { label: s.res.changelog, href: product.links.changelog, external: true },
   { label: s.res.issues, href: product.links.bug, external: true },
   { label: s.res.feature, href: product.links.feature, external: true },
   { label: s.res.question, href: product.links.questions, external: true },
-  { label: s.nav.github, href: product.links.repo, external: true },
-  { label: s.nav.obsidian, href: product.links.obsidian, external: true },
+];
+
+/** Where to follow the plugin, as in the header's Follow menu: the channels, GitHub and Obsidian's directory. */
+const follow = [
+  ...channels.map((c) => ({ label: c.name[lang], href: c.url, icon: c.icon })),
+  { label: s.nav.github, href: product.links.repo, icon: 'github' as const },
+  { label: s.follow.obsidianName, href: product.links.obsidian, icon: 'obsidian' as const },
 ];
 ---
 
@@ -67,40 +75,48 @@ const resources = [
       </ul>
     </nav>
 
-    <div class="sf-footer__stack">
-      <div>
-        <p class="label" id="sf-footer-follow">{s.footer.follow}</p>
-        <ul role="list" aria-labelledby="sf-footer-follow">
-          {
-            channels.map((c) => (
-              <li>
-                <a class="with-icon" href={c.url} target="_blank" rel="noopener">
-                  <Icon name={c.icon} size={15} />
-                  {c.name[lang]}
-                </a>
-              </li>
-            ))
-          }
-          <li><a href={product.links.author}>{s.footer.aboutAuthor}</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="label" id="sf-footer-support">{s.footer.support}</p>
-        <ul role="list" aria-labelledby="sf-footer-support">
-          {
-            sponsors.map((sp) => (
-              <li>
-                <a href={sp.url} target="_blank" rel="noopener">
-                  {sp.name}
-                </a>
-              </li>
-            ))
-          }
-          <li>
-            <button type="button" class="sf-footer__pay" popovertarget="sf-pay">{s.pay.button}</button>
-          </li>
-        </ul>
-      </div>
+    <div>
+      <p class="label" id="sf-footer-follow">{s.footer.follow}</p>
+      <ul role="list" aria-labelledby="sf-footer-follow">
+        {
+          follow.map((f) => (
+            <li>
+              <a class="with-icon" href={f.href} target="_blank" rel="noopener">
+                <Icon name={f.icon} size={15} />
+                {f.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="with-icon" href={product.links.author}>
+            <Icon name="user" size={15} />
+            {s.footer.aboutAuthor}
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="label" id="sf-footer-support">{s.footer.support}</p>
+      <ul role="list" aria-labelledby="sf-footer-support">
+        {
+          sponsors.map((sp) => (
+            <li>
+              <a class="with-icon" href={sp.url} target="_blank" rel="noopener">
+                <Icon name={sp.icon} size={15} />
+                {sp.name}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <button type="button" class="sf-footer__pay with-icon" popovertarget="sf-pay">
+            <Icon name="wechat" size={15} />
+            {s.pay.button}
+          </button>
+        </li>
+      </ul>
     </div>
   </div>
 
@@ -125,16 +141,28 @@ const resources = [
     margin-top: 0;
   }
 
+  /*
+   * Five columns: the brand, then Features, Resources, Follow and Support, the
+   * same groups as the header's menus. The four lists share one width, wide
+   * enough for the longest link ("Obsidian community" with its icon), and the
+   * brand takes the rest, room for each line of the tagline.
+   */
   .sf-footer__grid {
     display: grid;
-    grid-template-columns: 1.6fr 1fr 1fr 1fr;
-    gap: var(--space-7);
+    grid-template-columns: minmax(0, 1fr) repeat(4, 10.5rem);
+    gap: var(--space-7) 2.25rem;
   }
 
-  .sf-footer__stack {
-    display: grid;
-    align-content: start;
-    gap: var(--space-6);
+  /* Below the full desktop width: the brand on a row of its own, the four lists below it. */
+  @media (max-width: 1181.98px) {
+    .sf-footer__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--space-7);
+    }
+
+    .sf-footer__brand {
+      grid-column: 1 / -1;
+    }
   }
 
   @media (max-width: 899.98px) {

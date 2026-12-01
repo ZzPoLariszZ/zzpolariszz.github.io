@@ -12,6 +12,9 @@
  *    (its Chinese group, summary and error texts are kept in openapi.zh.json)
  *  - manifest.json → src/data/snowflake/manifest.json
  *  - assets/sponsor/wechat-qr.png → src/assets/snowflake/sponsor/wechat.png
+ *  - README.md's Commands and Settings tables → checked against
+ *    src/i18n/snowflake-{commands,settings}.ts, and every command name there
+ *    against the plugin's own (src/i18n/{en,zh-CN}.ts)
  *
  * Both guides (src/content/snowflake/api/{en,zh}.md) are the site's own copies,
  * worded for the site (every paragraph ends on a full last line). Their
@@ -89,6 +92,44 @@ const untranslated = [
 ];
 if (untranslated.length) {
   console.warn(`! src/data/snowflake/openapi.zh.json has no Chinese for: ${untranslated.join(', ')}`);
+}
+
+/* Commands and settings ------------------------------------------------------ */
+
+// The Commands and Settings pages are the site's own copies of the README's
+// tables, in both languages: say when the tables change.
+const pluginReadme = readFileSync(join(repo, 'README.md'), 'utf8');
+const section = (heading) => {
+  const start = pluginReadme.indexOf(`\n## ${heading}\n`);
+  return start < 0 ? '' : pluginReadme.slice(start).split('\n## ')[1];
+};
+for (const [name, headings] of [
+  ['commands', ['Commands', '命令']],
+  ['settings', ['Settings', '设置']],
+]) {
+  const tables = sha(headings.map(section).join('\n'));
+  const file = `src/i18n/snowflake-${name}.ts`;
+  const source = /^export const source = '(\w+)'/m.exec(readFileSync(join(root, file), 'utf8'))?.[1];
+  if (source !== tables) {
+    console.warn(`! The plugin README's ${name} tables changed: update ${file} to match, then set its \`source\` to`, tables);
+  }
+}
+
+// A command is found in the palette by its name, so every name on the site must be the plugin's own.
+const { commandNames } = await import('../src/i18n/snowflake-commands.ts');
+for (const [lang, file] of [
+  ['en', 'en.ts'],
+  ['zh', 'zh-CN.ts'],
+]) {
+  const own = new Set(
+    [...readFileSync(join(repo, 'src/i18n', file), 'utf8').matchAll(/^\t'commands\.[^']+':\s*'((?:\\.|[^'])*)'/gm)].map((m) =>
+      m[1].replace(/\\'/g, '’'),
+    ),
+  );
+  const stale = Object.entries(commandNames[lang])
+    .filter(([, [name]]) => !own.has(name))
+    .map(([id]) => id);
+  if (stale.length) console.warn(`! Commands whose ${lang} names the plugin no longer uses: ${stale.join(', ')}`);
 }
 
 const manifest = JSON.parse(readFileSync(join(repo, 'manifest.json'), 'utf8'));

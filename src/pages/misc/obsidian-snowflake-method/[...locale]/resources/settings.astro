@@ -1,0 +1,134 @@
+---
+import CtaBand from '../../../../../components/snowflake/CtaBand.astro';
+import GroupedIndex, { type IndexSection } from '../../../../../components/snowflake/GroupedIndex.astro';
+import PageHero from '../../../../../components/snowflake/PageHero.astro';
+import Shortcut from '../../../../../components/snowflake/Shortcut.astro';
+import Button from '../../../../../components/ui/Button.astro';
+import { product } from '../../../../../data/snowflake';
+import { settingCount, settingSections } from '../../../../../i18n/snowflake-settings';
+import { localePaths, t, url, type Lang } from '../../../../../i18n/snowflake';
+import SnowflakeLayout from '../../../../../layouts/SnowflakeLayout.astro';
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const tab = settingSections(lang);
+
+const copy = {
+  en: {
+    eyebrow: 'Settings tab',
+    title: 'Every setting, *and where it starts*',
+    dek: `All ${settingCount} settings in the plugin’s tab, in the order the tab shows them, each with the value it has before you change it. Find the tab in Obsidian’s settings, under Community plugins.`,
+    settings: 'settings',
+    sections: 'sections',
+    shortcut: 'opens settings',
+    version: `Defaults as of version ${product.version}`,
+    commands: 'See every command',
+    desktop: 'Desktop only',
+    nav: 'Sections',
+    filter: 'Filter settings',
+    placeholder: 'Filter by name, default or description…',
+    none: 'No setting matches.',
+    value: 'Default',
+  },
+  zh: {
+    eyebrow: '设置页',
+    title: '所有设置，*从默认值看起*',
+    dek: `插件设置页中的全部 ${settingCount} 项设置，顺序与设置页一致，每一项都附上改动之前的默认值。在 Obsidian 设置左侧的「第三方插件」下，就能找到这个设置页。`,
+    settings: '项设置',
+    sections: '个分区',
+    shortcut: '打开设置',
+    version: `默认值以 ${product.version} 版为准`,
+    commands: '查看全部命令',
+    desktop: '仅桌面端',
+    nav: '分区',
+    filter: '筛选设置',
+    placeholder: '按名称、默认值或说明筛选…',
+    none: '没有匹配的设置。',
+    value: '默认值',
+  },
+}[lang];
+
+const sections: IndexSection[] = tab.map((section) => ({
+  id: section.id,
+  title: section.title,
+  text: section.text,
+  badge: section.desktop ? copy.desktop : undefined,
+  parts: section.parts.map((part) => ({
+    title: part.title,
+    rows: part.settings.map((setting) => ({
+      id: setting.id,
+      name: setting.name,
+      text: setting.text,
+      badges: setting.desktop ? [copy.desktop] : undefined,
+      value: { text: setting.value, switch: setting.switch },
+    })),
+  })),
+}));
+---
+
+<SnowflakeLayout lang={lang} path="resources/settings/" title={s.res.settings} description={copy.dek}>
+  <PageHero
+    lang={lang}
+    crumbs={[{ label: s.siteName, href: url(lang) }, { label: s.nav.resources, href: url(lang, 'resources/') }, { label: s.res.settings }]}
+    eyebrow={copy.eyebrow}
+    title={copy.title}
+    dek={copy.dek}
+    art="switches"
+    tint="cactus"
+  >
+    <ul role="list" class="stats enter-rise" style="--i: 3">
+      <li><strong>{settingCount}</strong> {copy.settings}</li>
+      <li><strong>{tab.length}</strong> {copy.sections}</li>
+      <li><Shortcut keys={['Ctrl', ',']} mac={['⌘', ',']} text={copy.shortcut} /></li>
+      <li>{copy.version}</li>
+    </ul>
+    <div class="hero-actions enter-rise" style="--i: 4">
+      <Button href={url(lang, 'resources/commands/')} variant="ghost" iconEnd="arrow-right">{copy.commands}</Button>
+    </div>
+  </PageHero>
+
+  <GroupedIndex
+    sections={sections}
+    labels={{ nav: copy.nav, filter: copy.filter, placeholder: copy.placeholder, none: copy.none, value: copy.value }}
+  />
+
+  <CtaBand lang={lang} />
+</SnowflakeLayout>
+
+<style>
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-top: var(--space-6);
+    font-size: var(--text-small);
+    color: var(--ink-2);
+  }
+
+  .stats li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .stats strong {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: var(--space-6);
+  }
+</style>

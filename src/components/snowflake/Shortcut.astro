@@ -1,0 +1,62 @@
+---
+/**
+ * An Obsidian hotkey as key caps: the keys on Windows and Linux, then on a
+ * Mac, then what the keys do ("Ctrl P / ⌘ P opens the palette"). Screen
+ * readers hear "Cmd" for ⌘.
+ */
+interface Props {
+  keys: string[];
+  mac: string[];
+  text: string;
+}
+
+const { keys, mac, text } = Astro.props;
+const spoken: Record<string, string> = { '⌘': 'Cmd', ',': 'comma' };
+---
+
+<span class="shortcut">
+  {
+    [keys, mac].map((set, i) => [
+      i > 0 && <span class="shortcut__or">/</span>,
+      set.map((key) =>
+        spoken[key] ? (
+          <kbd>
+            <span aria-hidden="true">{key}</span>
+            <span class="visually-hidden">{spoken[key]}</span>
+          </kbd>
+        ) : (
+          <kbd>{key}</kbd>
+        ),
+      ),
+    ])
+  }
+  <span>{text}</span>
+</span>
+
+<style>
+  .shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .shortcut__or {
+    color: var(--ink-3);
+  }
+
+  kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding: 0 0.4rem;
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: var(--radius-xs);
+    background: var(--paper-raised);
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+</style>

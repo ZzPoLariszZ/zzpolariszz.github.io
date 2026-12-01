@@ -1,0 +1,402 @@
+---
+/**
+ * A long list to look things up in, as on the Commands and Settings pages: a
+ * sticky sidebar of its sections, a filter box, then each section with its
+ * rows. A row is a name and what it does; it may carry badges (where it is
+ * offered) and a value (a setting's default, drawn as the switch or the field
+ * Obsidian shows). Every row is a link target (#id).
+ *
+ * The filter (src/scripts/list-filter.ts) hides rows that don't match, and
+ * the parts, sections and sidebar links left empty. Without JavaScript the
+ * whole list stays.
+ */
+import { inline } from '../../lib/format';
+import Icon from '../ui/Icon.astro';
+
+export interface IndexRow {
+  id: string;
+  name: string;
+  /** Inline Markdown. */
+  text: string;
+  badges?: string[];
+  value?: { text: string; switch?: 'on' | 'off' };
+}
+
+export interface IndexSection {
+  id: string;
+  title: string;
+  text: string;
+  badge?: string;
+  parts: { title?: string; rows: IndexRow[] }[];
+}
+
+interface Props {
+  sections: IndexSection[];
+  labels: {
+    /** The sidebar's heading. */
+    nav: string;
+    filter: string;
+    placeholder: string;
+    none: string;
+    /** Read before a value by screen readers ("Default"). */
+    value?: string;
+  };
+}
+
+const { sections, labels } = Astro.props;
+const count = (section: IndexSection) => section.parts.reduce((n, part) => n + part.rows.length, 0);
+const searchOf = (row: IndexRow) => [row.name, row.text, row.value?.text ?? '', ...(row.badges ?? []), row.id].join(' ').toLowerCase();
+---
+
+<div class="container index" data-index>
+  <aside class="index__side">
+    <nav aria-label={labels.nav}>
+      <p class="label">{labels.nav}</p>
+      <ol role="list">
+        {
+          sections.map((section) => (
+            <li data-index-link={section.id}>
+              <a href={`#${section.id}`}>
+                {section.title}
+                <span class="count">{count(section)}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+  </aside>
+
+  <div class="index__main">
+    <div class="filter js-only" role="search">
+      <label class="filter__box">
+        <Icon name="search" size={17} />
+        <span class="visually-hidden">{labels.filter}</span>
+        <input type="search" placeholder={labels.placeholder} autocomplete="off" spellcheck="false" data-index-query />
+      </label>
+    </div>
+    <p class="empty" hidden data-index-empty>{labels.none}</p>
+
+    {
+      sections.map((section) => (
+        <section class="group" id={section.id} aria-labelledby={`${section.id}-title`} data-index-section={section.id}>
+          <div class="group__head">
+            <h2 id={`${section.id}-title`}>{section.title}</h2>
+            {section.badge && <span class="badge">{section.badge}</span>}
+          </div>
+          <p class="group__text">{section.text}</p>
+          {section.parts.map((part) => (
+            <div class="part" data-index-part>
+              {part.title && <h3 class="part__title">{part.title}</h3>}
+              <dl class="rows">
+                {part.rows.map((row) => (
+                  <div class:list={['row', { 'row--value': row.value }]} id={row.id} data-index-row data-search={searchOf(row)}>
+                    <dt class="row__name">
+                      <span>{row.name}</span>
+                      {row.badges?.map((badge) => (
+                        <span class="badge">{badge}</span>
+                      ))}
+                    </dt>
+                    <dd class="row__text" set:html={inline(row.text)} />
+                    {row.value && (
+                      <dd class="row__value">
+                        {labels.value && <span class="visually-hidden">{labels.value}: </span>}
+                        {row.value.switch ? (
+                          <>
+                            <span class:list={['switch', { 'switch--on': row.value.switch === 'on' }]} aria-hidden="true" />
+                            <span class="switch__label">{row.value.text}</span>
+                          </>
+                        ) : (
+                          <span class="pill">{row.value.text}</span>
+                        )}
+                      </dd>
+                    )}
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </section>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import '../../scripts/list-filter';
+</script>
+
+<style>
+  /* ---------- Layout: sidebar and list ---------- */
+
+  .index {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: clamp(1.5rem, 1rem + 3 * var(--vw, 1vw), 3.5rem);
+    padding-top: var(--section-sm);
+  }
+
+  .index__side nav {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    max-height: calc(100vh - var(--header-h) - 3rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .index__side .label {
+    margin-bottom: var(--space-3);
+  }
+
+  .index__side ol {
+    border-top: 1px solid var(--line);
+  }
+
+  .index__side a {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--text-small);
+    color: var(--ink-2);
+    text-align: left;
+    text-decoration: none;
+  }
+
+  .index__side a:hover {
+    color: var(--accent);
+  }
+
+  .count {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 833.98px) {
+    .index {
+      grid-template-columns: 1fr;
+    }
+
+    .index__side {
+      display: none;
+    }
+  }
+
+  /* ---------- Filter ---------- */
+
+  .filter {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 5;
+    margin-bottom: var(--space-5);
+    padding: var(--space-3) 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .filter__box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--paper-raised);
+    color: var(--ink-3);
+  }
+
+  .filter__box:focus-within {
+    border-color: var(--focus);
+  }
+
+  .filter__box input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: var(--text-ui);
+    color: var(--ink);
+    outline: none;
+  }
+
+  .empty {
+    margin-bottom: var(--space-5);
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  /* ---------- Sections and parts ---------- */
+
+  .group {
+    scroll-margin-top: calc(var(--header-h) + 5rem);
+  }
+
+  .group + .group {
+    margin-top: var(--space-9);
+  }
+
+  .group__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .group__head h2 {
+    font-size: var(--text-h2);
+  }
+
+  .group__text {
+    margin-top: var(--space-3);
+    color: var(--ink-2);
+  }
+
+  .part {
+    margin-top: var(--space-5);
+  }
+
+  .part__title {
+    margin: var(--space-6) 0 var(--space-1);
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  :global(html:lang(zh)) .part__title {
+    font-size: var(--text-small);
+    letter-spacing: 0;
+  }
+
+  /* ---------- Rows ---------- */
+
+  .rows {
+    border-top: 1px solid var(--line);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--space-6);
+    padding: 0.8rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-h) + 5rem);
+    transition: background-color var(--dur-slow) ease;
+  }
+
+  .row--value {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .row:target {
+    background: var(--accent-soft);
+  }
+
+  .row__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .row__text {
+    grid-column: 1;
+    margin-top: 0.2rem;
+    font-size: var(--text-small);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .row__text :global(code) {
+    font-size: 0.85em;
+  }
+
+  .row__value {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: center;
+    justify-self: end;
+    font-size: var(--text-small);
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+
+  .badge {
+    padding: 0.05rem 0.55rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+
+  /* A setting's default, drawn as Obsidian draws its control. */
+  .pill {
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper-raised);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .switch {
+    position: relative;
+    flex: none;
+    width: 2.25rem;
+    height: 1.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--line-strong);
+  }
+
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--paper-raised);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  }
+
+  .switch--on {
+    background: var(--clay);
+  }
+
+  .switch--on::after {
+    left: auto;
+    right: 0.1875rem;
+  }
+
+  .switch__label {
+    min-width: 2.5em;
+  }
+
+  @media (max-width: 599.98px) {
+    .row--value {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .row__value {
+      grid-column: 1;
+      grid-row: auto;
+      justify-self: start;
+      margin-top: var(--space-2);
+      white-space: normal;
+    }
+  }
+</style>

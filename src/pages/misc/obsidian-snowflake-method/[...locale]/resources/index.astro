@@ -1,11 +1,18 @@
 ---
+/**
+ * The Resources page: the Resources menu and the Follow menu laid out in full,
+ * with the same entries and pictures (src/lib/snowflake-menus.ts), set like the
+ * features overview.
+ */
 import ArtTile from '../../../../../components/illustrations/ArtTile.astro';
 import CtaBand from '../../../../../components/snowflake/CtaBand.astro';
+import Emph from '../../../../../components/snowflake/Emph.astro';
 import PageHero from '../../../../../components/snowflake/PageHero.astro';
 import Icon from '../../../../../components/ui/Icon.astro';
-import { channels, product } from '../../../../../data/snowflake';
+import { product } from '../../../../../data/snowflake';
 import { localePaths, t, url, type Lang } from '../../../../../i18n/snowflake';
 import SnowflakeLayout from '../../../../../layouts/SnowflakeLayout.astro';
+import { followEntries, resourceEntries } from '../../../../../lib/snowflake-menus';
 
 export function getStaticPaths() {
   return localePaths();
@@ -17,53 +24,35 @@ interface Props {
 
 const { lang } = Astro.props;
 const s = t(lang);
+const resources = resourceEntries(lang);
+const follow = followEntries(lang);
 
 const copy = {
   en: {
     eyebrow: 'Resources',
     title: 'Learn, build *and get help*',
-    dek: 'Video tutorials, the Local API for your own tools and programs, and everything else around the plugin.',
-    learn: 'Learn',
-    build: 'Build',
-    help: 'Stay up to date',
+    dek: 'Video tutorials, every command and setting, the Local API for the tools and programs you use, and help on GitHub.',
+    guides: 'All resources',
+    guidesTitle: 'Guides, references *and help*',
+    question: 'Not sure how something works?',
+    ask: 'Ask in the discussions on GitHub',
+    follow: 'Follow',
+    followTitle: 'Keep *up to date*',
+    followText: 'New tutorials go out on every channel, and new releases on GitHub and in Obsidian’s plugin directory.',
   },
   zh: {
     eyebrow: '资源',
     title: '学习、开发，*以及获取帮助*',
-    dek: '视频教程、供你自己的工具和程序使用的本地接口，以及插件相关的一切内容。',
-    learn: '学习',
-    build: '开发',
-    help: '保持关注',
+    dek: '视频教程、全部命令与设置、供你的工具和程序使用的本地接口，以及 GitHub 上的帮助。',
+    guides: '全部资源',
+    guidesTitle: '指南、参考*与帮助*',
+    question: '不确定怎么用？',
+    ask: '到 GitHub 讨论区提问',
+    follow: '关注',
+    followTitle: '获取*最新动态*',
+    followText: '新教程会同步发布到各个频道，新版本则发布在 GitHub 和 Obsidian 的插件目录。',
   },
 }[lang];
-
-const big = [
-  {
-    art: 'player',
-    tint: 'heather' as const,
-    title: s.res.tutorials,
-    text: s.res.tutorialsText,
-    href: url(lang, 'resources/tutorials/'),
-    label: copy.learn,
-  },
-  {
-    art: 'plug',
-    tint: 'oat' as const,
-    title: s.res.localApi,
-    text: s.res.localApiText,
-    href: url(lang, 'resources/local-api/'),
-    label: copy.build,
-  },
-];
-
-const small = [
-  { icon: 'code' as const, title: s.res.reference, text: s.res.referenceText, href: url(lang, 'resources/local-api/reference/') },
-  { icon: 'history' as const, title: s.res.changelog, text: s.res.changelogText, href: product.links.changelog, external: true },
-  { icon: 'issue' as const, title: s.res.issues, text: s.res.issuesText, href: product.links.bug, external: true },
-  { icon: 'bulb' as const, title: s.res.feature, text: s.res.featureText, href: product.links.feature, external: true },
-  { icon: 'question' as const, title: s.res.question, text: s.res.questionText, href: product.links.questions, external: true },
-  { icon: 'github' as const, title: s.nav.github, text: s.cta.viewOnGithub, href: product.links.repo, external: true },
-];
 ---
 
 <SnowflakeLayout lang={lang} path="resources/" title={s.nav.resources} description={copy.dek}>
@@ -77,99 +66,80 @@ const small = [
     tint="sky"
   />
 
-  <div class="container">
-    <ul role="list" class="big" data-reveal>
+  <section class="container block" aria-labelledby="guides-title">
+    <p class="eyebrow">{copy.guides}</p>
+    <h2 id="guides-title" class="block__title"><Emph text={copy.guidesTitle} lang={lang} /></h2>
+    <ul role="list" class="cards" data-reveal>
       {
-        big.map((b) => (
-          <li class="big__card art-card">
-            <ArtTile name={b.art} tint={b.tint} class="big__art" />
-            <div>
-              <p class="big__label">{b.label}</p>
-              <h2>
-                <a class="stretched-link" href={b.href}>
-                  {b.title}
+        resources.map((r) => (
+          <li class="card art-card">
+            <ArtTile name={r.art!} tint={r.tint} class="card__art" />
+            <div class="card__body">
+              <h3>
+                <a
+                  class="stretched-link"
+                  href={r.href}
+                  target={r.external ? '_blank' : undefined}
+                  rel={r.external ? 'noopener' : undefined}
+                >
+                  {r.label}
                 </a>
-              </h2>
-              <p>{b.text}</p>
+              </h3>
+              <p>{r.text}</p>
             </div>
+            <Icon name={r.external ? 'external' : 'arrow-right'} size={18} class="card__arrow" />
           </li>
         ))
       }
     </ul>
+    <p class="ask" data-reveal>
+      <Icon name="question" size={17} />
+      <span>
+        {copy.question}
+        <a href={product.links.questions} target="_blank" rel="noopener">
+          {copy.ask}
+          <Icon name="external" size={13} />
+        </a>
+      </span>
+    </p>
+  </section>
 
-    <ul role="list" class="small" data-reveal>
+  <section class="container block" aria-labelledby="follow-title">
+    <p class="eyebrow">{copy.follow}</p>
+    <h2 id="follow-title" class="block__title"><Emph text={copy.followTitle} lang={lang} /></h2>
+    <p class="block__text">{copy.followText}</p>
+    <ul role="list" class="cards" data-reveal>
       {
-        small.map((c) => (
-          <li class="small__card">
-            <span class="small__icon">
-              <Icon name={c.icon} size={18} />
+        follow.map((f) => (
+          <li class="card">
+            <span class="card__logo" style={`--tile: var(--tile-${f.tint})`}>
+              <Icon name={f.icon!} size={30} />
             </span>
-            <a
-              class="stretched-link"
-              href={c.href}
-              target={c.external ? '_blank' : undefined}
-              rel={c.external ? 'noopener' : undefined}
-            >
-              {c.title}
-              {c.external && <Icon name="external" size={13} />}
-            </a>
-            <p>{c.text}</p>
+            <div class="card__body">
+              <h3>
+                <a class="stretched-link" href={f.href} target="_blank" rel="noopener">
+                  {f.label}
+                </a>
+              </h3>
+              <p>{f.text}</p>
+            </div>
+            <Icon name="external" size={18} class="card__arrow" />
           </li>
         ))
       }
     </ul>
-
-    <section class="follow" aria-labelledby="follow-title" data-reveal>
-      <h2 id="follow-title">{copy.help}</h2>
-      <ul role="list">
-        {
-          channels.map((c) => (
-            <li>
-              <a href={c.url} target="_blank" rel="noopener">
-                <Icon name={c.icon} size={18} />
-                {c.name[lang]}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-  </div>
+  </section>
 
   <CtaBand lang={lang} />
 </SnowflakeLayout>
 
 <style>
-  .big {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5);
+  .block {
     padding-top: var(--section-sm);
   }
 
-  .big__card {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-    padding: var(--space-6);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-xl);
-    background: var(--paper-raised);
-    transition: border-color var(--dur-base) ease;
-  }
-
-  .big__card:hover {
-    border-color: var(--line-strong);
-  }
-
-  .big__card :global(.big__art) {
-    flex: none;
-    width: 8.5rem;
-    border-radius: 24px;
-  }
-
-  .big__label {
+  .eyebrow {
+    margin-bottom: var(--space-3);
     font-size: var(--text-small);
     font-weight: 600;
     letter-spacing: 0.06em;
@@ -177,124 +147,120 @@ const small = [
     color: var(--accent);
   }
 
-  .big__card h2 {
-    margin-top: var(--space-2);
+  .block__title {
+    font-size: var(--text-h1);
+    line-height: 1.12;
   }
 
-  .big__card h2 a {
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .big__card p:last-child {
-    margin-top: var(--space-2);
+  .block__text {
+    margin-top: var(--space-4);
     color: var(--ink-2);
   }
 
-  .small {
+  /* Cards as on the features overview: a tile, a name and one line, then an arrow (↗ when it leaves the site). */
+  .cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-4);
-    margin-top: var(--space-5);
+    margin-top: var(--space-7);
   }
 
-  .small__card {
+  .card {
     position: relative;
-    padding: var(--space-5);
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-4);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    transition:
-      border-color var(--dur-base) ease,
-      background-color var(--dur-base) ease;
-  }
-
-  .small__card:hover {
-    border-color: var(--line-strong);
     background: var(--paper-raised);
+    transition: border-color var(--dur-base) ease;
   }
 
-  .small__icon {
+  .card:hover {
+    border-color: var(--line-strong);
+  }
+
+  .card :global(.card__art) {
+    flex: none;
+    width: 6.5rem;
+    border-radius: 20px;
+  }
+
+  /* A platform's own logo, on a smaller tile than the drawings above. */
+  .card__logo {
     display: grid;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    margin-bottom: var(--space-4);
-    border-radius: 10px;
-    background: var(--accent-soft);
-    color: var(--accent);
+    flex: none;
+    width: 4.5rem;
+    aspect-ratio: 1;
+    border-radius: 16px;
+    background: var(--tile);
+    color: var(--ink);
   }
 
-  .small__card a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-weight: 600;
+  .card__body h3 a {
     color: var(--ink);
     text-decoration: none;
   }
 
-  .small__card p {
+  .card__body p {
     margin-top: var(--space-2);
     font-size: var(--text-small);
     color: var(--ink-3);
   }
 
-  .follow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4) var(--space-6);
-    margin-top: var(--space-8);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--line);
+  .card :global(.card__arrow) {
+    flex: none;
+    margin-left: auto;
+    color: var(--ink-3);
+    transition: translate var(--dur-base) var(--ease-out);
   }
 
-  .follow h2 {
-    font-size: var(--text-h3);
-  }
-
-  .follow ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .follow a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.45rem 0.9rem;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-pill);
-    font-size: var(--text-small);
-    font-weight: 500;
-    color: var(--ink-2);
-    text-decoration: none;
-  }
-
-  .follow a:hover {
-    border-color: var(--ink-3);
+  .card:hover :global(.card__arrow) {
+    translate: 3px 0;
     color: var(--ink);
   }
 
-  @media (max-width: 899.98px) {
-    .big {
-      grid-template-columns: 1fr;
-    }
+  .ask {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: var(--space-6);
+    color: var(--ink-2);
+  }
 
-    .small {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ask > :global(.icon) {
+    color: var(--accent);
+  }
+
+  .ask a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: 0.25rem;
+    font-weight: 550;
+    color: var(--ink);
+  }
+
+  .ask a :global(.icon) {
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 899.98px) {
+    .cards {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
   @media (max-width: 479.98px) {
-    .big__card {
-      flex-direction: column;
-      align-items: flex-start;
+    .card :global(.card__art) {
+      width: 4.5rem;
+      border-radius: 16px;
     }
 
-    .small {
-      grid-template-columns: 1fr;
+    .card__logo {
+      width: 3.5rem;
     }
   }
 </style>

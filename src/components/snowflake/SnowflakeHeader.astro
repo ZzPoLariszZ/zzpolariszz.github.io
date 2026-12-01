@@ -1,18 +1,24 @@
 ---
 /**
- * The product site's header: brand, Features and Resources menus, GitHub and
- * Obsidian, the language switch, the theme toggle and Install.
+ * The product site's header: brand, the Features, Resources and Follow menus,
+ * the language switch, the theme toggle and Install.
+ *
+ * The three menus are built alike: entries of a tile (an ink drawing, or a
+ * platform's own logo), a name and one line, in a panel whose right edge
+ * meets the column's. Features and Resources are two columns wide and open
+ * with a link to their overview page; Follow's six entries need one column.
  *
  * Menus are disclosure buttons (src/scripts/snowflake-nav.ts). Without
- * JavaScript the buttons give way to plain links to the overview pages. Below
- * 1024px everything moves into the menu sheet, driven by src/scripts/menu.ts.
+ * JavaScript the buttons give way to plain links: the overview pages, and the
+ * channels on the Tutorials page. Below 1024px everything moves into the menu
+ * sheet, driven by src/scripts/menu.ts.
  */
-import { channels, product } from '../../data/snowflake';
 import { langShort, t, url, type Lang } from '../../i18n/snowflake';
 import { getFeatures } from '../../lib/snowflake';
+import { followEntries, resourceEntries } from '../../lib/snowflake-menus';
 import ArtTile from '../illustrations/ArtTile.astro';
 import ThemeToggle from '../layout/ThemeToggle.astro';
-import Icon, { type IconName } from '../ui/Icon.astro';
+import Icon from '../ui/Icon.astro';
 import Emph from './Emph.astro';
 import SnowflakeBrand from './SnowflakeBrand.astro';
 
@@ -29,14 +35,9 @@ const features = await getFeatures(lang);
 const inFeatures = path.startsWith('features/');
 const inResources = path.startsWith('resources/');
 
-const resources: { label: string; text: string; href: string; icon: IconName; external?: boolean }[] = [
-  { label: s.res.tutorials, text: s.res.tutorialsMenu, href: url(lang, 'resources/tutorials/'), icon: 'play' },
-  { label: s.res.localApi, text: s.res.localApiMenu, href: url(lang, 'resources/local-api/'), icon: 'terminal' },
-  { label: s.res.reference, text: s.res.referenceText, href: url(lang, 'resources/local-api/reference/'), icon: 'code' },
-  { label: s.res.changelog, text: s.res.changelogText, href: product.links.changelog, icon: 'history', external: true },
-  { label: s.res.issues, text: s.res.issuesText, href: product.links.bug, icon: 'issue', external: true },
-  { label: s.res.feature, text: s.res.featureText, href: product.links.feature, icon: 'bulb', external: true },
-];
+/** The Resources and Follow menus list what the Resources page lists (src/lib/snowflake-menus.ts). */
+const resources = resourceEntries(lang);
+const follow = followEntries(lang);
 const current = (href: string) => (url(lang, path) === href ? 'page' : undefined);
 const installHref = `${url(lang)}#install`;
 ---
@@ -64,7 +65,7 @@ const installHref = `${url(lang)}#install`;
             {s.nav.features}
             <Icon name="chevron-down" size={15} class="sf-nav__chevron" />
           </button>
-          <div class="sf-panel sf-panel--features" id="sf-features">
+          <div class="sf-panel sf-panel--wide sf-panel--features" id="sf-features">
             <a class="sf-panel__head" href={url(lang, 'features/')} aria-current={current(url(lang, 'features/'))}>
               <span>
                 <span class="sf-panel__title">{s.nav.allFeatures}</span>
@@ -105,21 +106,26 @@ const installHref = `${url(lang)}#install`;
             {s.nav.resources}
             <Icon name="chevron-down" size={15} class="sf-nav__chevron" />
           </button>
-          <div class="sf-panel sf-panel--resources" id="sf-resources">
-            <ul role="list" class="sf-panel__list">
+          <div class="sf-panel sf-panel--wide sf-panel--resources" id="sf-resources">
+            <a class="sf-panel__head" href={url(lang, 'resources/')} aria-current={current(url(lang, 'resources/'))}>
+              <span>
+                <span class="sf-panel__title">{s.nav.resourcesHub}</span>
+                <span class="sf-panel__text">{s.nav.allResourcesText}</span>
+              </span>
+              <Icon name="arrow-right" size={16} />
+            </a>
+            <ul role="list" class="sf-panel__grid">
               {
                 resources.map((r) => (
                   <li>
                     <a
-                      class="sf-panel__item sf-panel__item--icon"
+                      class="sf-panel__item art-card"
                       href={r.href}
                       target={r.external ? '_blank' : undefined}
                       rel={r.external ? 'noopener' : undefined}
                       aria-current={current(r.href)}
                     >
-                      <span class="sf-panel__icon">
-                        <Icon name={r.icon} size={18} />
-                      </span>
+                      <ArtTile name={r.art!} tint={r.tint} class="sf-panel__art" />
                       <span>
                         <span class="sf-panel__title">
                           {r.label}
@@ -132,38 +138,45 @@ const installHref = `${url(lang)}#install`;
                 ))
               }
             </ul>
-            <div class="sf-panel__foot">
-              <span class="label">{s.footer.follow}</span>
-              <ul role="list" class="sf-panel__social">
-                {
-                  channels.map((c) => (
-                    <li>
-                      <a href={c.url} target="_blank" rel="noopener" title={c.name[lang]}>
-                        <Icon name={c.icon} size={18} label={c.name[lang]} />
-                      </a>
-                    </li>
-                  ))
-                }
-              </ul>
-              <a class="sf-panel__all" href={url(lang, 'resources/')}>
-                {s.nav.resourcesHub}
-                <Icon name="arrow-right" size={14} />
-              </a>
-            </div>
           </div>
         </li>
 
-        <li class="sf-nav__item">
-          <a class="sf-nav__link" href={product.links.repo} target="_blank" rel="noopener">
-            <Icon name="github" size={16} />
-            {s.nav.github}
+        <li class="sf-nav__item" data-dropdown>
+          <a class="sf-nav__link no-js-only" href={`${url(lang, 'resources/tutorials/')}#channels-title`}>
+            {s.nav.follow}
           </a>
-        </li>
-        <li class="sf-nav__item">
-          <a class="sf-nav__link" href={product.links.obsidian} target="_blank" rel="noopener">
-            <Icon name="obsidian" size={16} />
-            {s.nav.obsidian}
-          </a>
+          <button
+            class="sf-nav__link sf-nav__toggle js-only"
+            type="button"
+            aria-expanded="false"
+            aria-controls="sf-follow"
+            data-dropdown-button
+          >
+            {s.nav.follow}
+            <Icon name="chevron-down" size={15} class="sf-nav__chevron" />
+          </button>
+          <div class="sf-panel sf-panel--follow" id="sf-follow">
+            <ul role="list" class="sf-panel__grid">
+              {
+                follow.map((f) => (
+                  <li>
+                    <a class="sf-panel__item" href={f.href} target="_blank" rel="noopener">
+                      <span class="sf-panel__logo" style={`--tile: var(--tile-${f.tint})`}>
+                        <Icon name={f.icon!} size={22} />
+                      </span>
+                      <span>
+                        <span class="sf-panel__title">
+                          {f.label}
+                          <Icon name="external" size={13} class="sf-panel__ext" />
+                        </span>
+                        <span class="sf-panel__text">{f.text}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
         </li>
       </ul>
     </nav>
@@ -201,9 +214,12 @@ const installHref = `${url(lang)}#install`;
       </ul>
       <p class="label sheet__label">{s.nav.resources}</p>
       <ul role="list" class="sheet__list">
+        <li style={`--i: ${features.length + 1}`}>
+          <a href={url(lang, 'resources/')} aria-current={current(url(lang, 'resources/'))}>{s.nav.resourcesHub}</a>
+        </li>
         {
           resources.map((r, i) => (
-            <li style={`--i: ${i + features.length + 1}`}>
+            <li style={`--i: ${i + features.length + 2}`}>
               <a
                 href={r.href}
                 target={r.external ? '_blank' : undefined}
@@ -217,13 +233,21 @@ const installHref = `${url(lang)}#install`;
           ))
         }
       </ul>
+      <p class="label sheet__label">{s.nav.follow}</p>
+      <ul role="list" class="sheet__list">
+        {
+          follow.map((f, i) => (
+            <li style={`--i: ${i + features.length + resources.length + 2}`}>
+              <a href={f.href} target="_blank" rel="noopener">
+                <Icon name={f.icon!} size={16} />
+                {f.label}
+                <Icon name="external" size={14} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
       <ul role="list" class="sheet__row">
-        <li>
-          <a href={product.links.repo} target="_blank" rel="noopener"><Icon name="github" size={16} />{s.nav.github}</a>
-        </li>
-        <li>
-          <a href={product.links.obsidian} target="_blank" rel="noopener"><Icon name="obsidian" size={16} />{s.nav.obsidian}</a>
-        </li>
         <li>
           <a href={url(other, path)} lang={other === 'zh' ? 'zh-CN' : 'en'}><Icon name="globe" size={16} />{langShort[other]}</a>
         </li>
@@ -249,7 +273,9 @@ const installHref = `${url(lang)}#install`;
     view-transition-name: site-header;
   }
 
+  /* The menus hang from the header's column, not from their buttons. */
   .sf-header__inner {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--space-4);
@@ -269,11 +295,8 @@ const installHref = `${url(lang)}#install`;
     gap: 0.125rem;
   }
 
-  .sf-nav__item {
-    position: relative;
-  }
-
   .sf-nav__link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -329,10 +352,14 @@ const installHref = `${url(lang)}#install`;
 
   /* ---------- Panels ---------- */
 
+  /*
+   * Every menu opens under the nav at the same place: its right edge on the
+   * column's, in line with Install, so the three read as one set.
+   */
   .sf-panel {
     position: absolute;
-    top: calc(100% + 0.6rem);
-    left: 50%;
+    top: 100%;
+    right: 0;
     z-index: 10;
     padding: var(--space-3);
     border: 1px solid var(--line);
@@ -341,7 +368,7 @@ const installHref = `${url(lang)}#install`;
     box-shadow: var(--shadow-pop);
     visibility: hidden;
     opacity: 0;
-    translate: -50% -6px;
+    translate: 0 -6px;
     transition:
       opacity var(--dur-base) ease,
       translate var(--dur-slow) var(--ease-out),
@@ -360,24 +387,22 @@ const installHref = `${url(lang)}#install`;
   :global(html:not(.js)) .sf-nav__item:focus-within .sf-panel {
     visibility: visible;
     opacity: 1;
-    translate: -50% 0;
+    translate: none;
     transition-delay: 0s;
   }
 
-  /* Two columns, so every feature's one-line summary fits on its line. */
-  .sf-panel--features {
+  /* Two columns, so every one-line summary fits on its line. */
+  .sf-panel--wide {
     width: min(54rem, calc(100vw - 2rem));
-    translate: -38% -6px;
   }
 
-  .sf-nav__item:global(.is-open) .sf-panel--features,
-  :global(html:not(.js)) .sf-nav__item:hover .sf-panel--features,
-  :global(html:not(.js)) .sf-nav__item:focus-within .sf-panel--features {
-    translate: -38% 0;
+  /* Follow has six short entries: one column is enough. */
+  .sf-panel--follow {
+    width: 23rem;
   }
 
-  .sf-panel--resources {
-    width: 24rem;
+  .sf-panel--follow .sf-panel__grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sf-panel a {
@@ -444,60 +469,20 @@ const installHref = `${url(lang)}#install`;
     color: var(--ink-3);
   }
 
-  .sf-panel__icon {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 10px;
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-
   .sf-panel__item :global(.sf-panel__ext) {
     color: var(--ink-3);
   }
 
-  .sf-panel__foot {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    margin-top: var(--space-2);
-    padding: 0.75rem 0.6rem 0.25rem;
-    border-top: 1px solid var(--line);
-  }
-
-  .sf-panel__social {
-    display: flex;
-    gap: 0.25rem;
-  }
-
-  .sf-panel__social a {
+  /* A platform's own logo, on a tile the size of the drawings beside it. */
+  .sf-panel__logo {
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: var(--radius-pill);
-    color: var(--ink-2);
-  }
-
-  .sf-panel__social a:hover {
-    background: var(--paper-sunken);
+    flex: none;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background: var(--tile);
     color: var(--ink);
-  }
-
-  .sf-panel__all {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    margin-left: auto;
-    font-size: var(--text-small);
-    font-weight: 500;
-  }
-
-  .sf-panel__all:hover {
-    color: var(--accent) !important;
   }
 
   /* ---------- Actions ---------- */

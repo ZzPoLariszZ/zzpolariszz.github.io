@@ -103,7 +103,18 @@ export const pluginLanguages = [
   { code: 'es', name: 'Español' },
 ] as const;
 
-export const sponsors = Object.entries(manifest.fundingUrl).map(([name, url]) => ({ name, url }));
+/** Each way to sponsor the plugin, with its own logo (a heart for any the site does not know yet). */
+const sponsorIcons: Record<string, IconName> = {
+  'GitHub Sponsor': 'github-sponsors',
+  'Buy Me a Coffee': 'buy-me-a-coffee',
+  'Ko-fi': 'ko-fi',
+};
+
+export const sponsors = Object.entries(manifest.fundingUrl).map(([name, url]) => ({
+  name,
+  url,
+  icon: sponsorIcons[name] ?? ('heart' as IconName),
+}));
 
 /** People who support the plugin, as they chose to be named, and where. */
 export const supporters = [{ name: 'Dave', via: 'Ko-fi' }] as const;
