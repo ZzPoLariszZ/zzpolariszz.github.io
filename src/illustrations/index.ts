@@ -7,21 +7,38 @@
  */
 import { Sketch, bounds, curve, type Art, type Vec } from '../lib/ink';
 import agents from './agents';
+import books from './books';
+import camera from './camera';
+import chart from './chart';
 import compass from './compass';
+import corkboard from './corkboard';
 import cup from './cup';
 import detective from './detective';
 import forensics from './forensics';
 import goggles from './goggles';
 import harmonica from './harmonica';
+import kanban from './kanban';
+import kochSteps from './koch-steps';
 import laundry from './laundry';
+import map from './map';
+import openBook from './open-book';
 import pan from './pan';
 import papers from './papers';
 import pen from './pen';
+import pencilCup from './pencil-cup';
 import plane from './plane';
+import player from './player';
+import plug from './plug';
 import privacy from './privacy';
+import sentenceFlake from './sentence-flake';
 import sieve from './sieve';
 import snowflake from './snowflake';
+import snowflakeMark from './snowflake-mark';
 import speech from './speech';
+import staircase from './staircase';
+import typewriter from './typewriter';
+import vault from './vault';
+import wastebasket from './wastebasket';
 
 /** A loose brush underline (600 × 40) for emphasising a phrase. */
 function underline(): Art {
@@ -32,22 +49,39 @@ function underline(): Art {
 
 const registry = {
   agents,
+  books,
+  camera,
+  chart,
   compass,
+  corkboard,
   cup,
   detective,
   forensics,
   goggles,
   harmonica,
+  kanban,
+  'koch-steps': kochSteps,
   laundry,
+  map,
+  'open-book': openBook,
   pan,
   papers,
   pen,
+  'pencil-cup': pencilCup,
   plane,
+  player,
+  plug,
   privacy,
+  'sentence-flake': sentenceFlake,
   sieve,
   snowflake,
+  'snowflake-mark': snowflakeMark,
   speech,
+  staircase,
+  typewriter,
   underline,
+  vault,
+  wastebasket,
 } satisfies Record<string, () => Art>;
 
 export type IllustrationName = keyof typeof registry;

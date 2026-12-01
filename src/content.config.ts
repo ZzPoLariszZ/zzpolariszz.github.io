@@ -176,4 +176,55 @@ const people = defineCollection({
   }),
 });
 
-export const collections = { topics, publications, projects, news, service, people };
+/* ---------- Snowflake Method product site ---------- */
+
+/** A screenshot or animation of the plugin, by its name in src/assets/snowflake (see src/lib/snowflake-media.ts). */
+const mediaKey = z.string().regex(/^[a-z0-9_-]+$/);
+
+/**
+ * One feature page of the product site, per language: `en/<slug>.md` and
+ * `zh/<slug>.md`. Text fields may use *emphasis*; block bodies are inline Markdown.
+ */
+const snowflakeFeatures = defineCollection({
+  loader: glob({ pattern: '{en,zh}/*.md', base: './src/content/snowflake/features' }),
+  schema: z.object({
+    title: z.string(),
+    /** One line for menus and cards. */
+    summary: z.string(),
+    eyebrow: z.string(),
+    /** The page heading; one *phrase* in it is emphasised. */
+    headline: z.string(),
+    dek: z.string(),
+    illustration: z.string(),
+    tint,
+    order: z.number().int(),
+    /** The screenshot shown on cards and at the top of the page. */
+    cover: mediaKey.optional(),
+    blocks: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          title: z.string(),
+          body: z.string(),
+          bullets: z.array(z.string()).default([]),
+          media: mediaKey.optional(),
+          /** A second screenshot beside the first. */
+          media2: mediaKey.optional(),
+        }),
+      )
+      .min(1),
+  }),
+});
+
+/** The Local API guide, per language (en.md is synced from the plugin; zh.md is its translation). */
+const snowflakeDocs = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/snowflake/api' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    /** Which version of the English guide this text matches. */
+    source: z.string(),
+  }),
+});
+
+export const collections = { topics, publications, projects, news, service, people, snowflakeFeatures, snowflakeDocs };

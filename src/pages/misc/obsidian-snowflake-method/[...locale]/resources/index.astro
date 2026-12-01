@@ -1,0 +1,300 @@
+---
+import ArtTile from '../../../../../components/illustrations/ArtTile.astro';
+import CtaBand from '../../../../../components/snowflake/CtaBand.astro';
+import PageHero from '../../../../../components/snowflake/PageHero.astro';
+import Icon from '../../../../../components/ui/Icon.astro';
+import { channels, product } from '../../../../../data/snowflake';
+import { localePaths, t, url, type Lang } from '../../../../../i18n/snowflake';
+import SnowflakeLayout from '../../../../../layouts/SnowflakeLayout.astro';
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+
+const copy = {
+  en: {
+    eyebrow: 'Resources',
+    title: 'Learn, build *and get help*',
+    dek: 'Video tutorials, the Local API for your own tools and programs, and everything else around the plugin.',
+    learn: 'Learn',
+    build: 'Build',
+    help: 'Stay up to date',
+  },
+  zh: {
+    eyebrow: '资源',
+    title: '学习、开发，*以及获取帮助*',
+    dek: '视频教程、供你自己的工具和程序使用的本地接口，以及插件相关的一切内容。',
+    learn: '学习',
+    build: '开发',
+    help: '保持关注',
+  },
+}[lang];
+
+const big = [
+  {
+    art: 'player',
+    tint: 'heather' as const,
+    title: s.res.tutorials,
+    text: s.res.tutorialsText,
+    href: url(lang, 'resources/tutorials/'),
+    label: copy.learn,
+  },
+  {
+    art: 'plug',
+    tint: 'oat' as const,
+    title: s.res.localApi,
+    text: s.res.localApiText,
+    href: url(lang, 'resources/local-api/'),
+    label: copy.build,
+  },
+];
+
+const small = [
+  { icon: 'code' as const, title: s.res.reference, text: s.res.referenceText, href: url(lang, 'resources/local-api/reference/') },
+  { icon: 'history' as const, title: s.res.changelog, text: s.res.changelogText, href: product.links.changelog, external: true },
+  { icon: 'issue' as const, title: s.res.issues, text: s.res.issuesText, href: product.links.bug, external: true },
+  { icon: 'bulb' as const, title: s.res.feature, text: s.res.featureText, href: product.links.feature, external: true },
+  { icon: 'question' as const, title: s.res.question, text: s.res.questionText, href: product.links.questions, external: true },
+  { icon: 'github' as const, title: s.nav.github, text: s.cta.viewOnGithub, href: product.links.repo, external: true },
+];
+---
+
+<SnowflakeLayout lang={lang} path="resources/" title={s.nav.resources} description={copy.dek}>
+  <PageHero
+    lang={lang}
+    crumbs={[{ label: s.siteName, href: url(lang) }, { label: s.nav.resources }]}
+    eyebrow={copy.eyebrow}
+    title={copy.title}
+    dek={copy.dek}
+    art="open-book"
+    tint="sky"
+  />
+
+  <div class="container">
+    <ul role="list" class="big" data-reveal>
+      {
+        big.map((b) => (
+          <li class="big__card art-card">
+            <ArtTile name={b.art} tint={b.tint} class="big__art" />
+            <div>
+              <p class="big__label">{b.label}</p>
+              <h2>
+                <a class="stretched-link" href={b.href}>
+                  {b.title}
+                </a>
+              </h2>
+              <p>{b.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    <ul role="list" class="small" data-reveal>
+      {
+        small.map((c) => (
+          <li class="small__card">
+            <span class="small__icon">
+              <Icon name={c.icon} size={18} />
+            </span>
+            <a
+              class="stretched-link"
+              href={c.href}
+              target={c.external ? '_blank' : undefined}
+              rel={c.external ? 'noopener' : undefined}
+            >
+              {c.title}
+              {c.external && <Icon name="external" size={13} />}
+            </a>
+            <p>{c.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <section class="follow" aria-labelledby="follow-title" data-reveal>
+      <h2 id="follow-title">{copy.help}</h2>
+      <ul role="list">
+        {
+          channels.map((c) => (
+            <li>
+              <a href={c.url} target="_blank" rel="noopener">
+                <Icon name={c.icon} size={18} />
+                {c.name[lang]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+
+  <CtaBand lang={lang} />
+</SnowflakeLayout>
+
+<style>
+  .big {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    padding-top: var(--section-sm);
+  }
+
+  .big__card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background: var(--paper-raised);
+    transition: border-color var(--dur-base) ease;
+  }
+
+  .big__card:hover {
+    border-color: var(--line-strong);
+  }
+
+  .big__card :global(.big__art) {
+    flex: none;
+    width: 8.5rem;
+    border-radius: 24px;
+  }
+
+  .big__label {
+    font-size: var(--text-small);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .big__card h2 {
+    margin-top: var(--space-2);
+  }
+
+  .big__card h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .big__card p:last-child {
+    margin-top: var(--space-2);
+    color: var(--ink-2);
+  }
+
+  .small {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+  }
+
+  .small__card {
+    position: relative;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    transition:
+      border-color var(--dur-base) ease,
+      background-color var(--dur-base) ease;
+  }
+
+  .small__card:hover {
+    border-color: var(--line-strong);
+    background: var(--paper-raised);
+  }
+
+  .small__icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: var(--space-4);
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .small__card a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .small__card p {
+    margin-top: var(--space-2);
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  .follow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .follow h2 {
+    font-size: var(--text-h3);
+  }
+
+  .follow ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .follow a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .follow a:hover {
+    border-color: var(--ink-3);
+    color: var(--ink);
+  }
+
+  @media (max-width: 899.98px) {
+    .big {
+      grid-template-columns: 1fr;
+    }
+
+    .small {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 479.98px) {
+    .big__card {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .small {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

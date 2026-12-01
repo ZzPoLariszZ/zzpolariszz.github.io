@@ -1,0 +1,69 @@
+---
+/** The closing call to action: install the plugin, or read more. */
+import { product } from '../../data/snowflake';
+import { t, url, type Lang } from '../../i18n/snowflake';
+import ArtTile from '../illustrations/ArtTile.astro';
+import Button from '../ui/Button.astro';
+import Emph from './Emph.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<section class="container cta" aria-labelledby="cta-title" data-reveal>
+  <div class="cta__body">
+    <h2 id="cta-title"><Emph text={s.ctaBand.title} lang={lang} /></h2>
+    <p>{s.ctaBand.text}</p>
+    <div class="cta__actions">
+      <Button href={`${url(lang)}#install`} variant="primary" iconEnd="arrow-right">{s.cta.install}</Button>
+      <Button href={product.links.obsidian} variant="ghost" icon="obsidian" iconEnd="external">{s.nav.obsidian}</Button>
+    </div>
+  </div>
+  <ArtTile name="sentence-flake" tint="heather" class="cta__art" />
+</section>
+
+<style>
+  .cta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    align-items: center;
+    gap: var(--space-8);
+    margin-top: var(--section);
+    padding: clamp(2rem, 1.5rem + 2.5 * var(--vw, 1vw), 3.5rem);
+    border-radius: var(--radius-xl);
+    background: var(--paper-sunken);
+  }
+
+  h2 {
+    font-size: var(--text-h1);
+    line-height: 1.12;
+  }
+
+  p {
+    margin-top: var(--space-4);
+    max-width: 34rem;
+    font-size: var(--text-prose);
+    color: var(--ink-2);
+  }
+
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: var(--space-6);
+  }
+
+  @media (max-width: 719.98px) {
+    .cta {
+      grid-template-columns: 1fr;
+    }
+
+    .cta :global(.cta__art) {
+      display: none;
+    }
+  }
+</style>

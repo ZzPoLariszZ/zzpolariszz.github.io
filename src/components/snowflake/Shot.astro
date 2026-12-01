@@ -1,0 +1,101 @@
+---
+/**
+ * A screenshot of the plugin, in the page's language, at its own proportions:
+ * a frame with soft corners and a shadow, optionally with a window bar on top.
+ * It links to the full-size image.
+ */
+import { getImage, Picture } from 'astro:assets';
+import type { Lang } from '../../i18n/snowflake';
+import { screenshot } from '../../lib/snowflake-media';
+
+interface Props {
+  name: string;
+  lang: Lang;
+  alt: string;
+  /** Width the frame takes up, for responsive image sizes. */
+  sizes?: string;
+  priority?: boolean;
+  /** Draw a window bar above the picture (for whole-window shots). */
+  chrome?: boolean;
+  class?: string;
+}
+
+const {
+  name,
+  lang,
+  alt,
+  sizes = '(min-width: 1080px) 620px, (min-width: 834px) 55vw, 92vw',
+  priority = false,
+  chrome = false,
+  class: className,
+} = Astro.props;
+const image = screenshot(name, lang);
+const full = await getImage({ src: image, format: 'webp', quality: 86 });
+---
+
+<figure class:list={['shot', className]} style={`--shot-ratio: ${(image.width / image.height).toFixed(4)}`}>
+  {
+    chrome && (
+      <div class="shot__bar" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+    )
+  }
+  <a href={full.src} class="shot__link skeleton" target="_blank" rel="noopener" style={`aspect-ratio: ${image.width} / ${image.height}`}>
+    <Picture
+      src={image}
+      alt={alt}
+      widths={[480, 800, 1200, 1600, image.width].filter((w, i, all) => w <= image.width && all.indexOf(w) === i)}
+      sizes={sizes}
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      quality={80}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+    />
+  </a>
+</figure>
+
+<style>
+  /* Tall shots stop at --shot-max-h (set by the layout), so none dwarfs its text. */
+  .shot {
+    width: 100%;
+    max-width: min(100%, calc(var(--shot-ratio) * var(--shot-max-h, 200vh)));
+    margin-inline: auto;
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    border-radius: var(--radius-md);
+    background: var(--paper);
+    box-shadow:
+      0 1px 2px var(--shadow-color),
+      0 18px 40px -20px color-mix(in srgb, var(--ink) 32%, transparent);
+    overflow: hidden;
+  }
+
+  .shot__bar {
+    display: flex;
+    gap: 6px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-raised);
+  }
+
+  .shot__bar span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+
+  .shot__link {
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .shot__link :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

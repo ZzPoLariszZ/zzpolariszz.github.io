@@ -1,0 +1,715 @@
+---
+/**
+ * The product site's header: brand, Features and Resources menus, GitHub and
+ * Obsidian, the language switch, the theme toggle and Install.
+ *
+ * Menus are disclosure buttons (src/scripts/snowflake-nav.ts). Without
+ * JavaScript the buttons give way to plain links to the overview pages. Below
+ * 1024px everything moves into the menu sheet, driven by src/scripts/menu.ts.
+ */
+import { channels, product } from '../../data/snowflake';
+import { langShort, t, url, type Lang } from '../../i18n/snowflake';
+import { getFeatures } from '../../lib/snowflake';
+import ArtTile from '../illustrations/ArtTile.astro';
+import ThemeToggle from '../layout/ThemeToggle.astro';
+import Icon, { type IconName } from '../ui/Icon.astro';
+import Emph from './Emph.astro';
+import SnowflakeBrand from './SnowflakeBrand.astro';
+
+interface Props {
+  lang: Lang;
+  /** This page's path below the site root, for the language switch and the current section. */
+  path: string;
+}
+
+const { lang, path } = Astro.props;
+const s = t(lang);
+const other: Lang = lang === 'en' ? 'zh' : 'en';
+const features = await getFeatures(lang);
+const inFeatures = path.startsWith('features/');
+const inResources = path.startsWith('resources/');
+
+const resources: { label: string; text: string; href: string; icon: IconName; external?: boolean }[] = [
+  { label: s.res.tutorials, text: s.res.tutorialsMenu, href: url(lang, 'resources/tutorials/'), icon: 'play' },
+  { label: s.res.localApi, text: s.res.localApiMenu, href: url(lang, 'resources/local-api/'), icon: 'terminal' },
+  { label: s.res.reference, text: s.res.referenceText, href: url(lang, 'resources/local-api/reference/'), icon: 'code' },
+  { label: s.res.changelog, text: s.res.changelogText, href: product.links.changelog, icon: 'history', external: true },
+  { label: s.res.issues, text: s.res.issuesText, href: product.links.bug, icon: 'issue', external: true },
+  { label: s.res.feature, text: s.res.featureText, href: product.links.feature, icon: 'bulb', external: true },
+];
+const current = (href: string) => (url(lang, path) === href ? 'page' : undefined);
+const installHref = `${url(lang)}#install`;
+---
+
+<header class="sf-header">
+  <div class="container sf-header__inner">
+    <div class="sf-header__brand">
+      <SnowflakeBrand lang={lang} />
+    </div>
+
+    <nav class="sf-nav" aria-label={s.nav.primary}>
+      <ul role="list" class="sf-nav__list">
+        <li class="sf-nav__item" data-dropdown>
+          <a class="sf-nav__link no-js-only" href={url(lang, 'features/')} aria-current={inFeatures ? 'true' : undefined}>
+            {s.nav.features}
+          </a>
+          <button
+            class="sf-nav__link sf-nav__toggle js-only"
+            type="button"
+            aria-expanded="false"
+            aria-controls="sf-features"
+            data-current={inFeatures ? '' : undefined}
+            data-dropdown-button
+          >
+            {s.nav.features}
+            <Icon name="chevron-down" size={15} class="sf-nav__chevron" />
+          </button>
+          <div class="sf-panel sf-panel--features" id="sf-features">
+            <a class="sf-panel__head" href={url(lang, 'features/')} aria-current={current(url(lang, 'features/'))}>
+              <span>
+                <span class="sf-panel__title">{s.nav.allFeatures}</span>
+                <span class="sf-panel__text">{s.nav.allFeaturesText}</span>
+              </span>
+              <Icon name="arrow-right" size={16} />
+            </a>
+            <ul role="list" class="sf-panel__grid">
+              {
+                features.map((f) => (
+                  <li>
+                    <a class="sf-panel__item art-card" href={f.href} aria-current={current(f.href)}>
+                      <ArtTile name={f.data.illustration} tint={f.data.tint} class="sf-panel__art" />
+                      <span>
+                        <span class="sf-panel__title">{f.data.title}</span>
+                        <span class="sf-panel__text">{f.data.summary}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </li>
+
+        <li class="sf-nav__item" data-dropdown>
+          <a class="sf-nav__link no-js-only" href={url(lang, 'resources/')} aria-current={inResources ? 'true' : undefined}>
+            {s.nav.resources}
+          </a>
+          <button
+            class="sf-nav__link sf-nav__toggle js-only"
+            type="button"
+            aria-expanded="false"
+            aria-controls="sf-resources"
+            data-current={inResources ? '' : undefined}
+            data-dropdown-button
+          >
+            {s.nav.resources}
+            <Icon name="chevron-down" size={15} class="sf-nav__chevron" />
+          </button>
+          <div class="sf-panel sf-panel--resources" id="sf-resources">
+            <ul role="list" class="sf-panel__list">
+              {
+                resources.map((r) => (
+                  <li>
+                    <a
+                      class="sf-panel__item sf-panel__item--icon"
+                      href={r.href}
+                      target={r.external ? '_blank' : undefined}
+                      rel={r.external ? 'noopener' : undefined}
+                      aria-current={current(r.href)}
+                    >
+                      <span class="sf-panel__icon">
+                        <Icon name={r.icon} size={18} />
+                      </span>
+                      <span>
+                        <span class="sf-panel__title">
+                          {r.label}
+                          {r.external && <Icon name="external" size={13} class="sf-panel__ext" />}
+                        </span>
+                        <span class="sf-panel__text">{r.text}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+            <div class="sf-panel__foot">
+              <span class="label">{s.footer.follow}</span>
+              <ul role="list" class="sf-panel__social">
+                {
+                  channels.map((c) => (
+                    <li>
+                      <a href={c.url} target="_blank" rel="noopener" title={c.name[lang]}>
+                        <Icon name={c.icon} size={18} label={c.name[lang]} />
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+              <a class="sf-panel__all" href={url(lang, 'resources/')}>
+                {s.nav.resourcesHub}
+                <Icon name="arrow-right" size={14} />
+              </a>
+            </div>
+          </div>
+        </li>
+
+        <li class="sf-nav__item">
+          <a class="sf-nav__link" href={product.links.repo} target="_blank" rel="noopener">
+            <Icon name="github" size={16} />
+            {s.nav.github}
+          </a>
+        </li>
+        <li class="sf-nav__item">
+          <a class="sf-nav__link" href={product.links.obsidian} target="_blank" rel="noopener">
+            <Icon name="obsidian" size={16} />
+            {s.nav.obsidian}
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sf-header__actions">
+      <a class="sf-lang" href={url(other, path)} hreflang={other === 'zh' ? 'zh-CN' : 'en'} lang={other === 'zh' ? 'zh-CN' : 'en'}>
+        <Icon name="globe" size={17} />
+        <span aria-hidden="true">{langShort[other]}</span>
+        <span class="visually-hidden">{s.nav.switchLabel}</span>
+      </a>
+      <ThemeToggle />
+      <a class="sf-install" href={installHref}>{s.nav.install}</a>
+      <button class="menu-button js-only" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-button>
+        <span class="visually-hidden">{s.nav.menu}</span>
+        <Icon name="menu" class="i-open" />
+        <Icon name="close" class="i-close" />
+      </button>
+    </div>
+  </div>
+
+  <div class="menu-sheet" id="site-menu" hidden>
+    <nav aria-label={`${s.nav.primary} (${s.nav.menu})`}>
+      <p class="label sheet__label">{s.nav.features}</p>
+      <ul role="list" class="sheet__list">
+        <li style="--i: 0"><a href={url(lang, 'features/')} aria-current={current(url(lang, 'features/'))}>{s.nav.allFeatures}</a></li>
+        {
+          features.map((f, i) => (
+            <li style={`--i: ${i + 1}`}>
+              <a href={f.href} aria-current={current(f.href)}>
+                {f.data.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="label sheet__label">{s.nav.resources}</p>
+      <ul role="list" class="sheet__list">
+        {
+          resources.map((r, i) => (
+            <li style={`--i: ${i + features.length + 1}`}>
+              <a
+                href={r.href}
+                target={r.external ? '_blank' : undefined}
+                rel={r.external ? 'noopener' : undefined}
+                aria-current={current(r.href)}
+              >
+                {r.label}
+                {r.external && <Icon name="external" size={14} />}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul role="list" class="sheet__row">
+        <li>
+          <a href={product.links.repo} target="_blank" rel="noopener"><Icon name="github" size={16} />{s.nav.github}</a>
+        </li>
+        <li>
+          <a href={product.links.obsidian} target="_blank" rel="noopener"><Icon name="obsidian" size={16} />{s.nav.obsidian}</a>
+        </li>
+        <li>
+          <a href={url(other, path)} lang={other === 'zh' ? 'zh-CN' : 'en'}><Icon name="globe" size={16} />{langShort[other]}</a>
+        </li>
+      </ul>
+      <a class="sheet__install" href={installHref}><Emph text={s.cta.install} lang={lang} /></a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import '../../scripts/snowflake-nav';
+</script>
+
+<style>
+  .sf-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    view-transition-name: site-header;
+  }
+
+  .sf-header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: var(--header-h);
+  }
+
+  .sf-header__brand {
+    margin-right: auto;
+    line-height: 1;
+  }
+
+  /* ---------- Top-level items ---------- */
+
+  .sf-nav__list {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .sf-nav__item {
+    position: relative;
+  }
+
+  .sf-nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.75rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: var(--text-ui);
+    font-weight: 450;
+    color: var(--ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color var(--dur-fast) ease,
+      background-color var(--dur-base) ease;
+  }
+
+  .sf-nav__link:hover,
+  .sf-nav__toggle[aria-expanded='true'] {
+    color: var(--ink);
+    background: var(--paper-sunken);
+  }
+
+  .sf-nav__link[aria-current],
+  .sf-nav__toggle[data-current] {
+    color: var(--ink);
+  }
+
+  .sf-nav__link[aria-current]::after,
+  .sf-nav__toggle[data-current]::after {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.2rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--clay);
+  }
+
+  .sf-nav__toggle :global(.sf-nav__chevron) {
+    color: var(--ink-3);
+    transition: rotate var(--dur-base) var(--ease-out);
+  }
+
+  .sf-nav__toggle[aria-expanded='true'] :global(.sf-nav__chevron) {
+    rotate: 180deg;
+  }
+
+  :global(html.js) .no-js-only {
+    display: none;
+  }
+
+  /* ---------- Panels ---------- */
+
+  .sf-panel {
+    position: absolute;
+    top: calc(100% + 0.6rem);
+    left: 50%;
+    z-index: 10;
+    padding: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-pop);
+    visibility: hidden;
+    opacity: 0;
+    translate: -50% -6px;
+    transition:
+      opacity var(--dur-base) ease,
+      translate var(--dur-slow) var(--ease-out),
+      visibility 0s linear var(--dur-base);
+  }
+
+  /* A bridge over the gap, so the pointer can travel from the button to the panel. */
+  .sf-panel::before {
+    content: '';
+    position: absolute;
+    inset: -0.75rem 0 100%;
+  }
+
+  .sf-nav__item:global(.is-open) .sf-panel,
+  :global(html:not(.js)) .sf-nav__item:hover .sf-panel,
+  :global(html:not(.js)) .sf-nav__item:focus-within .sf-panel {
+    visibility: visible;
+    opacity: 1;
+    translate: -50% 0;
+    transition-delay: 0s;
+  }
+
+  /* Two columns, so every feature's one-line summary fits on its line. */
+  .sf-panel--features {
+    width: min(54rem, calc(100vw - 2rem));
+    translate: -38% -6px;
+  }
+
+  .sf-nav__item:global(.is-open) .sf-panel--features,
+  :global(html:not(.js)) .sf-nav__item:hover .sf-panel--features,
+  :global(html:not(.js)) .sf-nav__item:focus-within .sf-panel--features {
+    translate: -38% 0;
+  }
+
+  .sf-panel--resources {
+    width: 24rem;
+  }
+
+  .sf-panel a {
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .sf-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: 0.85rem 1rem;
+    margin-bottom: var(--space-2);
+    border-radius: var(--radius-md);
+    background: var(--paper-sunken);
+  }
+
+  .sf-panel__head:hover {
+    background: color-mix(in srgb, var(--paper-sunken) 70%, var(--line));
+  }
+
+  .sf-panel__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.125rem;
+  }
+
+  .sf-panel__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.6rem;
+    border-radius: var(--radius-md);
+    transition: background-color var(--dur-base) ease;
+  }
+
+  .sf-panel__item:hover,
+  .sf-panel__item[aria-current] {
+    background: var(--paper-sunken);
+  }
+
+  .sf-panel__item :global(.sf-panel__art) {
+    flex: none;
+    width: 2.75rem;
+    border-radius: 10px;
+    --art-scale: 80%;
+  }
+
+  .sf-panel__title {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: var(--text-ui);
+    font-weight: 550;
+    line-height: 1.3;
+  }
+
+  .sf-panel__text {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: var(--text-small);
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+
+  .sf-panel__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .sf-panel__item :global(.sf-panel__ext) {
+    color: var(--ink-3);
+  }
+
+  .sf-panel__foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+    padding: 0.75rem 0.6rem 0.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .sf-panel__social {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .sf-panel__social a {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-pill);
+    color: var(--ink-2);
+  }
+
+  .sf-panel__social a:hover {
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+
+  .sf-panel__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: auto;
+    font-size: var(--text-small);
+    font-weight: 500;
+  }
+
+  .sf-panel__all:hover {
+    color: var(--accent) !important;
+  }
+
+  /* ---------- Actions ---------- */
+
+  .sf-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .sf-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 2.5rem;
+    padding: 0 0.7rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .sf-lang:hover {
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+
+  .sf-install {
+    display: inline-flex;
+    align-items: center;
+    height: 2.25rem;
+    margin-left: 0.35rem;
+    padding: 0 1.05rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--text-small);
+    font-weight: 550;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 22%, transparent);
+    transition: box-shadow 200ms ease-in-out;
+  }
+
+  .sf-install:hover {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+
+  .menu-button {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .menu-button:hover {
+    background: var(--paper-sunken);
+  }
+
+  .menu-button :global(.icon) {
+    grid-area: 1 / 1;
+  }
+
+  .menu-button :global(.i-close),
+  .menu-button[aria-expanded='true'] :global(.i-open) {
+    display: none;
+  }
+
+  .menu-button[aria-expanded='true'] :global(.i-close) {
+    display: inline-block;
+  }
+
+  /* ---------- Narrow screens: the menu sheet ---------- */
+
+  @media (max-width: 1023.98px) {
+    :global(html.js) .sf-nav,
+    :global(html.js) .sf-lang {
+      display: none;
+    }
+
+    :global(html:not(.js)) .sf-header__inner {
+      flex-wrap: wrap;
+      padding-block: 0.75rem;
+    }
+
+    :global(html:not(.js)) .sf-nav {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    :global(html:not(.js)) .sf-panel {
+      display: none;
+    }
+  }
+
+  @media (max-width: 479.98px) {
+    .sf-install {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .menu-button,
+    .menu-sheet {
+      display: none !important;
+    }
+  }
+
+  .menu-sheet {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: var(--gutter);
+    width: min(22rem, 100% - 2 * var(--gutter));
+    max-height: calc(100svh - var(--header-h) - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-3) var(--space-3) var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-pop);
+    opacity: 0;
+    translate: 0 -6px;
+    transition:
+      opacity var(--dur-base) ease,
+      translate var(--dur-slow) var(--ease-out);
+  }
+
+  .menu-sheet:global(.is-open) {
+    opacity: 1;
+    translate: none;
+  }
+
+  .sheet__label {
+    padding: 0.6rem 0.9rem 0.25rem;
+  }
+
+  .sheet__list li {
+    opacity: 0;
+    translate: 0 10px;
+    transition:
+      opacity 400ms var(--ease-out),
+      translate 500ms var(--ease-out);
+    transition-delay: calc(var(--i) * 25ms + 40ms);
+  }
+
+  .menu-sheet:global(.is-open) .sheet__list li {
+    opacity: 1;
+    translate: none;
+  }
+
+  .sheet__list a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .sheet__list a:hover {
+    background: var(--paper-sunken);
+  }
+
+  .sheet__list a[aria-current='page'] {
+    color: var(--accent);
+  }
+
+  .sheet__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: var(--space-4) 0.5rem 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .sheet__row a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .sheet__install {
+    display: flex;
+    justify-content: center;
+    margin: var(--space-4) 0.5rem 0;
+    padding: 0.7rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 550;
+    text-decoration: none;
+  }
+
+  .sheet__install :global(.emph) {
+    color: inherit;
+  }
+</style>

@@ -1,0 +1,94 @@
+---
+/** The top of an inner page of the product site: breadcrumbs, heading, lead and an illustration. */
+import { type Lang } from '../../i18n/snowflake';
+import ArtTile from '../illustrations/ArtTile.astro';
+import Breadcrumbs from '../ui/Breadcrumbs.astro';
+import Emph from './Emph.astro';
+
+type Tint = 'peach' | 'heather' | 'cactus' | 'oat' | 'sky';
+
+interface Props {
+  lang: Lang;
+  crumbs: { label: string; href?: string }[];
+  eyebrow?: string;
+  title: string;
+  dek?: string;
+  art?: string;
+  tint?: Tint;
+}
+
+const { lang, crumbs, eyebrow, title, dek, art, tint = 'oat' } = Astro.props;
+---
+
+<header class="page-hero">
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+    <div class:list={['page-hero__grid', { 'page-hero__grid--art': art }]}>
+      <div>
+        {eyebrow && <p class="page-hero__eyebrow enter-rise" style="--i: 0">{eyebrow}</p>}
+        <h1 class="page-hero__title enter-rise" style="--i: 1"><Emph text={title} lang={lang} /></h1>
+        {dek && <p class="lead enter-rise" style="--i: 2">{dek}</p>}
+        <slot />
+      </div>
+      {art && <ArtTile name={art} tint={tint} class="page-hero__art enter-rise" />}
+    </div>
+  </div>
+</header>
+
+<style>
+  .page-hero {
+    padding-top: clamp(1.5rem, 1rem + 2 * var(--vw, 1vw), 2.5rem);
+    padding-bottom: var(--section-sm);
+    background: radial-gradient(56rem 24rem at 90% 0%, color-mix(in srgb, var(--tile-oat) 55%, transparent), transparent 70%);
+  }
+
+  .page-hero__grid {
+    display: grid;
+    align-items: center;
+    gap: clamp(2rem, 1rem + 4 * var(--vw, 1vw), 5rem);
+    margin-top: clamp(2rem, 1.5rem + 2.5 * var(--vw, 1vw), 3.5rem);
+  }
+
+  .page-hero__grid--art {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 16rem);
+  }
+
+  .page-hero__eyebrow {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-small);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .page-hero__title {
+    max-width: 16em;
+    font-size: var(--text-title);
+    line-height: 1.1;
+    letter-spacing: -0.012em;
+  }
+
+  /* A title's two phrases sit on their own lines only where each phrase fits one. */
+  @media (max-width: 559.98px) {
+    .page-hero__title :global(br) {
+      display: none;
+    }
+  }
+
+  .lead {
+    margin-top: var(--space-5);
+    max-width: 40rem;
+  }
+
+  @media (max-width: 719.98px) {
+    .page-hero__grid--art {
+      grid-template-columns: 1fr;
+    }
+
+    .page-hero__grid :global(.page-hero__art) {
+      width: 8rem;
+      order: -1;
+    }
+  }
+</style>

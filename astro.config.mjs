@@ -48,6 +48,10 @@ export default defineConfig({
   compressHTML: true,
   prerenderConflictBehavior: 'error',
   image: { responsiveStyles: true },
+  // Code blocks carry light and dark colours; pages pick one with the site's theme.
+  markdown: {
+    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false },
+  },
   integrations: [sitemap()],
   redirects,
   fonts: [

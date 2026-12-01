@@ -1,0 +1,76 @@
+---
+/**
+ * The Snowflake Method product site: its own header, footer, favicon and
+ * social card around the shared document shell, in English or Chinese.
+ */
+import { getImage } from 'astro:assets';
+import '../styles/snowflake.css';
+import PayQr from '../components/snowflake/PayQr.astro';
+import SnowflakeFooter from '../components/snowflake/SnowflakeFooter.astro';
+import SnowflakeHeader from '../components/snowflake/SnowflakeHeader.astro';
+import { BASE, product } from '../data/snowflake';
+import { alternates, htmlLang, ogLocale, t, type Lang } from '../i18n/snowflake';
+import { card as socialCard } from '../lib/snowflake-media';
+import Shell from './Shell.astro';
+
+interface Props {
+  lang: Lang;
+  /** The page's path below the product root ('' for home, 'features/' …). */
+  path: string;
+  title?: string;
+  description: string;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { lang, path, title, description, type = 'website', jsonLd } = Astro.props;
+const s = t(lang);
+const card = await getImage({ src: socialCard(lang), format: 'jpeg', quality: 84 });
+const hasEnd = Astro.slots.has('end');
+---
+
+<Shell
+  lang={htmlLang[lang]}
+  class="sf"
+  themeColor={{ light: '#e5d8be', dark: '#1a1918' }}
+  title={title}
+  description={description}
+  type={type}
+  jsonLd={jsonLd}
+  image={card.src}
+  imageSize={{ width: 1200, height: 630 }}
+  siteName={s.siteName}
+  homeTitle={s.homeTitle}
+  ogLocale={ogLocale[lang]}
+  alternates={alternates(path)}
+  author={product.author}
+>
+  <link slot="icon" rel="icon" href={`${BASE}/favicon.svg`} type="image/svg+xml" />
+  <SnowflakeHeader slot="header" lang={lang} path={path} />
+  <slot />
+  <PayQr lang={lang} />
+  <slot name="end" slot="end" />
+  <SnowflakeFooter slot="footer" lang={lang} path={path} flush={hasEnd} />
+</Shell>
+
+<script>
+  import '../scripts/phrase-breaks';
+</script>
+
+<style is:global>
+  /*
+   * Chinese pages keep the site's font stacks: the Latin webfonts have no Han
+   * glyphs, so those fall through to the generic serif / sans-serif, which the
+   * browser resolves per language (Songti or PingFang SC on Apple systems,
+   * SimSun or Microsoft YaHei on Windows). Text just gets a little more air.
+   */
+  html:lang(zh) body {
+    line-height: 1.75;
+    letter-spacing: 0.01em;
+  }
+
+  html:lang(zh) :is(h1, h2, h3, h4, .display) {
+    letter-spacing: 0.02em;
+    font-weight: 600;
+  }
+</style>

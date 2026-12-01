@@ -13,7 +13,9 @@
     "preview": "astro preview",
     "check": "astro check",
     "check:links": "node scripts/check-links.mjs",
-    "check:contrast": "node scripts/check-contrast.mjs"
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "sync:snowflake": "node scripts/sync-snowflake.mjs",
+    "shots:snowflake": "node scripts/snowflake-shots.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
@@ -23,7 +25,8 @@
     "astro": "^7.4.13",
     "marked": "^18.3.0",
     "perfect-freehand": "^1.2.3",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

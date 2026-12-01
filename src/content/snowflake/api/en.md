@@ -1,0 +1,162 @@
+---
+title: Local API
+description: "A RESTful API for the Snowflake Method plugin, answered by the plugin itself on the computer it runs on. It is made for the tools and programs that work beside the author."
+source: 1e3dce8dc803c716
+---
+
+A RESTful API for the Snowflake Method plugin, answered by the plugin itself on the computer it runs on. It is made for the tools and programs that work beside the author.
+
+The contract is [`openapi.yaml`](reference/), an OpenAPI 3.1 document. It is the one source of truth. The routes, the checking of every call, the access classes and the document the API serves about itself are all read from it.
+
+## Switching it on
+
+The API is off until the author switches it on. It is desktop only, so phones and tablets have no listener, no settings section and no command.
+
+Open **Settings → Snowflake Method → Local API**.
+
+| Setting | What it does |
+| --- | --- |
+| Status | Shows the access level and whether the listener is running, with the reason when it is not. |
+| Enable local API | Answers calls on `127.0.0.1` at the port below. Off by default. |
+| Port | `27125` unless changed. Two vaults open at once need two ports. |
+| Access | **Read only** (the default), **Read and write**, or **Read, write and delete**. |
+| Access token | Made on this device and kept in Obsidian's keychain. Copy it for the caller. Making a new one ends the old one. Taking it out of the keychain ends it too, and stops the listener. |
+| Command line bridge | Answers the same operations through Obsidian's own command line. Off by default. No token is asked there. |
+
+The listener binds to `127.0.0.1` only. Calls from web pages are refused, because a page always says where it comes from.
+
+## Calling it
+
+### Over HTTP
+
+The base address is `http://127.0.0.1:27125/v1`, and every call carries the token as a bearer token.
+
+```bash
+curl -H "Authorization: Bearer $SNOWFLAKE_TOKEN" http://127.0.0.1:27125/v1/projects
+```
+
+A body is JSON. A `PATCH` body is a JSON merge patch (RFC 7396).
+
+```bash
+curl -X POST -H "Authorization: Bearer $SNOWFLAKE_TOKEN" -H "Content-Type: application/json" -d '{"title":"Count the bells"}' http://127.0.0.1:27125/v1/projects/$PROJECT_ID/tasks
+```
+
+`GET /v1` and `GET /v1/ready` answer without a token, with nothing of the author's in them. With the token, `GET /v1` also says the access level and whether renames are possible, and `GET /v1/openapi.json` gives the contract as this build answers it, with the port in use.
+
+### Through Obsidian's command line
+
+One command reaches every operation by its name. Two switches have to be on for it: the **Command line bridge** in the plugin's settings, and **Command line interface** under **General** in Obsidian's own. While the second is off, Obsidian turns the command away itself, and the plugin's settings say so under the bridge.
+
+```bash
+obsidian snowflake-method:api op=listProjects
+```
+
+| Flag | What it carries |
+| --- | --- |
+| `op` | The operation's name, its `operationId` in the contract. |
+| `params` | The address and query parameters as one JSON object, named as in the contract. |
+| `body` | The call's body as JSON. |
+| `ifMatch` | The version a change is made against. |
+| `pretty` | Indents the answer. |
+
+A value that begins with `%` is read back out of percent-encoding first, which spares a caller its shell's quoting. The answer is always one JSON object: `{ok, status, operationId, etag, location, data}` when the call landed, and `{ok: false, status, operationId, error}` when it did not, where `error` is the same problem document HTTP gives. `params` and `body` together may be 128 KB at most. Send longer text over HTTP.
+
+## How it behaves
+
+**One call at a time.** Calls are answered in the order they come, reads among them. A read never sees half of a change. Where too many wait, a new one answers `503 busy` at once.
+
+**Ids and addresses.** A project, a character, a scene, a worldbuilding note, a task, a thread, a revision and a sticky note each have a stable `id`. A manuscript note has none. It is addressed by its path inside the project, percent-encoded into one segment, such as `50_Manuscript%2FChapter%201.md`. Every note that is returned carries its `path` in the vault, for use with Obsidian's own command line.
+
+**Versions.** A thing that is a note carries an `etag`. Send it back in `If-Match` to change or delete that thing. Where the note has changed since, the answer is `412` with the `etag` that stands, and nothing is written. `If-Match: *` takes whichever version stands.
+
+**Lists.** `offset` and `limit` page a list, 100 by default and 500 at most.
+
+**Errors.** Every error is a problem document (RFC 9457) with a stable `code`. Branch on the code. The contract lists every code under `x-snowflake-problems`, with what it means.
+
+**Access.** Each operation needs one of the three levels, said in `x-snowflake-access`. A call above the author's level answers `403 access-denied` with what it needs. The level is checked again when a call's turn comes, so a call that waited while the author lowered it is held to the new level.
+
+## Before you write
+
+**The author may be typing.** A manuscript note or a sticky note may be open in the plugin with words not yet saved. Those words are saved first. A change is then made only against that latest text, which is what `If-Match` is for. Once the change is sure to be made, the plugin's editor on that note closes. A call that is refused leaves the author writing where they were. So does one that meets words the plugin cannot save, on a full disk for one: it answers `409 editor-unsaved` and changes nothing.
+
+**Word counts.** Text written through the API is not counted as the author's own typing, and the modification history files it as the plugin's. Deleting a note through the API counts its words as lost, as with any deleted note.
+
+**Names.** A project, a character, a scene and a worldbuilding note keep the name they are sent, and are filed under what a file can be called: what a path cannot hold becomes a dash, and the dots at either end are left off. A manuscript note's name is its file's name, so it is kept in that form. A name of dots alone leaves nothing to file it under, and answers `422 invalid-name` before anything is written. A kind and a field template are sent a name a file can carry as it stands.
+
+**A new note's fields.** A character, a scene or a worldbuilding note made without `customFields` begins with the fields of its kind's default field template, as the plugin's own form does. Send `customFields`, an empty list among them, and the note has exactly those.
+
+**Renaming.** Obsidian rewrites the links to a note that takes another name. Where the author has Obsidian ask first, it opens a dialog and waits, and a caller cannot answer a dialog. While **Automatically update internal links** is off in Obsidian's **Files and links** settings, every change that would rename a note or a folder answers `409 link-updates-ask` before anything is written. `GET /v1` says which way it is set, in `canRename`.
+
+**After a rename.** Obsidian may shorten a link it rewrites. The health check then reports `incomplete-link` as repairable, and `repairProject` writes the link back in full.
+
+**Proposing, not changing.** `createRevision` proposes a change to a passage without making it. The author sees it as a card beside the text and decides. It is the gentle way to suggest prose. `acceptRevision` makes the change a revision proposes, as the card's own button does.
+
+**Finding and replacing.** `searchProject` looks for words as they are typed, never as an expression. In a manuscript note it looks in the whole text. In any other note it looks in each thing the note says, and names the field. `replaceInProject` changes the manuscript's notes only. Send `dryRun` first: the answer says how many places would change, and how many revisions and thread appearances would lose their passage.
+
+**Moving a note.** `moveManuscriptNote` changes the reading order and nothing else. A numbered note keeps its name, so `renameManuscriptNote` is what puts the count right afterwards.
+
+**Boards.** A timeline, a beat sheet and a freeform view name a note by its id, and a change is refused where an id names nothing the project has. A timeline, a view of the timelines, a beat sheet and a freeform view each go by a name no other of its kind has. What an operation makes is told by its id in the answer. Taking a scene off a board, or a time off a timeline, needs the delete level, though the note itself stands.
+
+**Freeform steps.** `applyFreeformSteps` takes a list of steps and makes all of them or none. A step may give a new card, frame or line a name in `id`, so that a later step of the same call can speak of it. The name holds for that call alone. The answer says which id each was kept under. An id that names nothing on the view is refused where the step names it. A `delete` step needs the delete level, as taking a scene off any other board does.
+
+**What a step can do.** Every change the view's own right-click menus make to what stands on it has a step. `add`, `add-frames` and `connect` put cards, frames and lines on the view. `place` moves and sizes them, and puts a card into a frame or takes it out. `display` shows a card another way. `restack` raises or lowers what lies over other things. `text` and `link` change what a text card or a link card says. `edit-frame` and `edit-edges` change a frame's title and tint, and a line's label, arrow and stroke. `reconnect` gives a line another end, or another side to leave or arrive by. A frame drawn round cards takes two steps in one call, first `add-frames` with a name in `id`, then `place` with that name as the `frameId` of every card inside it.
+
+**Where a view opens.** `updateFreeformView` takes a `viewport` beside the name. It is where the view opens for a tab that has not been looking at it. A tab that has the view open keeps its own place, and writes that back as it leaves. A view read and sent back whole sets the place it was read with, so a caller that only renames one sends the name alone.
+
+**The relationship graph.** Its lines are the notes' own relationships, so a line is changed where a note is changed. `getRelationshipGraphView` tells how the graph is set to be drawn, and `updateRelationshipGraphView` changes it: the kinds and labels that are hidden, the colour groups, how the picture is drawn, the forces, how far a local graph reaches, and how its timeline reads the lines. That is what the graph's own panel of controls sets. It is kept in the project, and a graph the author has open follows at once.
+
+**Importing.** `inspectImport` says what another project of the vault has to bring, part by part, and `runImport` copies the parts named. Whatever a part cannot stand without comes with it. A link to a part that was not brought is dropped from the copy, and the answer says which. The project you import from is never changed.
+
+**Exporting.** `exportManuscript` writes plain text or Markdown into the folder the author keeps exports in, or a folder below it, and nowhere else. It writes nothing into the folder of a project, this one or another. `exportCanvas` writes a canvas beside the board's own file. Neither writes over a file that already stands unless the call says `overwrite`.
+
+**Pictures.** `addGalleryPictures` takes pictures that already stand in the vault, each by its path, and copies them into the gallery folder of the note's kind. The API carries no picture's bytes. `removeGalleryPicture` sends a picture's file to the trash only where it stands in a gallery folder and no other note shows it.
+
+**Settings.** `getSettings` reports the author's settings that change what the API answers, what a session and an export fall back on, and how the manuscript's page looks. `updateSettings` can change five of them, namely how writing is counted, the daily goals, which notes a session counts, the words the author watches for, and the page. They hold for every project of the vault. The other settings, the API's own switches among them, are left to the author.
+
+**The page.** `page` in the settings holds what the bar over the manuscript sets, in the stream and over any note dressed the same way. That covers typewriter scrolling, focus mode, the dress (font, sizes, width, spacing, indent, alignment, tint and guide lines) and the marks on the page (mentions, watched words, dialogue and the author's own highlight rules). An open page follows a change at once. The bar's other buttons change the text itself, which a caller does by writing the note's body as Markdown with the API instead.
+
+**What is the screen's own.** Some of what a toolbar sets belongs to one open tab on one device, and has no address here: how the corkboard's cards are shown, gathered and filtered, the look of a timeline's or a beat sheet's pool and lanes, a freeform tab's minimap, its two snaps and its lock, undo and redo, what the author is searching for, and the note a local graph is drawn about. Many of the plugin's switches are also commands, and Obsidian's own command line runs a command by its id, as in `obsidian command id=snowflake-method:toggle-manuscript-contents`. `obsidian commands filter=snowflake-method` lists them.
+
+**The timer.** `startWritingSession` starts the author's timer on a project and is refused while a session runs anywhere, since the author's own Start button would end it. `updateWritingSession` pauses the session, lets it run again, or changes its mode, as the timer's own menu does. A pomodoro's break ends on its own clock, so asking to resume during one answers `409 session-on-break`. `stopWritingSession` ends the session of the project it is asked of, and no other. A session counts what the author types, never what a caller writes.
+
+**Mentions set aside.** A rule the author made about a mention has no id of its own, so `listMentionIgnores` tells each by an id worked out from what it says. `addMentionIgnore` takes the words exactly as `listNoteMentions` gives them, letter for letter.
+
+**Deleting.** A deleted note goes where the author's Obsidian sends deleted files. A deleted task, thread or revision cannot be brought back. A character, a scene or a worldbuilding note that other notes name is refused with what names it, unless the call says `force=true`. A project is never deleted here. Instead, `archiveProject` puts it away and `restoreProject` brings it back again.
+
+**Reads that write.** A read changes nothing the author wrote. The plugin may still put three things right as it reads, as it does whenever it opens a project. A moved project has its link to the first manuscript note pointed at where that note stands. A record file that can no longer be read is set aside under a new name. Statistics and mentions are kept in a cache file of this device's own. `inspectImport` may put the plugin's record of earlier imports right where the two projects show it to be out of date.
+
+## Operations
+
+The API answers all 163 operations, 61 read, 75 write and 27 delete.
+
+A name marked ² needs the write level, ³ the delete level.
+
+| Group | Operations |
+| --- | --- |
+| Service | `getApiRoot`, `getReadiness`, `getOpenApiDocument`, `getSettings`, `updateSettings`&nbsp;² |
+| Projects | `listProjects`, `createProject`&nbsp;², `getProject`, `updateProject`&nbsp;², `getProjectHealth`, `archiveProject`&nbsp;², `restoreProject`&nbsp;², `repairProject`&nbsp;², `repairProjectIssue`&nbsp;², `migrateProjectNotes`&nbsp;², `searchProject`, `inspectImport`, `runImport`&nbsp;² |
+| Steps | `listSteps`, `getStep`, `setStepStatus`&nbsp;², `getStepText`, `updateStepText`&nbsp;² |
+| Kinds | `listKinds`, `createKind`&nbsp;², `getKind`, `updateKind`&nbsp;², `deleteKind`&nbsp;³ |
+| Members | `listMembers`, `getMemberUsage`, `addGalleryPictures`&nbsp;², `removeGalleryPicture`&nbsp;³ |
+| Characters | `listCharacters`, `createCharacter`&nbsp;², `getCharacter`, `updateCharacter`&nbsp;², `deleteCharacter`&nbsp;³, `moveCharacter`&nbsp;² |
+| Scenes | `listScenes`, `createScene`&nbsp;², `getScene`, `updateScene`&nbsp;², `deleteScene`&nbsp;³, `moveScene`&nbsp;² |
+| Entities | `listEntities`, `createEntity`&nbsp;², `getEntity`, `updateEntity`&nbsp;², `deleteEntity`&nbsp;³, `moveEntity`&nbsp;² |
+| Vocabularies | `getVocabulary`, `getVocabularyTree`, `getDefinitionNode`, `createDefinitionNode`&nbsp;², `updateDefinitionNode`&nbsp;², `deleteDefinitionNode`&nbsp;³ |
+| Field templates | `listFieldTemplates`, `createFieldTemplate`&nbsp;², `getFieldTemplate`, `updateFieldTemplate`&nbsp;², `deleteFieldTemplate`&nbsp;³ |
+| Manuscript | `getManuscript`, `listManuscriptNotes`, `getManuscriptNote`, `planManuscriptNumbering`, `createManuscriptNote`&nbsp;², `writeManuscriptNoteBody`&nbsp;², `appendManuscriptNoteBody`&nbsp;², `renameManuscriptNote`&nbsp;², `moveManuscriptNote`&nbsp;², `splitManuscriptNote`&nbsp;², `mergeManuscriptNoteWithNext`&nbsp;², `deleteManuscriptNote`&nbsp;³, `replaceInProject`&nbsp;², `exportManuscript`&nbsp;² |
+| Tasks | `listTasks`, `getTask`, `listDerivedTasks`, `createTask`&nbsp;², `updateTask`&nbsp;², `moveTask`&nbsp;², `deleteTask`&nbsp;³, `purgeArchivedTasks`&nbsp;³ |
+| Foreshadowing | `listForeshadowing`, `getForeshadowing`, `createForeshadowing`&nbsp;², `updateForeshadowing`&nbsp;², `addForeshadowingOccurrence`&nbsp;², `updateForeshadowingOccurrence`&nbsp;², `deleteForeshadowingOccurrence`&nbsp;³, `deleteForeshadowing`&nbsp;³ |
+| Revisions | `listRevisions`, `getRevision`, `createRevision`&nbsp;², `updateRevision`&nbsp;², `acceptRevision`&nbsp;², `discardRevision`&nbsp;³ |
+| Sticky notes | `listStickyNotes`, `getStickyNote`, `createStickyNote`&nbsp;², `updateStickyNote`&nbsp;², `deleteStickyNote`&nbsp;³ |
+| Statistics | `getWritingCounts`, `getProseStatistics`, `getWordFrequency`, `getSensitiveWords`, `getDialogue`, `listNoteDialogue` |
+| Mentions | `getMentions`, `listNoteMentions`, `listMentionIgnores`, `addMentionIgnore`&nbsp;², `removeMentionIgnore`&nbsp;³ |
+| Writing sessions | `listWritingDays`, `getWritingSpread`, `getWritingSession`, `startWritingSession`&nbsp;², `updateWritingSession`&nbsp;², `stopWritingSession`&nbsp;² |
+| History | `getHistory` |
+| Timeline | `getTimeline`, `createTimeline`&nbsp;², `updateTimeline`&nbsp;², `deleteTimeline`&nbsp;³, `addTimelineTime`&nbsp;², `removeTimelineTime`&nbsp;³, `addTimelineRow`&nbsp;², `updateTimelineRow`&nbsp;², `deleteTimelineRow`&nbsp;³, `placeTimelineScene`&nbsp;², `removeTimelineScene`&nbsp;³, `createTimelineView`&nbsp;², `updateTimelineView`&nbsp;², `deleteTimelineView`&nbsp;³ |
+| Beat sheets | `listBeatSheets`, `getBeatSheet`, `createBeatSheet`&nbsp;², `updateBeatSheet`&nbsp;², `deleteBeatSheet`&nbsp;³, `addBeatSheetAct`&nbsp;², `updateBeatSheetAct`&nbsp;², `deleteBeatSheetAct`&nbsp;³, `addBeat`&nbsp;², `updateBeat`&nbsp;², `deleteBeat`&nbsp;³, `addBeatRow`&nbsp;², `updateBeatRow`&nbsp;², `deleteBeatRow`&nbsp;³, `placeBeatSheetScene`&nbsp;², `removeBeatSheetScene`&nbsp;³, `listBeatSheetTemplates`, `saveBeatSheetTemplate`&nbsp;², `deleteBeatSheetTemplate`&nbsp;³ |
+| Freeform | `listFreeformViews`, `getFreeformView`, `createFreeformView`&nbsp;², `updateFreeformView`&nbsp;², `deleteFreeformView`&nbsp;³, `applyFreeformSteps`&nbsp;², `exportCanvas`&nbsp;² |
+| Relationship graph | `getRelationshipGraph`, `getRelationshipGraphView`, `updateRelationshipGraphView`&nbsp;² |
+
+Each operation says the round that built it in `x-snowflake-availability`. The contract may describe an operation before a build answers it, marked `planned` there. Such an operation answers `501 planned-operation` and is left out of the document the API serves. At the moment, no operation is planned.
+
+Each operation also carries a tier in `x-snowflake-tier`, either `core`, `extended` or `advanced`, so a client that offers a short list of tools can start with the core ones.

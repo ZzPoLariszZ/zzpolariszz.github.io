@@ -1,0 +1,53 @@
+---
+/**
+ * Text with one or more *emphasised* phrases, as in "Grow a novel *from one
+ * sentence*". English sets them in accent italics (as novelcrafter does);
+ * Chinese has no italics, so it gets the accent colour and a hand-drawn
+ * underline instead. That span holds no whitespace: a stray space would let a
+ * line break (or a visible gap) fall inside the phrase.
+ */
+import HandUnderline from '../illustrations/HandUnderline.astro';
+import type { Lang } from '../../i18n/snowflake';
+
+interface Props {
+  text: string;
+  lang: Lang;
+  /** Draw the underline under Chinese emphasis (off for small text). */
+  underline?: boolean;
+}
+
+const { text, lang, underline = true } = Astro.props;
+const parts = text.split('*').map((part, i) => ({ part, em: i % 2 === 1 }));
+/** A newline in the copy is a deliberate line break, between two phrases of a display title. */
+const lines = (part: string) => part.split('\n');
+---
+
+{
+  parts.map(({ part, em }) =>
+    !em ? (
+      lines(part).map((line, i) => (i === 0 ? line : [<br />, line]))
+    ) : lang === 'zh' ? (
+      <span class="emph emph--zh">{part}{underline && <HandUnderline delay={700} />}</span>
+    ) : (
+      <em class="emph">{part}</em>
+    ),
+  )
+}
+
+<style>
+  .emph {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .emph--zh {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+    font-style: normal;
+  }
+
+  .emph--zh :global(.hand-underline) {
+    opacity: 0.55;
+  }
+</style>

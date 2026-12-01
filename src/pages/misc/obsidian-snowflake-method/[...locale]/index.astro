@@ -1,0 +1,1347 @@
+---
+import ArtTile from '../../../../components/illustrations/ArtTile.astro';
+import Illustration from '../../../../components/illustrations/Illustration.astro';
+import Emph from '../../../../components/snowflake/Emph.astro';
+import FeatureBand from '../../../../components/snowflake/FeatureBand.astro';
+import Button from '../../../../components/ui/Button.astro';
+import Icon, { type IconName } from '../../../../components/ui/Icon.astro';
+import { builtWith, inspirations, pluginLanguages, product, sponsors, supporters, tour } from '../../../../data/snowflake';
+import { localePaths, t, url, type Lang } from '../../../../i18n/snowflake';
+import { home } from '../../../../i18n/snowflake-home';
+import SnowflakeLayout from '../../../../layouts/SnowflakeLayout.astro';
+import { inline } from '../../../../lib/format';
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const c = home[lang];
+const fill = (text: string) =>
+  text
+    .replace('{version}', product.minAppVersion)
+    .replace('{brat}', product.links.brat)
+    .replace('{bratRepo}', product.links.bratRepo)
+    .replace('{latest}', product.links.latest);
+
+const feedback: { label: string; href: string; icon: IconName }[] = [
+  { label: s.res.issues, href: product.links.bug, icon: 'issue' },
+  { label: s.res.feature, href: product.links.feature, icon: 'bulb' },
+  { label: s.res.question, href: product.links.questions, icon: 'question' },
+];
+const list = (items: readonly string[]) =>
+  lang === 'zh'
+    ? `${items.slice(0, -1).join('、')} 与 ${items.at(-1)}`
+    : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+const explore: { title: string; text: string; href: string; icon: IconName; external?: boolean }[] = [
+  { title: s.res.tutorials, text: s.res.tutorialsText, href: url(lang, 'resources/tutorials/'), icon: 'play' },
+  { title: s.res.localApi, text: s.res.localApiText, href: url(lang, 'resources/local-api/'), icon: 'terminal' },
+  { title: s.nav.github, text: s.cta.viewOnGithub, href: product.links.repo, icon: 'github', external: true },
+  { title: s.res.community, text: s.res.communityText, href: product.links.obsidian, icon: 'obsidian', external: true },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: product.name,
+  applicationCategory: 'ProductivityApplication',
+  operatingSystem: 'Windows, macOS, Linux, iOS, Android (Obsidian plugin)',
+  softwareVersion: product.version,
+  license: 'https://opensource.org/licenses/MIT',
+  description: c.description,
+  url: new URL(url(lang), Astro.site).toString(),
+  codeRepository: product.repo,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Person', name: product.author, url: product.links.profile },
+};
+---
+
+<SnowflakeLayout lang={lang} path="" description={c.description} jsonLd={jsonLd}>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <p class="hero__pill enter-rise" style="--i: 0">
+          <Icon name="obsidian" size={14} />
+          {c.hero.pill}
+        </p>
+        <h1 class="display enter-rise" style="--i: 1"><Emph text={c.hero.title} lang={lang} /></h1>
+        <p class="lead enter-rise" style="--i: 2">{c.hero.lead}</p>
+        <div class="hero__actions enter-rise" style="--i: 3">
+          <Button href="#install" variant="primary" iconEnd="arrow-down">{s.cta.install}</Button>
+          <Button href={tour[lang].url} variant="ghost" icon="play" iconEnd="external">{s.cta.watchTour}</Button>
+        </div>
+        <ul role="list" class="hero__badges enter-rise" style="--i: 4">
+          {
+            c.hero.badges.map((b) => (
+              <li>
+                <Icon name="check" size={15} />
+                {b}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="hero__art enter-rise" style="--i: 2">
+        <ArtTile name="sentence-flake" tint="heather" size="lg" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Pain points -->
+  <section class="container pains" aria-labelledby="pains-title">
+    <h2 id="pains-title" class="section-title"><Emph text={c.pains.title} lang={lang} /></h2>
+    <div class="pains__cloud" data-reveal>
+      <ul role="list" class="pains__chips">
+        {c.pains.chips.map((chip, i) => <li style={`--n: ${i}`}>{chip}</li>)}
+      </ul>
+      <div class="pains__art"><Illustration name="wastebasket" /></div>
+    </div>
+    <p class="pains__answer" data-reveal>{c.pains.answer}</p>
+  </section>
+
+  <!-- What the method is -->
+  <section class="container method" aria-labelledby="method-title" data-reveal>
+    <div class="method__copy">
+      <p class="eyebrow">{c.method.eyebrow}</p>
+      <h2 id="method-title"><Emph text={c.method.title} lang={lang} /></h2>
+      {c.method.text.map((p) => <p class="method__text">{p}</p>)}
+      <p class="method__links">
+        <a class="accent-link" href={product.links.method} target="_blank" rel="noopener">
+          {c.method.link}
+          <Icon name="external" size={14} />
+        </a>
+        <a class="accent-link" href={lang === 'zh' ? product.links.bookZh : product.links.book} target="_blank" rel="noopener">
+          {c.method.book}
+          <Icon name="external" size={14} />
+        </a>
+      </p>
+    </div>
+    <figure class="method__figure">
+      <Illustration name="koch-steps" title={c.method.figure} />
+      <figcaption>{c.method.caption}</figcaption>
+    </figure>
+  </section>
+
+  <!-- Ten steps -->
+  <section class="container section-block steps" aria-labelledby="steps-title">
+    <div class="steps__head" data-reveal>
+      <div>
+        <p class="eyebrow">{c.steps.eyebrow}</p>
+        <h2 id="steps-title" class="section-title"><Emph text={c.steps.title} lang={lang} /></h2>
+        <p class="section-text">{c.steps.text}</p>
+        <a class="steps__more" href={url(lang, 'features/ten-steps/')}>
+          {c.steps.more}
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+      <ArtTile name="staircase" tint="peach" class="steps__art" />
+    </div>
+    <ol role="list" class="steps__grid" data-reveal>
+      {
+        c.steps.items.map(([title, text], i) => (
+          <li class="step">
+            <span class="step__num">{pad(i + 1)}</span>
+            <h3 class="step__title">{title}</h3>
+            <p class="step__text">{text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- Feature bands -->
+  <div class="container bands">
+    {
+      c.bands.map((band, i) => (
+        <FeatureBand
+          lang={lang}
+          id={band.id}
+          eyebrow={band.eyebrow}
+          title={band.title}
+          text={band.text}
+          bullets={band.bullets}
+          href={url(lang, `features/${band.page}/`)}
+          media={band.media}
+          alt={band.alt}
+          art={band.art}
+          tint={band.tint}
+          reverse={i % 2 === 1}
+        />
+      ))
+    }
+  </div>
+
+  <!-- Everything else -->
+  <section class="container section-block" aria-labelledby="more-title">
+    <h2 id="more-title" class="section-title section-title--center" data-reveal>
+      <Emph text={c.more.title} lang={lang} />
+    </h2>
+    <ul role="list" class="more" data-reveal>
+      {
+        c.more.cards.map((card) => (
+          <li class="more__card art-card">
+            <ArtTile name={card.art} tint={card.tint as 'heather'} class="more__art" />
+            <h3>
+              <a class="stretched-link" href={url(lang, card.href)}>
+                {card.title}
+              </a>
+            </h3>
+            <p>{card.text}</p>
+            <span class="more__go" aria-hidden="true">
+              {s.cta.explore}
+              <Icon name="arrow-right" size={15} />
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <ul role="list" class="facts" data-reveal>
+      {
+        c.more.facts.map((fact) => (
+          <li>
+            <span class="facts__icon">
+              <Icon name={fact.icon as IconName} size={20} />
+            </span>
+            <span>
+              <strong>{fact.title}</strong>
+              <span>{fact.text}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Languages -->
+  <section class="container langs" aria-labelledby="langs-title" data-reveal>
+    <h2 id="langs-title" class="section-title section-title--center"><Emph text={c.languages.title} lang={lang} /></h2>
+    <p class="section-text section-text--center">{c.languages.text}</p>
+    <ul role="list" class="langs__chips">
+      {
+        pluginLanguages.map((l) => (
+          <li lang={l.code}>
+            <Icon name="globe" size={15} />
+            {l.name}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Local-first -->
+  <section class="container" aria-labelledby="privacy-title">
+    <div class="privacy theme-dark" data-reveal>
+      <div class="privacy__art"><ArtTile name="vault" tint="oat" /></div>
+      <div>
+        <h2 id="privacy-title"><Emph text={c.privacy.title} lang={lang} /></h2>
+        <ul role="list" class="privacy__points">
+          {
+            c.privacy.points.map((p) => (
+              <li>
+                <Icon name="check" size={16} />
+                {p}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Install -->
+  <section class="container section-block install" id="install" aria-labelledby="install-title">
+    <header class="section-head section-head--center" data-reveal>
+      <p class="eyebrow">{c.install.eyebrow}</p>
+      <h2 id="install-title" class="section-title"><Emph text={c.install.title} lang={lang} /></h2>
+      <p class="section-text">{fill(c.install.requirements)}</p>
+    </header>
+    <ol role="list" class="routes" data-reveal>
+      {
+        c.install.routes.map((route, i) => (
+          <li class:list={['route', { 'route--main': i === 0 }]}>
+            <div class="route__head">
+              <h3>{route.title}</h3>
+              {i === 0 && <span class="route__tag">{c.install.recommended}</span>}
+            </div>
+            <ol class="route__steps">
+              {route.steps.map((step) => (
+                <li set:html={inline(fill(step))} />
+              ))}
+            </ol>
+            {i === 0 && (
+              <div class="route__actions">
+                <Button href={product.links.openInObsidian} variant="primary" size="sm" icon="obsidian">
+                  {s.cta.openInObsidian}
+                </Button>
+                <Button href={product.links.obsidian} variant="ghost" size="sm" iconEnd="external">
+                  {c.install.directory}
+                </Button>
+              </div>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- FAQ -->
+  <section class="container section-block faq" aria-labelledby="faq-title">
+    <h2 id="faq-title" class="section-title" data-reveal><Emph text={c.faq.title} lang={lang} /></h2>
+    <div class="faq__list" data-reveal>
+      {
+        c.faq.items.map(([q, a]) => (
+          <details class="faq__item">
+            <summary>
+              {q}
+              <Icon name="chevron-down" size={18} />
+            </summary>
+            <p set:html={inline(a)} />
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Community: supporters, feedback, thanks -->
+  <section class="container section-block thanks" aria-labelledby="thanks-title">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow">{c.thanks.eyebrow}</p>
+      <h2 id="thanks-title" class="section-title"><Emph text={c.thanks.title} lang={lang} /></h2>
+      <p class="section-text">{c.thanks.text}</p>
+    </header>
+    <div class="thanks__grid" data-reveal>
+      <section class="thanks__card" aria-labelledby="supporters-title">
+        <span class="thanks__icon"><Icon name="heart" size={18} /></span>
+        <h3 id="supporters-title">{c.thanks.supportersTitle}</h3>
+        <p>{c.thanks.supportersText}</p>
+        <ul role="list" class="supporters">
+          {
+            supporters.map((sp) => (
+              <li>
+                <Icon name="heart" size={14} />
+                <strong>{sp.name}</strong>
+                <span>
+                  {c.thanks.via} {sp.via}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="thanks__label">{c.thanks.support}</p>
+        <ul role="list" class="thanks__links">
+          {
+            sponsors.map((sp) => (
+              <li>
+                <a href={sp.url} target="_blank" rel="noopener">
+                  {sp.name}
+                  <Icon name="external" size={13} />
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <button type="button" popovertarget="sf-pay">
+              <Icon name="qr" size={13} />
+              {s.pay.button}
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <section class="thanks__card" aria-labelledby="feedback-title">
+        <span class="thanks__icon"><Icon name="bulb" size={18} /></span>
+        <h3 id="feedback-title">{c.thanks.feedbackTitle}</h3>
+        <p>{c.thanks.feedbackText}</p>
+        <ul role="list" class="feedback">
+          {
+            feedback.map((f) => (
+              <li>
+                <a href={f.href} target="_blank" rel="noopener">
+                  <Icon name={f.icon} size={17} />
+                  {f.label}
+                  <Icon name="external" size={13} class="feedback__ext" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="thanks__card" aria-labelledby="credits-title">
+        <span class="thanks__icon"><Icon name="book" size={18} /></span>
+        <h3 id="credits-title">{c.thanks.thanksTitle}</h3>
+        <p>{c.thanks.thanksText}</p>
+        <ul role="list" class="credits">
+          {
+            inspirations.map((item) => (
+              <li>
+                <a href={item.url} target="_blank" rel="noopener">
+                  {item.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="thanks__built">{c.thanks.builtWith} {list(builtWith)}</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- Explore -->
+  <section class="container section-block" aria-labelledby="explore-title">
+    <h2 id="explore-title" class="section-title" data-reveal><Emph text={c.explore.title} lang={lang} /></h2>
+    <ul role="list" class="explore" data-reveal>
+      {
+        explore.map((e) => (
+          <li class="explore__card">
+            <span class="explore__icon">
+              <Icon name={e.icon} size={18} />
+            </span>
+            <a
+              class="stretched-link"
+              href={e.href}
+              target={e.external ? '_blank' : undefined}
+              rel={e.external ? 'noopener' : undefined}
+            >
+              {e.title}
+            </a>
+            <p>{e.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</SnowflakeLayout>
+
+<style>
+  /* ---------- Shared section rhythm ---------- */
+
+  .section-block {
+    padding-top: var(--section);
+  }
+
+  .section-head {
+    max-width: 42rem;
+    margin-bottom: var(--space-8);
+  }
+
+  .section-head--center {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .eyebrow {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-small);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .section-title {
+    font-size: var(--text-h1);
+    line-height: 1.12;
+  }
+
+  .section-title--center {
+    text-align: center;
+  }
+
+  .section-text {
+    margin-top: var(--space-4);
+    font-size: var(--text-prose);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .section-text--center {
+    max-width: 38rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  /* ---------- Hero ---------- */
+
+  .hero {
+    padding-top: clamp(2.5rem, 1.5rem + 4 * var(--vw, 1vw), 5rem);
+    background:
+      radial-gradient(60rem 28rem at 85% 0%, color-mix(in srgb, var(--accent-soft) 85%, transparent), transparent 70%),
+      radial-gradient(50rem 30rem at 0% 20%, color-mix(in srgb, var(--tile-oat) 55%, transparent), transparent 70%);
+  }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 20rem);
+    align-items: center;
+    gap: clamp(2rem, 1rem + 4 * var(--vw, 1vw), 5rem);
+  }
+
+  .hero__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--paper) 70%, transparent);
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .hero h1 {
+    margin-top: var(--space-5);
+    max-width: 14em;
+  }
+
+  .hero .lead {
+    margin-top: var(--space-5);
+    max-width: 38rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: var(--space-7);
+  }
+
+  .hero__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: var(--space-6);
+    font-size: var(--text-small);
+    color: var(--ink-2);
+  }
+
+  .hero__badges li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .hero__badges :global(.icon) {
+    color: var(--clay);
+  }
+
+  @media (max-width: 833.98px) {
+    .hero__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .hero__art {
+      display: none;
+    }
+  }
+
+  /* ---------- Pain points ---------- */
+
+  .pains {
+    padding-top: var(--section);
+    text-align: center;
+  }
+
+  .pains__cloud {
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin-top: var(--space-8);
+  }
+
+  /*
+   * Each pain point is one line, never wrapped. Wide windows set them in two
+   * columns around the wastebasket; narrower ones stack them under it.
+   */
+  .pains__chips {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--space-5) clamp(10rem, 4rem + 18 * var(--vw, 1vw), 22rem);
+    width: 100%;
+  }
+
+  .pains__chips li {
+    width: fit-content;
+    padding: 0.75rem 1.1rem;
+    border-radius: 18px;
+    background: var(--paper-raised);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 6px 16px -10px color-mix(in srgb, var(--ink) 35%, transparent);
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    font-style: italic;
+    line-height: 1.35;
+    white-space: nowrap;
+    color: var(--ink-2);
+    rotate: calc((var(--n) - 2.5) * 0.7deg);
+  }
+
+  .pains__chips li:nth-child(odd) {
+    justify-self: start;
+    border-bottom-right-radius: 4px;
+  }
+
+  .pains__chips li:nth-child(even) {
+    justify-self: end;
+    border-bottom-left-radius: 4px;
+  }
+
+  /* Chinese has no italics: the sans, upright. */
+  :global(:lang(zh)) .pains__chips li {
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    font-style: normal;
+    letter-spacing: 0.02em;
+  }
+
+  .pains__art {
+    position: absolute;
+    width: clamp(8rem, 5rem + 10 * var(--vw, 1vw), 13rem);
+    pointer-events: none;
+  }
+
+  .pains__answer {
+    max-width: 36rem;
+    margin: var(--space-8) auto 0;
+    font-size: var(--text-lead);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 999.98px) {
+    .pains__chips {
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+
+    .pains__chips li:nth-child(n) {
+      justify-self: center;
+    }
+
+    .pains__art {
+      position: static;
+      order: -1;
+      margin-bottom: var(--space-5);
+    }
+  }
+
+  /* The longest pain point still fits one line on a small phone. */
+  @media (max-width: 479.98px) {
+    .pains__chips li {
+      font-size: 1rem;
+    }
+  }
+
+  /* ---------- Method ---------- */
+
+  .method {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(2rem, 1rem + 4 * var(--vw, 1vw), 4.5rem);
+    padding-top: var(--section);
+  }
+
+  .method h2 {
+    font-size: var(--text-h1);
+    line-height: 1.12;
+  }
+
+  .method__text {
+    margin-top: var(--space-4);
+    font-size: var(--text-body);
+    color: var(--ink-2);
+  }
+
+  .method__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-5);
+  }
+
+  .method__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 500;
+  }
+
+  .method__figure {
+    padding: clamp(1.25rem, 1rem + 1.5 * var(--vw, 1vw), 2rem);
+    border-radius: var(--radius-xl);
+    background: var(--tile-oat);
+  }
+
+  .method__figure figcaption {
+    margin-top: var(--space-4);
+    font-family: var(--serif);
+    font-style: italic;
+    text-align: center;
+    color: var(--ink-2);
+  }
+
+  /* Centred Chinese text is justified too, with only its last line centred. */
+  :global(:lang(zh)) .section-head--center,
+  :global(:lang(zh)) .section-title--center,
+  :global(:lang(zh)) .section-text--center,
+  :global(:lang(zh)) .pains,
+  :global(:lang(zh)) .method__figure figcaption {
+    text-align: justify;
+    text-align-last: center;
+  }
+
+  :global(:lang(zh)) .method__figure figcaption {
+    font-style: normal;
+  }
+
+  @media (max-width: 833.98px) {
+    .method {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Ten steps ---------- */
+
+  .steps__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 13rem;
+    align-items: center;
+    gap: clamp(2rem, 1rem + 4 * var(--vw, 1vw), 5rem);
+    margin-bottom: var(--space-8);
+  }
+
+  .steps__head .section-text {
+    max-width: 40rem;
+  }
+
+  .steps__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: var(--space-5);
+    font-weight: 550;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .steps__more:hover {
+    color: var(--accent-hover);
+  }
+
+  .steps__head :global(.steps__art) {
+    width: 13rem;
+  }
+
+  .steps__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: var(--space-4);
+    align-items: baseline;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .step__num {
+    grid-row: span 2;
+    font-family: var(--serif);
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--clay);
+  }
+
+  .step__title {
+    font-family: var(--sans);
+    font-size: var(--text-ui);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .step__text {
+    margin-top: 0.2rem;
+    font-size: var(--text-small);
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 719.98px) {
+    .steps__head {
+      grid-template-columns: 1fr;
+    }
+
+    .steps__head :global(.steps__art) {
+      width: 9rem;
+      order: -1;
+    }
+
+    .steps__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Community ---------- */
+
+  .thanks__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .thanks__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .thanks__icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .thanks__card h3 {
+    margin-top: var(--space-2);
+  }
+
+  .thanks__card > p {
+    font-size: var(--text-small);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .supporters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .supporters li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    font-size: var(--text-small);
+    color: var(--ink-2);
+  }
+
+  .supporters :global(.icon) {
+    color: var(--clay);
+  }
+
+  .supporters strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .thanks__label {
+    margin-top: var(--space-3);
+    font-size: var(--text-caption) !important;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3) !important;
+  }
+
+  .thanks__links,
+  .credits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .thanks__links a,
+  .thanks__links button,
+  .credits a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-small);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  /* The WeChat Pay button opens its pop-out; it looks like the links beside it. */
+  .thanks__links button {
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .thanks__links a:hover,
+  .thanks__links button:hover,
+  .credits a:hover {
+    border-color: var(--ink-3);
+    color: var(--ink);
+  }
+
+  .feedback {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: var(--space-2);
+  }
+
+  .feedback a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-md);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-weight: 550;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .feedback a:hover {
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .feedback :global(.icon) {
+    color: var(--accent);
+  }
+
+  .feedback :global(.feedback__ext) {
+    margin-left: auto;
+    color: var(--ink-3);
+  }
+
+  .thanks__built {
+    margin-top: auto;
+    padding-top: var(--space-3);
+    font-size: var(--text-caption) !important;
+    color: var(--ink-3) !important;
+  }
+
+  @media (max-width: 899.98px) {
+    .thanks__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Bands ---------- */
+
+  .bands {
+    display: grid;
+    gap: var(--space-6);
+    padding-top: var(--section);
+  }
+
+  /* ---------- Everything else ---------- */
+
+  .more {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-8);
+  }
+
+  .more__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    transition: border-color var(--dur-base) ease;
+  }
+
+  .more__card:hover {
+    border-color: var(--line-strong);
+  }
+
+  .more__card :global(.more__art) {
+    width: 6rem;
+    border-radius: 20px;
+  }
+
+  .more__card h3 {
+    margin-top: var(--space-2);
+  }
+
+  .more__card h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .more__card p {
+    color: var(--ink-2);
+  }
+
+  .more__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: var(--space-2);
+    font-size: var(--text-small);
+    font-weight: 550;
+    color: var(--accent);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .facts li {
+    display: flex;
+    gap: var(--space-3);
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  .facts strong {
+    display: block;
+    margin-bottom: 0.15rem;
+    font-size: var(--text-ui);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .facts__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  @media (max-width: 833.98px) {
+    .more,
+    .facts {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Languages ---------- */
+
+  .langs {
+    padding-top: var(--section);
+  }
+
+  .langs__chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+    max-width: 44rem;
+    margin: var(--space-7) auto 0;
+  }
+
+  .langs__chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--paper-raised);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 4px 12px -8px color-mix(in srgb, var(--ink) 30%, transparent);
+    font-family: var(--serif);
+    font-size: 1.125rem;
+  }
+
+  .langs__chips :global(.icon) {
+    color: var(--ink-3);
+  }
+
+  /* ---------- Local-first ---------- */
+
+  .privacy {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 1rem + 3 * var(--vw, 1vw), 4rem);
+    margin-top: var(--section);
+    padding: clamp(1.75rem, 1rem + 3 * var(--vw, 1vw), 3.5rem);
+    border-radius: var(--radius-xl);
+  }
+
+  .privacy h2 {
+    font-size: var(--text-h1);
+    line-height: 1.12;
+  }
+
+  .privacy__points {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-6);
+    margin-top: var(--space-6);
+    color: var(--ink-2);
+  }
+
+  .privacy__points li {
+    display: flex;
+    gap: 0.55rem;
+  }
+
+  .privacy__points :global(.icon) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--accent);
+  }
+
+  @media (max-width: 719.98px) {
+    .privacy {
+      grid-template-columns: 1fr;
+    }
+
+    .privacy__art {
+      width: 8rem;
+    }
+
+    .privacy__points {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Install ---------- */
+
+  .install {
+    scroll-margin-top: var(--header-h);
+  }
+
+  .routes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .route {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+  }
+
+  .route--main {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .route__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .route__head h3 {
+    white-space: nowrap;
+  }
+
+  .route__tag {
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .route__steps {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: var(--space-4);
+    padding-left: 1.2rem;
+    font-size: var(--text-small);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .route__steps li::marker {
+    font-family: var(--mono);
+    color: var(--ink-3);
+  }
+
+  .route__steps :global(code) {
+    padding: 0.05rem 0.3rem;
+    border-radius: var(--radius-xs);
+    background: var(--paper-sunken);
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+
+  /* A path or repository on its own line, after the sentence that asks for it. */
+  .route__steps :global(br + code) {
+    display: inline-block;
+    margin-top: 0.3rem;
+    font-size: 0.8em;
+    white-space: nowrap;
+  }
+
+  .route__steps :global(a) {
+    color: var(--accent);
+  }
+
+  .route__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: var(--space-5);
+  }
+
+  @media (max-width: 899.98px) {
+    .routes {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- FAQ ---------- */
+
+  .faq__list {
+    margin-top: var(--space-7);
+    border-top: 1px solid var(--line);
+  }
+
+  .faq__item {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-5) 0;
+    font-family: var(--serif);
+    font-size: var(--text-h3);
+    line-height: 1.3;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__item summary :global(.icon) {
+    flex: none;
+    color: var(--ink-3);
+    transition: rotate var(--dur-base) var(--ease-out);
+  }
+
+  .faq__item[open] summary :global(.icon) {
+    rotate: 180deg;
+  }
+
+  .faq__item p {
+    max-width: var(--measure);
+    padding-bottom: var(--space-5);
+    color: var(--ink-2);
+  }
+
+  .faq__item p :global(a) {
+    color: var(--accent);
+    text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    text-underline-offset: 0.18em;
+  }
+
+  .faq__item p :global(a:hover) {
+    text-decoration-color: currentColor;
+  }
+
+  /* ---------- Explore ---------- */
+
+  .explore {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+  }
+
+  .explore__card {
+    position: relative;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    transition:
+      border-color var(--dur-base) ease,
+      background-color var(--dur-base) ease;
+  }
+
+  .explore__card:hover {
+    border-color: var(--line-strong);
+    background: var(--paper-raised);
+  }
+
+  .explore__icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: var(--space-4);
+    border-radius: 10px;
+    background: var(--paper-sunken);
+    color: var(--ink-2);
+  }
+
+  .explore__card a {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .explore__card p {
+    margin-top: var(--space-2);
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 719.98px) {
+    .explore {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

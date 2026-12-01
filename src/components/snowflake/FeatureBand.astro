@@ -1,0 +1,213 @@
+---
+/**
+ * A feature in a rounded, tinted panel: eyebrow, heading, text, a few points
+ * and a link on one side; a screenshot (or an illustration) on the other.
+ * Bands alternate sides down the page.
+ */
+import { t, type Lang } from '../../i18n/snowflake';
+import { inline } from '../../lib/format';
+import ArtTile from '../illustrations/ArtTile.astro';
+import Icon from '../ui/Icon.astro';
+import Emph from './Emph.astro';
+import Shot from './Shot.astro';
+
+type Tint = 'peach' | 'heather' | 'cactus' | 'oat' | 'sky';
+
+interface Props {
+  lang: Lang;
+  id?: string;
+  eyebrow: string;
+  title: string;
+  text: string;
+  bullets?: string[];
+  href?: string;
+  linkLabel?: string;
+  media?: string;
+  alt?: string;
+  art?: string;
+  tint: Tint;
+  reverse?: boolean;
+  /** Heading level: h2 on the home page, h2 or h3 elsewhere. */
+  level?: 2 | 3;
+}
+
+const {
+  lang,
+  id,
+  eyebrow,
+  title,
+  text,
+  bullets = [],
+  href,
+  linkLabel,
+  media,
+  alt = '',
+  art,
+  tint,
+  reverse = false,
+  level = 2,
+} = Astro.props;
+const s = t(lang);
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+<section class:list={['band', `band--${tint}`, { 'band--reverse': reverse }]} id={id} data-reveal>
+  <div class="band__copy">
+    <p class="band__eyebrow">{eyebrow}</p>
+    <Heading class="band__title"><Emph text={title} lang={lang} /></Heading>
+    <p class="band__text" set:html={inline(text)} />
+    {
+      bullets.length > 0 && (
+        <ul role="list" class="band__bullets">
+          {bullets.map((b) => (
+            <li>
+              <Icon name="check" size={16} />
+              <span set:html={inline(b)} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      href && (
+        <a class="band__link" href={href}>
+          {linkLabel ?? s.cta.explore}
+          <Icon name="arrow-right" size={16} />
+        </a>
+      )
+    }
+  </div>
+  <div class="band__media">
+    {media ? <Shot name={media} lang={lang} alt={alt} /> : art && <ArtTile name={art} tint={tint} class="band__art" />}
+  </div>
+</section>
+
+<style>
+  .band {
+    --band-bg: var(--paper-sunken);
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(1.75rem, 1rem + 3 * var(--vw, 1vw), 3.5rem);
+    padding: clamp(1.5rem, 1rem + 2.5 * var(--vw, 1vw), 3.25rem);
+    border-radius: var(--radius-xl);
+    background: var(--band-bg);
+  }
+
+  /* A wash of the tile tint over the raised paper, so bands read as a family without shouting. */
+  .band--peach {
+    --band-bg: color-mix(in srgb, var(--tile-peach) 60%, var(--paper-raised));
+  }
+
+  .band--heather {
+    --band-bg: color-mix(in srgb, var(--tile-heather) 60%, var(--paper-raised));
+  }
+
+  .band--cactus {
+    --band-bg: color-mix(in srgb, var(--tile-cactus) 60%, var(--paper-raised));
+  }
+
+  .band--oat {
+    --band-bg: color-mix(in srgb, var(--tile-oat) 60%, var(--paper-raised));
+  }
+
+  .band--sky {
+    --band-bg: color-mix(in srgb, var(--tile-sky) 60%, var(--paper-raised));
+  }
+
+  .band--reverse .band__copy {
+    order: 2;
+  }
+
+  .band__eyebrow {
+    font-size: var(--text-small);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    /* The deeper accent: small text on a tinted wash needs the extra contrast. */
+    color: var(--accent-hover);
+  }
+
+  .band__title {
+    margin-top: var(--space-3);
+    font-size: var(--text-h2);
+    line-height: 1.15;
+  }
+
+  .band__text {
+    margin-top: var(--space-4);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .band__bullets {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: var(--space-5);
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  .band__bullets li {
+    display: flex;
+    gap: 0.55rem;
+  }
+
+  .band__bullets :global(.icon) {
+    flex: none;
+    margin-top: 0.1rem;
+    color: var(--accent);
+  }
+
+  .band__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: var(--space-6);
+    padding: 0.55rem 1.05rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-small);
+    font-weight: 550;
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-base) ease,
+      border-color var(--dur-base) ease;
+  }
+
+  .band__link:hover {
+    border-color: var(--ink-3);
+    background: color-mix(in srgb, var(--paper) 60%, transparent);
+  }
+
+  .band__link :global(.icon) {
+    transition: translate var(--dur-base) var(--ease-out);
+  }
+
+  .band__link:hover :global(.icon) {
+    translate: 2px 0;
+  }
+
+  .band__media :global(.band__art) {
+    width: min(100%, 22rem);
+    margin-inline: auto;
+    background: color-mix(in srgb, var(--paper) 55%, transparent);
+  }
+
+  @media (max-width: 833.98px) {
+    .band {
+      grid-template-columns: 1fr;
+    }
+
+    .band--reverse .band__copy {
+      order: 0;
+    }
+
+    .band__media :global(.band__art) {
+      width: min(100%, 14rem);
+    }
+  }
+</style>

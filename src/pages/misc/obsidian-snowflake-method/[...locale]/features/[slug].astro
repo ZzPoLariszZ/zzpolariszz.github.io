@@ -1,0 +1,405 @@
+---
+import ArtTile from '../../../../../components/illustrations/ArtTile.astro';
+import CtaBand from '../../../../../components/snowflake/CtaBand.astro';
+import PageHero from '../../../../../components/snowflake/PageHero.astro';
+import Shot from '../../../../../components/snowflake/Shot.astro';
+import Icon from '../../../../../components/ui/Icon.astro';
+import { langs, t, url, type Lang } from '../../../../../i18n/snowflake';
+import SnowflakeLayout from '../../../../../layouts/SnowflakeLayout.astro';
+import { inline } from '../../../../../lib/format';
+import { getFeatures, type Feature } from '../../../../../lib/snowflake';
+import { screenshot } from '../../../../../lib/snowflake-media';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of langs) {
+    const features = await getFeatures(lang);
+    for (const [i, feature] of features.entries()) {
+      paths.push({
+        params: { locale: lang === 'en' ? undefined : lang, slug: feature.slug },
+        props: {
+          lang,
+          feature,
+          prev: features[(i - 1 + features.length) % features.length],
+          next: features[(i + 1) % features.length],
+        },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  lang: Lang;
+  feature: Feature;
+  prev: Feature;
+  next: Feature;
+}
+
+const { lang, feature, prev, next } = Astro.props;
+const s = t(lang);
+const { data } = feature;
+const path = `features/${feature.slug}/`;
+const onThisPage = lang === 'en' ? 'On this page' : '本页内容';
+
+type Block = (typeof data.blocks)[number];
+// Blocks with a screenshot get a row each; runs of text-only blocks share a grid.
+const sections: ({ kind: 'media'; block: Block } | { kind: 'grid'; blocks: Block[] })[] = [];
+for (const block of data.blocks) {
+  const last = sections[sections.length - 1];
+  if (block.media) sections.push({ kind: 'media', block });
+  else if (last?.kind === 'grid') last.blocks.push(block);
+  else sections.push({ kind: 'grid', blocks: [block] });
+}
+let mediaIndex = 0;
+const flip = () => mediaIndex++ % 2 === 1;
+const alt = (title: string) => `${s.media.screenshot}: ${title}`;
+/** Two wide, short shots read better one above the other than side by side. */
+const ratio = (key: string) => {
+  const image = screenshot(key, lang);
+  return image.width / image.height;
+};
+const stacked = (block: Block) => Boolean(block.media2) && Math.min(ratio(block.media!), ratio(block.media2!)) > 2;
+---
+
+<SnowflakeLayout lang={lang} path={path} title={data.title} description={data.dek} type="article">
+  <PageHero
+    lang={lang}
+    crumbs={[{ label: s.siteName, href: url(lang) }, { label: s.nav.features, href: url(lang, 'features/') }, { label: data.title }]}
+    eyebrow={data.eyebrow}
+    title={data.headline}
+    dek={data.dek}
+    art={data.illustration}
+    tint={data.tint}
+  >
+    <nav class="jump enter-rise" style="--i: 3" aria-label={onThisPage}>
+      <ul role="list">
+        {
+          data.blocks.map((b) => (
+            <li>
+              <a href={`#${b.id}`}>{b.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHero>
+
+  {
+    data.cover && (
+      <div class="container cover">
+        <Shot name={data.cover} lang={lang} alt={alt(data.title)} priority sizes="(min-width: 1080px) 1080px, 92vw" />
+      </div>
+    )
+  }
+
+  <div class="container blocks">
+    {
+      sections.map((section) =>
+        section.kind === 'media' ? (
+          <section
+            class:list={[
+              'row',
+              {
+                'row--pair': section.block.media2,
+                'row--stack': stacked(section.block),
+                'row--flip': !section.block.media2 && flip(),
+              },
+            ]}
+            id={section.block.id}
+            aria-labelledby={`${section.block.id}-title`}
+            data-reveal
+          >
+            <div class="row__copy">
+              <h2 id={`${section.block.id}-title`}>{section.block.title}</h2>
+              <p set:html={inline(section.block.body)} />
+              {section.block.bullets.length > 0 && (
+                <ul role="list" class="row__bullets">
+                  {section.block.bullets.map((b) => (
+                    <li>
+                      <Icon name="check" size={16} />
+                      <span set:html={inline(b)} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div class="row__media">
+              <Shot
+                name={section.block.media!}
+                lang={lang}
+                alt={alt(section.block.title)}
+                sizes={section.block.media2 ? '(min-width: 1080px) 530px, (min-width: 720px) 46vw, 92vw' : undefined}
+              />
+              {section.block.media2 && (
+                <Shot
+                  name={section.block.media2}
+                  lang={lang}
+                  alt={alt(section.block.title)}
+                  sizes="(min-width: 1080px) 530px, (min-width: 720px) 46vw, 92vw"
+                />
+              )}
+            </div>
+          </section>
+        ) : (
+          <div class="cards" data-reveal>
+            {section.blocks.map((block) => (
+              <section class="card" id={block.id} aria-labelledby={`${block.id}-title`}>
+                <h2 id={`${block.id}-title`}>{block.title}</h2>
+                <p set:html={inline(block.body)} />
+                {block.bullets.length > 0 && (
+                  <ul role="list" class="row__bullets">
+                    {block.bullets.map((b) => (
+                      <li>
+                        <Icon name="check" size={16} />
+                        <span set:html={inline(b)} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+          </div>
+        ),
+      )
+    }
+  </div>
+
+  <nav class="container pager" aria-label={s.nav.features}>
+    {
+      [
+        { f: prev, label: s.cta.previous, dir: 'prev' },
+        { f: next, label: s.cta.next, dir: 'next' },
+      ].map(({ f, label, dir }) => (
+        <a class:list={['pager__link', `pager__link--${dir}`, 'art-card']} href={f.href} rel={dir}>
+          <ArtTile name={f.data.illustration} tint={f.data.tint} class="pager__art" />
+          <span>
+            <span class="pager__label">
+              {dir === 'prev' && <Icon name="arrow-left" size={14} />}
+              {label}
+              {dir === 'next' && <Icon name="arrow-right" size={14} />}
+            </span>
+            <span class="pager__title">{f.data.title}</span>
+          </span>
+        </a>
+      ))
+    }
+  </nav>
+
+  <CtaBand lang={lang} />
+</SnowflakeLayout>
+
+<style>
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: var(--space-6);
+  }
+
+  .jump a {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--paper) 70%, transparent);
+    font-size: var(--text-small);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .jump a:hover {
+    border-color: var(--ink-3);
+    color: var(--ink);
+  }
+
+  .cover {
+    margin-top: calc(-1 * var(--space-6));
+  }
+
+  .blocks {
+    display: grid;
+    gap: var(--section-sm);
+    padding-top: var(--section-sm);
+  }
+
+  .row,
+  .card {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: clamp(1.5rem, 1rem + 3 * var(--vw, 1vw), 3.5rem);
+  }
+
+  /* A flipped row swaps the columns too, so every single shot gets the wide one. */
+  .row--flip {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+
+  .row--flip .row__copy {
+    order: 2;
+  }
+
+  .row--pair {
+    grid-template-columns: 1fr;
+  }
+
+  .row--pair .row__copy {
+    max-width: 44rem;
+  }
+
+  .row--pair .row__media {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .row--stack .row__media {
+    grid-template-columns: 1fr;
+    max-width: 52rem;
+  }
+
+  .row h2,
+  .card h2 {
+    font-size: var(--text-h2);
+    line-height: 1.2;
+  }
+
+  .row__copy > p,
+  .card > p {
+    margin-top: var(--space-4);
+    color: var(--ink-2);
+  }
+
+  .row__copy :global(a),
+  .card :global(a) {
+    color: var(--accent);
+  }
+
+  .row__copy :global(code),
+  .card :global(code) {
+    padding: 0.05rem 0.3rem;
+    border-radius: var(--radius-xs);
+    background: var(--paper-sunken);
+    font-size: 0.88em;
+  }
+
+  .row__bullets {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: var(--space-5);
+    font-size: var(--text-small);
+    color: var(--ink-2);
+  }
+
+  .row__bullets li {
+    display: flex;
+    gap: 0.55rem;
+  }
+
+  .row__bullets :global(.icon) {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--accent);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-4);
+  }
+
+  .card {
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .card h2 {
+    font-size: var(--text-h3);
+  }
+
+  .card > p {
+    margin-top: var(--space-3);
+    font-size: var(--text-ui);
+    line-height: 1.6;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--section-sm);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .pager__link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color var(--dur-base) ease;
+  }
+
+  .pager__link:hover {
+    border-color: var(--line-strong);
+  }
+
+  .pager__link--next {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+
+  .pager__link :global(.pager__art) {
+    flex: none;
+    width: 3.75rem;
+    border-radius: 14px;
+  }
+
+  .pager__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  .pager__title {
+    display: block;
+    margin-top: 0.15rem;
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  @media (max-width: 833.98px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+
+    .row--flip .row__copy {
+      order: 0;
+    }
+
+    .row--pair .row__media {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 559.98px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

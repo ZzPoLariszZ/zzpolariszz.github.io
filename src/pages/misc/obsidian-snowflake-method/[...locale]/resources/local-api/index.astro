@@ -1,0 +1,247 @@
+---
+import { getEntry, render } from 'astro:content';
+import ArtTile from '../../../../../../components/illustrations/ArtTile.astro';
+import CtaBand from '../../../../../../components/snowflake/CtaBand.astro';
+import Emph from '../../../../../../components/snowflake/Emph.astro';
+import Breadcrumbs from '../../../../../../components/ui/Breadcrumbs.astro';
+import Button from '../../../../../../components/ui/Button.astro';
+import Toc from '../../../../../../components/ui/Toc.astro';
+import { BASE, product } from '../../../../../../data/snowflake';
+import { localePaths, t, url, type Lang } from '../../../../../../i18n/snowflake';
+import SnowflakeLayout from '../../../../../../layouts/SnowflakeLayout.astro';
+import { api } from '../../../../../../lib/openapi';
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const doc = (await getEntry('snowflakeDocs', lang))!;
+const { Content, headings } = await render(doc);
+const sections = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text }));
+
+const copy = {
+  en: {
+    title: 'Let your tools *talk to your novel*',
+    toc: 'On this page',
+    details: 'At a glance',
+    base: 'Base URL',
+    auth: 'Authentication',
+    authValue: 'Bearer token, per device',
+    platform: 'Platform',
+    platformValue: 'Desktop, off by default',
+    contract: 'Contract',
+    operations: 'Operations',
+    opsValue: `${api.counts.total} in all`,
+    reference: 'Browse the reference',
+    download: 'Download openapi.yaml',
+  },
+  zh: {
+    title: '让你的工具*与小说对话*',
+    toc: '本页内容',
+    details: '概览',
+    base: '基础地址',
+    auth: '认证',
+    authValue: '本机生成的 Bearer 令牌',
+    platform: '平台',
+    platformValue: '仅限桌面端，默认关闭',
+    contract: '接口契约',
+    operations: '操作',
+    opsValue: `共 ${api.counts.total} 个`,
+    reference: '浏览接口参考',
+    download: '下载 openapi.yaml',
+  },
+}[lang];
+---
+
+<SnowflakeLayout lang={lang} path="resources/local-api/" title={doc.data.title} description={doc.data.description} type="article">
+  <article>
+    <header class="article-hero">
+      <div class="container">
+        <Breadcrumbs
+          items={[
+            { label: s.siteName, href: url(lang) },
+            { label: s.nav.resources, href: url(lang, 'resources/') },
+            { label: s.res.localApi },
+          ]}
+        />
+        <div class="article-grid">
+          <div class="article-main">
+            <ArtTile name="plug" tint="oat" class="article-tile" />
+            <p class="kicker enter-rise" style="--i: 0">{doc.data.title}</p>
+            <h1 class="article-title enter-rise" style="--i: 1"><Emph text={copy.title} lang={lang} /></h1>
+            <p class="lead enter-rise" style="--i: 2">{doc.data.description}</p>
+            <div class="actions enter-rise" style="--i: 3">
+              <Button href={url(lang, 'resources/local-api/reference/')} variant="primary" iconEnd="arrow-right">
+                {copy.reference}
+              </Button>
+              <Button href={`${BASE}/openapi.yaml`} variant="ghost" icon="download" download>{copy.download}</Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container article-grid article-body">
+      <Toc items={sections} title={copy.toc} />
+
+      <aside class="article-aside" aria-label={copy.details}>
+        <p class="label">{copy.details}</p>
+        <dl class="meta-list">
+          <div>
+            <dt>{copy.base}</dt>
+            <dd><code class="meta-url">{api.baseUrl.replace(/^https?:\/\//, '')}</code></dd>
+          </div>
+          <div>
+            <dt>{copy.auth}</dt>
+            <dd>{copy.authValue}</dd>
+          </div>
+          <div>
+            <dt>{copy.platform}</dt>
+            <dd>{copy.platformValue}</dd>
+          </div>
+          <div>
+            <dt>{copy.operations}</dt>
+            <dd>{copy.opsValue}</dd>
+          </div>
+          <div>
+            <dt>{copy.contract}</dt>
+            <dd>OpenAPI {api.openapi} · v{api.version}</dd>
+          </div>
+          <div>
+            <dt>{s.siteName}</dt>
+            <dd>v{product.version}</dd>
+          </div>
+        </dl>
+      </aside>
+
+      <div class="article-main prose doc" data-copy-code={s.code.copy} data-copy-done={s.code.copied}>
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  <CtaBand lang={lang} />
+</SnowflakeLayout>
+
+<script>
+  import '../../../../../../scripts/copy-code';
+</script>
+
+<style>
+  .kicker {
+    margin-top: var(--space-7);
+    font-size: var(--text-small);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .kicker + .article-title {
+    margin-top: var(--space-3);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: var(--space-6);
+  }
+
+  .meta-list code {
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* The first paragraph repeats the lead above. */
+  .doc > :global(p:first-child) {
+    display: none;
+  }
+
+  .doc :global(h2) {
+    margin-top: 2.2em;
+    font-size: var(--text-h2);
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+
+  .doc :global(h3) {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+
+  /* The base address, without its scheme, on one line in the narrow side column. */
+  .meta-url {
+    white-space: nowrap;
+  }
+
+  .doc :global(:not(pre) > code) {
+    padding: 0.08rem 0.32rem;
+    border-radius: var(--radius-xs);
+    background: var(--paper-sunken);
+    font-size: 0.85em;
+    /* A name, path or address never breaks in the middle. */
+    white-space: nowrap;
+  }
+
+  .doc :global(pre) {
+    margin-top: 1.25em;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  /* Shiki writes both themes' colours as variables; the site's theme picks one. */
+  .doc :global(.astro-code) {
+    background-color: var(--paper-raised) !important;
+  }
+
+  .doc :global(.astro-code span) {
+    color: var(--shiki-light);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .doc :global(.astro-code span) {
+      color: var(--shiki-dark);
+    }
+  }
+
+  :global(:root[data-theme='dark']) .doc :global(.astro-code span) {
+    color: var(--shiki-dark);
+  }
+
+  .doc :global(table) {
+    display: block;
+    width: 100%;
+    margin-top: 1.25em;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+
+  .doc :global(th),
+  .doc :global(td) {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .doc :global(th) {
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper-raised);
+  }
+
+  .doc :global(td:first-child) {
+    white-space: nowrap;
+  }
+</style>

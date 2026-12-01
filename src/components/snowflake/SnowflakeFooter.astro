@@ -1,0 +1,247 @@
+---
+/**
+ * The product site's footer: a dark band, as on the academic site. Columns for
+ * features, resources, channels and support; the last line under Follow leads
+ * to the author's own (academic) website.
+ */
+import { channels, product, sponsors } from '../../data/snowflake';
+import { langLabel, t, url, type Lang } from '../../i18n/snowflake';
+import { getFeatures } from '../../lib/snowflake';
+import Icon from '../ui/Icon.astro';
+import SnowflakeBrand from './SnowflakeBrand.astro';
+
+interface Props {
+  lang: Lang;
+  path: string;
+  flush?: boolean;
+}
+
+const { lang, path, flush = false } = Astro.props;
+const s = t(lang);
+const other: Lang = lang === 'en' ? 'zh' : 'en';
+const features = await getFeatures(lang);
+
+const resources = [
+  { label: s.res.tutorials, href: url(lang, 'resources/tutorials/') },
+  { label: s.res.localApi, href: url(lang, 'resources/local-api/') },
+  { label: s.res.reference, href: url(lang, 'resources/local-api/reference/') },
+  { label: s.res.changelog, href: product.links.changelog, external: true },
+  { label: s.res.issues, href: product.links.bug, external: true },
+  { label: s.res.feature, href: product.links.feature, external: true },
+  { label: s.res.question, href: product.links.questions, external: true },
+  { label: s.nav.github, href: product.links.repo, external: true },
+  { label: s.nav.obsidian, href: product.links.obsidian, external: true },
+];
+---
+
+<footer class:list={['sf-footer', 'theme-dark', { 'sf-footer--flush': flush }]}>
+  <div class="container sf-footer__grid">
+    <div class="sf-footer__brand">
+      <SnowflakeBrand lang={lang} size="sm" />
+      <p class="tagline">{s.footer.tagline.map((line) => <span>{line}</span>)}</p>
+      <p class="version">
+        <span class="mono">v{product.version}</span> · {s.footer.licence} · Obsidian {product.minAppVersion}+
+      </p>
+    </div>
+
+    <nav aria-labelledby="sf-footer-features">
+      <p class="label" id="sf-footer-features">{s.footer.features}</p>
+      <ul role="list">
+        <li><a href={url(lang, 'features/')}>{s.nav.allFeatures}</a></li>
+        {features.map((f) => <li><a href={f.href}>{f.data.title}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-labelledby="sf-footer-resources">
+      <p class="label" id="sf-footer-resources">{s.footer.resources}</p>
+      <ul role="list">
+        {
+          resources.map((r) => (
+            <li>
+              <a href={r.href} target={r.external ? '_blank' : undefined} rel={r.external ? 'noopener' : undefined}>
+                {r.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="sf-footer__stack">
+      <div>
+        <p class="label" id="sf-footer-follow">{s.footer.follow}</p>
+        <ul role="list" aria-labelledby="sf-footer-follow">
+          {
+            channels.map((c) => (
+              <li>
+                <a class="with-icon" href={c.url} target="_blank" rel="noopener">
+                  <Icon name={c.icon} size={15} />
+                  {c.name[lang]}
+                </a>
+              </li>
+            ))
+          }
+          <li><a href={product.links.author}>{s.footer.aboutAuthor}</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="label" id="sf-footer-support">{s.footer.support}</p>
+        <ul role="list" aria-labelledby="sf-footer-support">
+          {
+            sponsors.map((sp) => (
+              <li>
+                <a href={sp.url} target="_blank" rel="noopener">
+                  {sp.name}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <button type="button" class="sf-footer__pay" popovertarget="sf-pay">{s.pay.button}</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="container sf-footer__meta">
+    <span>© {new Date().getUTCFullYear()} {s.siteName} · {s.footer.disclaimer}</span>
+    <a href={url(other, path)} lang={other === 'zh' ? 'zh-CN' : 'en'} hreflang={other === 'zh' ? 'zh-CN' : 'en'}>
+      <Icon name="globe" size={14} />
+      {langLabel[other]}
+    </a>
+  </div>
+</footer>
+
+<style>
+  .sf-footer {
+    margin-top: var(--section-sm);
+    padding-top: clamp(3rem, 2.5rem + 2.5 * var(--vw, 1vw), 5rem);
+    padding-bottom: var(--space-6);
+    font-size: var(--text-ui);
+  }
+
+  .sf-footer--flush {
+    margin-top: 0;
+  }
+
+  .sf-footer__grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: var(--space-7);
+  }
+
+  .sf-footer__stack {
+    display: grid;
+    align-content: start;
+    gap: var(--space-6);
+  }
+
+  @media (max-width: 899.98px) {
+    .sf-footer__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .sf-footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 479.98px) {
+    .sf-footer__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .tagline {
+    margin-top: var(--space-4);
+    max-width: 22rem;
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  :global(:lang(zh)) .tagline {
+    font-style: normal;
+  }
+
+  /* Two lines, one clause each. */
+  .tagline span {
+    display: block;
+  }
+
+  .version {
+    margin-top: var(--space-4);
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  .label {
+    margin-bottom: var(--space-3);
+  }
+
+  ul {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  ul a,
+  .sf-footer__pay {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  ul a:hover,
+  .sf-footer__pay:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--underline);
+  }
+
+  /* Opens the WeChat Pay pop-out; set like the links beside it. */
+  .sf-footer__pay {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .sf-footer__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3) var(--space-6);
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+    font-size: var(--text-caption);
+    letter-spacing: 0.01em;
+    color: var(--ink-3);
+  }
+
+  .sf-footer__meta span {
+    max-width: 52rem;
+  }
+
+  .sf-footer__meta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .sf-footer__meta a:hover {
+    color: var(--ink);
+  }
+</style>

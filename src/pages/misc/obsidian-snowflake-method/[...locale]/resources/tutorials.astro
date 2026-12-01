@@ -1,0 +1,275 @@
+---
+import { Picture } from 'astro:assets';
+import CtaBand from '../../../../../components/snowflake/CtaBand.astro';
+import Emph from '../../../../../components/snowflake/Emph.astro';
+import PageHero from '../../../../../components/snowflake/PageHero.astro';
+import Icon from '../../../../../components/ui/Icon.astro';
+import { channels, tour } from '../../../../../data/snowflake';
+import { localePaths, t, url, type Lang } from '../../../../../i18n/snowflake';
+import SnowflakeLayout from '../../../../../layouts/SnowflakeLayout.astro';
+import { poster } from '../../../../../lib/snowflake-media';
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+
+const copy = {
+  en: {
+    eyebrow: 'Tutorials',
+    title: 'Watch it *in action*',
+    dek: 'Walkthroughs, tips and new features on video. English videos are on YouTube; Chinese ones on Bilibili, RedNote and Douyin.',
+    tourLabel: 'Start here',
+    tourTitle: 'The one-minute tour',
+    tourText: 'Everything Snowflake Method does, from the first sentence to the finished manuscript, shown in sixty seconds.',
+    watchOn: (name: string) => `Watch on ${name}`,
+    tourAlt: 'Cover of the one-minute tour: the snowflake logo over the words Snowflake Method and “One sentence grows into a novel.”, with pieces of the plugin’s screens around them',
+    channels: 'Follow *the channels*',
+    channelsText: 'New tutorials appear on every channel. Pick the platform you already use.',
+    visit: 'Visit channel',
+    language: { en: 'English', zh: 'Chinese' },
+  },
+  zh: {
+    eyebrow: '教程',
+    title: '看看它*怎么用*',
+    dek: '操作演示、使用技巧与新功能介绍。英文视频发布在 YouTube，中文视频发布在哔哩哔哩、小红书和抖音。',
+    tourLabel: '从这里开始',
+    tourTitle: '一分钟导览',
+    tourText: '从第一句话到完成的正文，六十秒看完雪花写作法能做的一切。',
+    watchOn: (name: string) => `在${name}观看`,
+    tourAlt: '一分钟导览的封面：雪花标志下写着「雪花写作法」和「一句话，长成一部小说。」，四周是插件界面的截图',
+    channels: '关注*各个频道*',
+    channelsText: '新教程会同步发布到各个频道，选你常用的平台就好。',
+    visit: '访问频道',
+    language: { en: '英文', zh: '中文' },
+  },
+}[lang];
+
+const tourChannel = channels.find((c) => c.id === tour[lang].channel)!;
+// Each audience sees its own platforms first.
+const ordered = [...channels].sort((a, b) => Number(b.lang === lang) - Number(a.lang === lang));
+---
+
+<SnowflakeLayout lang={lang} path="resources/tutorials/" title={s.res.tutorials} description={copy.dek}>
+  <PageHero
+    lang={lang}
+    crumbs={[
+      { label: s.siteName, href: url(lang) },
+      { label: s.nav.resources, href: url(lang, 'resources/') },
+      { label: s.res.tutorials },
+    ]}
+    eyebrow={copy.eyebrow}
+    title={copy.title}
+    dek={copy.dek}
+    art="player"
+    tint="heather"
+  />
+
+  <div class="container">
+    <article class="tour" data-reveal>
+      <a class="tour__poster" href={tour[lang].url} target="_blank" rel="noopener">
+        <Picture
+          src={poster(lang)}
+          alt={copy.tourAlt}
+          widths={[400, 640, 960]}
+          sizes="(min-width: 900px) 360px, 92vw"
+          formats={['avif', 'webp']}
+          quality={80}
+          priority
+        />
+      </a>
+      <div class="tour__copy">
+        <p class="tour__label">{copy.tourLabel}</p>
+        <h2>{copy.tourTitle}</h2>
+        <p>{copy.tourText}</p>
+        <a class="tour__cta" href={tour[lang].url} target="_blank" rel="noopener">
+          <Icon name={tourChannel.icon} size={18} />
+          {copy.watchOn(tourChannel.name[lang])}
+          <Icon name="external" size={14} />
+        </a>
+      </div>
+    </article>
+
+    <section class="channels" aria-labelledby="channels-title">
+      <h2 id="channels-title" class="channels__title" data-reveal><Emph text={copy.channels} lang={lang} /></h2>
+      <p class="channels__text" data-reveal>{copy.channelsText}</p>
+      <ul role="list" class="channels__grid" data-reveal>
+        {
+          ordered.map((c) => (
+            <li class:list={['channel', `channel--${c.id}`]}>
+              <span class="channel__icon">
+                <Icon name={c.icon} size={26} />
+              </span>
+              <h3>
+                <a class="stretched-link" href={c.url} target="_blank" rel="noopener">
+                  {c.name[lang]}
+                </a>
+              </h3>
+              <p class="channel__lang">{copy.language[c.lang]}</p>
+              <span class="channel__go" aria-hidden="true">
+                {copy.visit}
+                <Icon name="external" size={14} />
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+
+  <CtaBand lang={lang} />
+</SnowflakeLayout>
+
+<style>
+  .tour {
+    display: grid;
+    grid-template-columns: minmax(0, 22.5rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 1rem + 3 * var(--vw, 1vw), 3.5rem);
+    margin-top: var(--section-sm);
+    padding: clamp(1rem, 0.75rem + 1.5 * var(--vw, 1vw), 1.75rem);
+    border-radius: var(--radius-xl);
+    background: var(--paper-sunken);
+  }
+
+  .tour__poster {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--ink) 40%, transparent);
+  }
+
+  .tour__poster :global(img) {
+    width: 100%;
+    transition: scale 400ms var(--ease-out);
+  }
+
+  .tour__poster:hover :global(img) {
+    scale: 1.02;
+  }
+
+  .tour__label {
+    font-size: var(--text-small);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .tour__copy h2 {
+    margin-top: var(--space-2);
+  }
+
+  .tour__copy > p:not(.tour__label) {
+    margin-top: var(--space-3);
+    color: var(--ink-2);
+  }
+
+  .tour__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: var(--space-5);
+    padding: 0.6rem 1.1rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--text-small);
+    font-weight: 550;
+    text-decoration: none;
+  }
+
+  .channels {
+    padding-top: var(--section);
+  }
+
+  .channels__title {
+    font-size: var(--text-h1);
+    line-height: 1.12;
+  }
+
+  .channels__text {
+    margin-top: var(--space-3);
+    color: var(--ink-2);
+  }
+
+  .channels__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+  }
+
+  .channel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    transition:
+      border-color var(--dur-base) ease,
+      translate var(--dur-base) var(--ease-out);
+  }
+
+  .channel:hover {
+    border-color: var(--line-strong);
+    translate: 0 -2px;
+  }
+
+  .channel__icon {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-bottom: var(--space-5);
+    border-radius: 14px;
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+
+  .channel h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .channel__lang {
+    margin-top: var(--space-1);
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  .channel__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: var(--space-5);
+    font-size: var(--text-small);
+    font-weight: 550;
+    color: var(--accent);
+  }
+
+  @media (max-width: 899.98px) {
+    .tour {
+      grid-template-columns: 1fr;
+    }
+
+    .channels__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 419.98px) {
+    .channels__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

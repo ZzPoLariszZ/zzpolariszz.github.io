@@ -1,0 +1,245 @@
+---
+import ArtTile from '../../../../../components/illustrations/ArtTile.astro';
+import CtaBand from '../../../../../components/snowflake/CtaBand.astro';
+import Emph from '../../../../../components/snowflake/Emph.astro';
+import PageHero from '../../../../../components/snowflake/PageHero.astro';
+import Icon from '../../../../../components/ui/Icon.astro';
+import { localePaths, t, url, type Lang } from '../../../../../i18n/snowflake';
+import { catalogue } from '../../../../../i18n/snowflake-catalogue';
+import SnowflakeLayout from '../../../../../layouts/SnowflakeLayout.astro';
+import { getFeatures } from '../../../../../lib/snowflake';
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const features = await getFeatures(lang);
+const groups = catalogue[lang];
+
+const copy = {
+  en: {
+    eyebrow: 'Feature overview',
+    title: 'Everything a novel needs,\n*from first idea to finished draft*',
+    dek: 'Snowflake Method plans the story, lays it out, drafts it and keeps track of it, all inside Obsidian and all in plain notes you own.',
+    deep: 'Deep dives',
+    deepTitle: 'Explore by *part of the process*',
+    all: 'Every feature',
+    allTitle: 'The *complete* list',
+  },
+  zh: {
+    eyebrow: '功能总览',
+    title: '一部小说需要的，*从构思到初稿*',
+    dek: '雪花写作法帮你构思故事、排布结构、写出初稿，并记录一路的进展。全部在 Obsidian 里完成，全部是属于你的普通笔记。',
+    deep: '深入了解',
+    deepTitle: '按*写作环节*探索',
+    all: '全部功能',
+    allTitle: '*完整*功能清单',
+  },
+}[lang];
+---
+
+<SnowflakeLayout lang={lang} path="features/" title={s.nav.features} description={copy.dek}>
+  <PageHero
+    lang={lang}
+    crumbs={[{ label: s.siteName, href: url(lang) }, { label: s.nav.features }]}
+    eyebrow={copy.eyebrow}
+    title={copy.title}
+    dek={copy.dek}
+    art="pencil-cup"
+    tint="sky"
+  />
+
+  <section class="container block" aria-labelledby="deep-title">
+    <p class="eyebrow">{copy.deep}</p>
+    <h2 id="deep-title" class="block__title"><Emph text={copy.deepTitle} lang={lang} /></h2>
+    <ul role="list" class="deep" data-reveal>
+      {
+        features.map((f) => (
+          <li class="deep__card art-card">
+            <ArtTile name={f.data.illustration} tint={f.data.tint} class="deep__art" />
+            <div class="deep__body">
+              <h3>
+                <a class="stretched-link" href={f.href}>
+                  {f.data.title}
+                </a>
+              </h3>
+              <p>{f.data.summary}</p>
+            </div>
+            <Icon name="arrow-right" size={18} class="deep__arrow" />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="container block" aria-labelledby="all-title">
+    <p class="eyebrow">{copy.all}</p>
+    <h2 id="all-title" class="block__title"><Emph text={copy.allTitle} lang={lang} /></h2>
+    {
+      groups.map((group) => (
+        <div class="group" data-reveal>
+          <h3 class="group__title" id={group.id}>
+            {group.title}
+          </h3>
+          <ul role="list" class="group__items">
+            {group.items.map((item) => (
+              <li class="item">
+                {item.to ? (
+                  <a class="item__title" href={url(lang, item.to)}>
+                    {item.title}
+                    <Icon name="arrow-right" size={14} />
+                  </a>
+                ) : (
+                  <span class="item__title">{item.title}</span>
+                )}
+                <p>{item.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+
+  <CtaBand lang={lang} />
+</SnowflakeLayout>
+
+<style>
+  .block {
+    padding-top: var(--section-sm);
+  }
+
+  .eyebrow {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-small);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .block__title {
+    font-size: var(--text-h1);
+    line-height: 1.12;
+  }
+
+  .deep {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+  }
+
+  .deep__card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    transition: border-color var(--dur-base) ease;
+  }
+
+  .deep__card:hover {
+    border-color: var(--line-strong);
+  }
+
+  .deep__card :global(.deep__art) {
+    flex: none;
+    width: 6.5rem;
+    border-radius: 20px;
+  }
+
+  .deep__body h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .deep__body p {
+    margin-top: var(--space-2);
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  .deep__card :global(.deep__arrow) {
+    flex: none;
+    margin-left: auto;
+    color: var(--ink-3);
+    transition: translate var(--dur-base) var(--ease-out);
+  }
+
+  .deep__card:hover :global(.deep__arrow) {
+    translate: 3px 0;
+    color: var(--ink);
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--space-6);
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .group__title {
+    font-size: var(--text-h3);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+
+  .group__items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-6);
+  }
+
+  .item__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  a.item__title :global(.icon) {
+    color: var(--ink-3);
+    transition: translate var(--dur-base) var(--ease-out);
+  }
+
+  a.item__title:hover {
+    color: var(--accent);
+  }
+
+  a.item__title:hover :global(.icon) {
+    translate: 2px 0;
+    color: currentColor;
+  }
+
+  .item p {
+    margin-top: 0.2rem;
+    font-size: var(--text-small);
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 833.98px) {
+    .deep,
+    .group,
+    .group__items {
+      grid-template-columns: 1fr;
+    }
+
+    .group {
+      gap: var(--space-4);
+    }
+  }
+</style>

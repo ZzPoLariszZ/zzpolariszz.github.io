@@ -1,0 +1,164 @@
+/*
+ * The Snowflake Method product site keeps the academic site's ink and
+ * illustrations but takes its colours from the plugin and from Obsidian:
+ *
+ * - Paper: the plugin's own "Parchment beige" manuscript tint (#e5d8be,
+ *   MANUSCRIPT_TINTS in the plugin's manuscript-presentation.ts), the page the
+ *   promo films are shot on. Raised and sunken surfaces are lighter and darker
+ *   steps of it. Dark mode keeps Obsidian's dark, as the plugin does by default.
+ * - Tiles: the plugin's other light tints (sage green, mist blue, mist pink),
+ *   a lavender and a cream.
+ * - Highlight: Obsidian's default accent, hsl(258 88% 66%) = #8a5cf5, for marks
+ *   and fills; text uses deeper (light) or lighter (dark) steps of the same hue.
+ *
+ * Every text colour here is AA (4.5:1 or more) on paper, raised, sunken and the
+ * soft accent wash. `html.sf` is set by SnowflakeLayout; it outranks :root.
+ */
+html.sf {
+  --paper: #e5d8be;
+  --paper-raised: #f0e8d9;
+  --paper-sunken: #d6cab2;
+  --line: #cabfa8;
+  --line-strong: #b3a995;
+  --underline: #9a9180;
+  --ink-2: #2e2d2a;
+  --ink-3: #55524b;
+
+  --clay: #8a5cf5;
+  --accent: #5b2ccf;
+  --accent-hover: #4a20b0;
+  --accent-soft: #e0d2dd;
+  --focus: #8a5cf5;
+  --selection: rgb(138 92 245 / 0.26);
+
+  --tile-peach: #f0dde1;
+  --tile-cactus: #c7e0c7;
+  --tile-sky: #d3deeb;
+  --tile-heather: #d5cfe6;
+  --tile-oat: #f3ecdd;
+
+  --skeleton: #ddd1b9;
+  --skeleton-hi: #d2c5ab;
+  --shadow-color: rgb(70 50 20 / 0.09);
+}
+
+@supports (color: light-dark(#fff, #000)) {
+  html.sf {
+    --paper: light-dark(#e5d8be, #1a1918);
+    --paper-raised: light-dark(#f0e8d9, #1f1e1d);
+    --paper-sunken: light-dark(#d6cab2, #262624);
+    --line: light-dark(#cabfa8, #30302e);
+    --line-strong: light-dark(#b3a995, #3d3d3a);
+    --underline: light-dark(#9a9180, #5e5d59);
+    --ink-2: light-dark(#2e2d2a, #c2c0b6);
+    --ink-3: light-dark(#55524b, #9c9a92);
+
+    --clay: light-dark(#8a5cf5, #9a72f7);
+    --accent: light-dark(#5b2ccf, #a68bf9);
+    --accent-hover: light-dark(#4a20b0, #c5b6fc);
+    --accent-soft: light-dark(#e0d2dd, #2d2442);
+
+    --tile-peach: light-dark(#f0dde1, #4a3238);
+    --tile-cactus: light-dark(#c7e0c7, #2c4440);
+    --tile-sky: light-dark(#d3deeb, #2b3b4c);
+    --tile-heather: light-dark(#d5cfe6, #37354d);
+    --tile-oat: light-dark(#f3ecdd, #403a31);
+
+    --skeleton: light-dark(#ddd1b9, #262624);
+    --skeleton-hi: light-dark(#d2c5ab, #302f2c);
+    --shadow-color: light-dark(rgb(70 50 20 / 0.09), rgb(0 0 0 / 0.45));
+  }
+}
+
+/* The dark islands (footer, privacy band) are dark in either theme. */
+html.sf .theme-dark {
+  --clay: #9a72f7;
+  --accent: #a68bf9;
+  --accent-hover: #c5b6fc;
+  --accent-soft: #2d2442;
+}
+
+/*
+ * One desktop layout. From 1182px wide the page column stops growing at 1080px,
+ * so the type and the gaps stop growing there too (at their 1440px sizes):
+ * every desktop then breaks each line at the same word, and the copy is worded
+ * against that one layout. Narrower windows scale as before. Fluid sizes on
+ * these pages use `--vw` in place of 1vw.
+ */
+html.sf {
+  --vw: 1vw;
+  --text-display: clamp(2.5rem, 2.0961rem + 1.7949 * var(--vw), 4.25rem);
+  --text-h1: clamp(2rem, 1.7692rem + 1.0256 * var(--vw), 3rem);
+  --text-title: clamp(2.125rem, 1.8365rem + 1.2821 * var(--vw), 3.375rem);
+  --text-h2: clamp(1.625rem, 1.5096rem + 0.5128 * var(--vw), 2.125rem);
+  --text-h3: clamp(1.1875rem, 1.1154rem + 0.3205 * var(--vw), 1.5rem);
+  --text-lead: clamp(1.1875rem, 1.1298rem + 0.2564 * var(--vw), 1.4375rem);
+  --text-prose: clamp(1.125rem, 1.0962rem + 0.1282 * var(--vw), 1.25rem);
+  --text-body: clamp(1rem, 0.9856rem + 0.0641 * var(--vw), 1.0625rem);
+}
+
+@media (min-width: 1182px) {
+  html.sf {
+    --vw: 14.4px;
+  }
+}
+
+/*
+ * Lines break where they naturally fall: every line is filled before the next
+ * one starts. No block may end on a short last line (under five English words or
+ * five Chinese characters), and that is solved in the copy itself, worded to fit
+ * the desktop column, never by moving breaks earlier (balance, pretty or no-break
+ * ties), which leaves an odd gap at the end of the line above.
+ */
+html.sf :is(h1, h2, h3, h4, p, li, dt, dd, figcaption, summary, blockquote) {
+  text-wrap: wrap;
+}
+
+/* Chinese is set justified, as in a printed book: full lines meet both edges. */
+html.sf:lang(zh) :is(main, footer) {
+  text-align: justify;
+}
+
+/* Command blocks on the Local API pages, each with a copy button (src/scripts/copy-code.ts). */
+html.sf .copyable {
+  position: relative;
+}
+
+html.sf .copyable + .copyable {
+  margin-top: 0.5rem;
+}
+
+html.sf .copyable > pre {
+  padding-right: 6.5rem;
+}
+
+html.sf .copyable__button {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--paper-raised);
+  font: 500 0.75rem/1.4 var(--sans);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+html.sf .copyable__button:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+html.sf .copyable__button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+html.sf .copyable__button.is-done {
+  border-color: var(--accent);
+  color: var(--accent);
+}

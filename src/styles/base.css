@@ -186,7 +186,7 @@ abbr[title] {
  * Laptops drop the contents; phones stack everything, details first.
  */
 .article-hero {
-  padding-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  padding-top: clamp(1.5rem, 1rem + 2 * var(--vw, 1vw), 2.5rem);
   padding-bottom: var(--section-sm);
   border-bottom: 1px solid var(--line);
 }
@@ -197,7 +197,7 @@ abbr[title] {
 }
 
 .article-hero .article-grid {
-  margin-top: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+  margin-top: clamp(2rem, 1.5rem + 2.5 * var(--vw, 1vw), 3.5rem);
 }
 
 .article-main {
@@ -300,7 +300,7 @@ abbr[title] {
 @media (max-width: 1199.98px) {
   .article-grid {
     grid-template-columns: minmax(0, 1fr) 12rem;
-    column-gap: clamp(2rem, 1rem + 3vw, 4rem);
+    column-gap: clamp(2rem, 1rem + 3 * var(--vw, 1vw), 4rem);
   }
 
   .article-main {

@@ -2,40 +2,68 @@
 /** Title, description, canonical, social cards and structured data for a page. */
 import { site } from '../../data/site';
 
-interface Props {
+export interface SeoProps {
   title?: string;
   description?: string;
   image?: string;
+  /** Social card size in pixels, when `image` is not the default 1200 × 630 card. */
+  imageSize?: { width: number; height: number };
   type?: 'website' | 'article' | 'profile';
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
+  /** The site a page belongs to, for the title suffix and og:site_name (default: the academic site). */
+  siteName?: string;
+  /** Full title for the home page of that site, used when `title` is not given. */
+  homeTitle?: string;
+  ogLocale?: string;
+  /** The same page in other languages (hreflang → path), x-default included. */
+  alternates?: { hreflang: string; href: string }[];
+  /** Who the page names as its author (default: the site's owner). */
+  author?: string;
 }
 
-const { title, description = site.description, image = '/og.png', type = 'website', jsonLd, noindex = false } = Astro.props;
+type Props = SeoProps;
 
-const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.stage}, University of Birmingham`;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).toString();
-const imageUrl = new URL(image, Astro.site ?? site.url).toString();
+const {
+  title,
+  description = site.description,
+  image = '/og.png',
+  imageSize = { width: 1200, height: 630 },
+  type = 'website',
+  jsonLd,
+  noindex = false,
+  siteName = site.name,
+  homeTitle = `${site.name} — ${site.stage}, University of Birmingham`,
+  ogLocale = 'en_GB',
+  alternates = [],
+  author = site.name,
+} = Astro.props;
+
+const base = Astro.site ?? site.url;
+const fullTitle = title ? `${title} — ${siteName}` : homeTitle;
+const canonical = new URL(Astro.url.pathname, base).toString();
+const imageUrl = new URL(image, base).toString();
 const structured = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
 ---
 
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
+{alternates.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={new URL(alt.href, base).toString()} />)}
 {noindex && <meta name="robots" content="noindex" />}
-<meta name="author" content={site.name} />
+<meta name="author" content={author} />
 
 <meta property="og:type" content={type} />
-<meta property="og:site_name" content={site.name} />
-<meta property="og:locale" content="en_GB" />
-<meta property="og:title" content={title ?? site.name} />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:locale" content={ogLocale} />
+<meta property="og:title" content={title ?? siteName} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={imageUrl} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content={String(imageSize.width)} />
+<meta property="og:image:height" content={String(imageSize.height)} />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={title ?? site.name} />
+<meta name="twitter:title" content={title ?? siteName} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={imageUrl} />
 

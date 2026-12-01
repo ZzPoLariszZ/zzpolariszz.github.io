@@ -1,0 +1,127 @@
+---
+/**
+ * The document every page shares: theme, fonts, SEO, speculation rules and the
+ * global scripts. Layouts fill the `header` and `footer` slots with their own
+ * chrome (the academic site, or the Snowflake Method product site).
+ */
+import { Font } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/motion.css';
+import Seo, { type SeoProps } from '../components/layout/Seo.astro';
+
+interface Props extends SeoProps {
+  /** BCP 47 language of the page. */
+  lang?: string;
+  class?: string;
+  /** The browser chrome's colour in light and dark mode (the page's paper). */
+  themeColor?: { light: string; dark: string };
+}
+
+const {
+  lang = 'en-GB',
+  class: className,
+  themeColor = { light: '#faf9f5', dark: '#1a1918' },
+  ...seo
+} = Astro.props;
+
+// Prerender same-site pages on hover (Chromium); PDFs and other files are excluded.
+const speculationRules = {
+  prerender: [
+    {
+      where: {
+        and: [{ href_matches: '/*' }, { not: { href_matches: '/assets/*' } }, { not: { href_matches: '/*.*' } }],
+      },
+      eagerness: 'moderate',
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang={lang} class={className}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Runs before first paint: theme + "JS available" flag. The toggle is bound
+      // here with a document-level listener so it works even if bundles fail.
+      (() => {
+        const root = document.documentElement;
+        const media = matchMedia('(prefers-color-scheme: dark)');
+        const stored = () => {
+          try {
+            const t = localStorage.getItem('theme');
+            return t === 'light' || t === 'dark' ? t : null;
+          } catch {
+            return null;
+          }
+        };
+        const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : media.matches);
+        const sync = () => {
+          for (const b of document.querySelectorAll('[data-theme-toggle]')) b.setAttribute('aria-pressed', String(isDark()));
+        };
+        const apply = () => {
+          const t = stored();
+          if (t) root.dataset.theme = t;
+          else delete root.dataset.theme;
+          sync();
+        };
+        root.classList.add('js');
+        apply();
+        document.addEventListener('click', (event) => {
+          const button = event.target instanceof Element ? event.target.closest('[data-theme-toggle]') : null;
+          if (!button) return;
+          const next = isDark() ? 'light' : 'dark';
+          const commit = () => {
+            root.dataset.theme = next;
+            try {
+              localStorage.setItem('theme', next);
+            } catch {}
+            sync();
+          };
+          const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (document.startViewTransition && !calm) {
+            // A skipped transition rejects its promises; the theme still changes.
+            document.startViewTransition(commit).ready.catch(() => {});
+          } else commit();
+        });
+        media.addEventListener('change', sync);
+        document.addEventListener('DOMContentLoaded', sync);
+        addEventListener('pageshow', apply);
+        document.addEventListener('prerenderingchange', apply);
+      })();
+    </script>
+    <Font cssVariable="--font-serif" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-sans" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-mono" />
+    <Seo {...seo} />
+    <slot name="icon"><link rel="icon" href="/favicon.svg" type="image/svg+xml" /></slot>
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content={themeColor.light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={themeColor.dark} media="(prefers-color-scheme: dark)" />
+    <meta name="generator" content={Astro.generator} />
+    <script type="speculationrules" set:html={JSON.stringify(speculationRules)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{lang.startsWith('zh') ? '跳到正文' : 'Skip to content'}</a>
+    <slot name="header" />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="end" />
+    <slot name="footer" />
+    <script>
+      import '../scripts/reveal';
+      import '../scripts/media';
+      import '../scripts/menu';
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

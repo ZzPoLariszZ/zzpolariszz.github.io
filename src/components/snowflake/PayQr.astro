@@ -1,0 +1,97 @@
+---
+/**
+ * The pop-out with the WeChat Pay QR code the plugin's README offers. It is a
+ * native popover: any button with popovertarget="sf-pay" opens it, and Esc or
+ * a click outside closes it, with no script. SnowflakeLayout renders it once
+ * per page; the code itself is synced from the plugin (npm run sync:snowflake).
+ */
+import { Image } from 'astro:assets';
+import wechat from '../../assets/snowflake/sponsor/wechat.png';
+import { t, type Lang } from '../../i18n/snowflake';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<div id="sf-pay" class="sf-pay" popover aria-labelledby="sf-pay-title">
+  <button type="button" class="sf-pay__close" popovertarget="sf-pay" popovertargetaction="hide" aria-label={s.pay.close}>
+    <Icon name="close" size={18} />
+  </button>
+  <h2 id="sf-pay-title">{s.pay.title}</h2>
+  <p>{s.pay.text}</p>
+  <Image src={wechat} alt={s.pay.alt} width={220} densities={[1, 2]} />
+</div>
+
+<style>
+  .sf-pay {
+    position: fixed;
+    inset: 0;
+    width: min(24rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: var(--space-7) var(--space-6) var(--space-6);
+    border: 0;
+    border-radius: var(--radius-xl);
+    background: var(--paper-raised);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 30px 80px -30px rgb(0 0 0 / 0.45);
+    color: var(--ink);
+    text-align: center;
+    overflow: auto;
+  }
+
+  .sf-pay::backdrop {
+    background: rgb(20 18 14 / 0.45);
+  }
+
+  .sf-pay h2 {
+    font-size: var(--text-h3);
+  }
+
+  .sf-pay > p {
+    margin-top: var(--space-2);
+    font-size: var(--text-ui);
+    color: var(--ink-2);
+  }
+
+  .sf-pay :global(img) {
+    display: block;
+    width: 13.75rem;
+    height: auto;
+    margin: var(--space-5) auto 0;
+    border-radius: var(--radius-md);
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .sf-pay__close {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-3);
+    cursor: pointer;
+  }
+
+  .sf-pay__close:hover {
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+
+  .sf-pay__close:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+</style>

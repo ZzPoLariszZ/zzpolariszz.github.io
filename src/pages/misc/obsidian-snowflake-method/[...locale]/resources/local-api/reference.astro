@@ -1,0 +1,818 @@
+---
+import PageHero from '../../../../../../components/snowflake/PageHero.astro';
+import Button from '../../../../../../components/ui/Button.astro';
+import Icon from '../../../../../../components/ui/Icon.astro';
+import { BASE } from '../../../../../../data/snowflake';
+import { localePaths, t, url, type Lang } from '../../../../../../i18n/snowflake';
+import SnowflakeLayout from '../../../../../../layouts/SnowflakeLayout.astro';
+import zhStrings from '../../../../../../data/snowflake/openapi.zh.json';
+import { inline } from '../../../../../../lib/format';
+import { api, type Access } from '../../../../../../lib/openapi';
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+
+/**
+ * The Chinese page explains each group, operation and error in Chinese
+ * (src/data/snowflake/openapi.zh.json); the detailed descriptions, parameters
+ * and fields keep the contract's English. Anything not translated stays English.
+ */
+type Strings = {
+  tags: Record<string, { name?: string; description?: string }>;
+  operations: Record<string, string>;
+  problems: Record<string, string>;
+};
+const zh = lang === 'zh' ? (zhStrings as Strings) : undefined;
+const tagName = (name: string) => zh?.tags[name]?.name ?? name;
+const tagText = (name: string, html: string) => {
+  const own = zh?.tags[name]?.description;
+  return own ? `<p>${inline(own)}</p>` : html;
+};
+const summary = (id: string, english: string) => zh?.operations[id] ?? english;
+const meaning = (code: string, english: string) => zh?.problems[code] ?? english;
+const pageLang = lang === 'zh' ? 'zh-CN' : 'en';
+
+const copy = {
+  en: {
+    eyebrow: 'Local API · reference',
+    title: 'Every operation, *in one place*',
+    dek: `All ${api.counts.total} operations of the Local API contract, grouped as in the guide. Each one lists the access level it needs, its parameters, the fields of its body and the errors it can answer with.`,
+    guide: 'Read the guide first',
+    download: 'Download openapi.yaml',
+    note: '',
+    filter: 'Filter operations',
+    placeholder: 'Filter by name, path or summary…',
+    all: 'All',
+    access: { read: 'Read', write: 'Write', delete: 'Delete' } as Record<Access, string>,
+    groups: 'Groups',
+    none: 'No operation matches.',
+    call: 'Call it',
+    params: 'Parameters',
+    body: 'Body',
+    responses: 'Responses',
+    errors: 'Errors',
+    name: 'Name',
+    in: 'In',
+    type: 'Type',
+    required: 'required',
+    tier: 'tier',
+    problems: 'Error codes',
+    problemsText: 'Every error is an RFC 9457 problem document with one of these stable codes.',
+    status: 'Status',
+    code: 'Code',
+    meaning: 'Meaning',
+  },
+  zh: {
+    eyebrow: '本地接口 · 参考',
+    title: '所有操作，*一页看全*',
+    dek: `本地接口契约中的全部 ${api.counts.total} 个操作，分组与指南一致。每个操作都列出访问级别、参数、请求体字段，以及可能返回的错误码。`,
+    guide: '先读指南',
+    download: '下载 openapi.yaml',
+    note: '分组、操作摘要与错误含义已译成中文，详细说明、参数和字段保留接口契约的英文原文。',
+    filter: '筛选操作',
+    placeholder: '按名称、路径或说明筛选…',
+    all: '全部',
+    access: { read: '读取', write: '写入', delete: '删除' } as Record<Access, string>,
+    groups: '分组',
+    none: '没有匹配的操作。',
+    call: '调用方式',
+    params: '参数',
+    body: '请求体',
+    responses: '响应',
+    errors: '错误码',
+    name: '名称',
+    in: '位置',
+    type: '类型',
+    required: '必填',
+    tier: '层级',
+    problems: '错误码',
+    problemsText: '每个错误都是 RFC 9457 问题文档，带有以下稳定的错误码之一。',
+    status: '状态码',
+    code: '错误码',
+    meaning: '含义',
+  },
+}[lang];
+
+const accessLevels: Access[] = ['read', 'write', 'delete'];
+const cliOf = (id: string) => `obsidian snowflake-method:api op=${id}`;
+---
+
+<SnowflakeLayout lang={lang} path="resources/local-api/reference/" title={s.res.reference} description={copy.dek}>
+  <PageHero
+    lang={lang}
+    crumbs={[
+      { label: s.siteName, href: url(lang) },
+      { label: s.nav.resources, href: url(lang, 'resources/') },
+      { label: s.res.localApi, href: url(lang, 'resources/local-api/') },
+      { label: s.res.reference },
+    ]}
+    eyebrow={copy.eyebrow}
+    title={copy.title}
+    dek={copy.dek}
+    art="plug"
+    tint="oat"
+  >
+    <div class="hero-actions enter-rise" style="--i: 3">
+      <Button href={url(lang, 'resources/local-api/')} variant="primary" icon="book">{copy.guide}</Button>
+      <Button href={`${BASE}/openapi.yaml`} variant="ghost" icon="download" download>{copy.download}</Button>
+    </div>
+    <ul role="list" class="stats enter-rise" style="--i: 4">
+      <li><strong>{api.counts.total}</strong> {lang === 'en' ? 'operations' : '个操作'}</li>
+      {
+        accessLevels.map((a) => (
+          <li>
+            <span class:list={['access', `access--${a}`]}>{copy.access[a]}</span>
+            <strong>{api.counts[a]}</strong>
+          </li>
+        ))
+      }
+      <li><code>{api.baseUrl}</code></li>
+    </ul>
+  </PageHero>
+
+  <div class="container ref" data-api-ref>
+    <aside class="ref__side">
+      <nav aria-label={copy.groups}>
+        <p class="label">{copy.groups}</p>
+        <ol role="list">
+          {
+            api.tags.map((tag) => (
+              <li data-tag-link={tag.slug}>
+                <a href={`#${tag.slug}`}>
+                  {tagName(tag.name)}
+                  <span class="count">{tag.operations.length}</span>
+                </a>
+              </li>
+            ))
+          }
+          <li><a href="#errors">{copy.problems}</a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <div class="ref__main">
+      <div class="filter js-only" role="search">
+        <label class="filter__box">
+          <Icon name="search" size={17} />
+          <span class="visually-hidden">{copy.filter}</span>
+          <input type="search" placeholder={copy.placeholder} autocomplete="off" spellcheck="false" data-api-query />
+        </label>
+        <div class="filter__chips" role="group" aria-label={copy.filter}>
+          <button type="button" aria-pressed="true" data-api-access="">{copy.all}</button>
+          {
+            accessLevels.map((a) => (
+              <button type="button" aria-pressed="false" data-api-access={a}>
+                {copy.access[a]}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      {copy.note && <p class="note">{copy.note}</p>}
+      <p class="empty" hidden data-api-empty>{copy.none}</p>
+
+      {
+        api.tags.map((tag) => (
+          <section class="tag" id={tag.slug} aria-labelledby={`${tag.slug}-title`} data-api-tag={tag.slug} lang={pageLang}>
+            <h2 id={`${tag.slug}-title`}>{tagName(tag.name)}</h2>
+            <div class="tag__desc" set:html={tagText(tag.name, tag.description)} />
+            <ul role="list" class="ops" data-copy-code={s.code.copy} data-copy-done={s.code.copied}>
+              {tag.operations.map((op) => (
+                <li
+                  id={op.id}
+                  class="op"
+                  data-api-op
+                  data-access={op.access}
+                  data-search={`${op.id} ${op.method} ${op.path} ${op.summary} ${summary(op.id, '')}`.toLowerCase()}
+                >
+                  <details>
+                    <summary>
+                      <span class:list={['method', `method--${op.method}`]}>{op.method.toUpperCase()}</span>
+                      <code class="op__path">{op.path}</code>
+                      <span class="op__summary">{summary(op.id, op.summary)}</span>
+                      <span class:list={['access', `access--${op.access}`]} lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+                        {copy.access[op.access]}
+                      </span>
+                      <Icon name="chevron-down" size={16} class="op__chev" />
+                    </summary>
+                    <div class="op__body">
+                      <p class="op__meta">
+                        <code>{op.id}</code>
+                        <span>
+                          {op.tier} {lang === 'en' ? copy.tier : ''}
+                        </span>
+                        <a href={`#${op.id}`} class="op__anchor" aria-label={`Link to ${op.id}`}>
+                          <Icon name="link" size={14} />
+                        </a>
+                      </p>
+                      <div class="op__desc" lang="en" set:html={op.description} />
+
+                      <h3 lang={lang === 'zh' ? 'zh-CN' : 'en'}>{copy.call}</h3>
+                      <pre class="op__call"><code>{`${op.method.toUpperCase()} ${api.baseUrl}${op.path}`}</code></pre>
+                      <pre class="op__call"><code>{cliOf(op.id)}</code></pre>
+
+                      {op.params.length > 0 && (
+                        <>
+                          <h3 lang={lang === 'zh' ? 'zh-CN' : 'en'}>{copy.params}</h3>
+                          <table class="fields">
+                            <tbody>
+                              {op.params.map((p) => (
+                                <tr>
+                                  <th scope="row">
+                                    <code>{p.name}</code>
+                                    <span class="fields__where">{p.where}</span>
+                                    {p.required && <span class="fields__req">{copy.required}</span>}
+                                  </th>
+                                  <td>
+                                    <code class="fields__type">{p.type}</code>
+                                    <span lang="en" set:html={p.description} />
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </>
+                      )}
+
+                      {op.body && (
+                        <>
+                          <h3 lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+                            {copy.body} <code class="fields__type">{op.body.schema}</code>
+                          </h3>
+                          {op.body.fields.length > 0 && (
+                            <table class="fields">
+                              <tbody>
+                                {op.body.fields.map((f) => (
+                                  <tr>
+                                    <th scope="row">
+                                      <code>{f.name}</code>
+                                      {f.required && <span class="fields__req">{copy.required}</span>}
+                                    </th>
+                                    <td>
+                                      <code class="fields__type">{f.type}</code>
+                                      <span lang="en" set:html={f.description} />
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          )}
+                        </>
+                      )}
+
+                      <h3 lang={lang === 'zh' ? 'zh-CN' : 'en'}>{copy.responses}</h3>
+                      <ul role="list" class="responses">
+                        {op.responses.map((r) => (
+                          <li>
+                            <code class="status">{r.code}</code>
+                            <span lang="en" set:html={r.description} />
+                          </li>
+                        ))}
+                      </ul>
+
+                      {op.errors.length > 0 && (
+                        <>
+                          <h3 lang={lang === 'zh' ? 'zh-CN' : 'en'}>{copy.errors}</h3>
+                          <ul role="list" class="errors">
+                            {op.errors.map((e) => (
+                              <li>
+                                <a href="#errors">
+                                  <code>{e}</code>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                    </div>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+
+      <section class="tag" id="errors" aria-labelledby="errors-title">
+        <h2 id="errors-title">{copy.problems}</h2>
+        <p class="tag__desc">{copy.problemsText}</p>
+        <div class="problems">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{copy.status}</th>
+                <th scope="col">{copy.code}</th>
+                <th scope="col">{copy.meaning}</th>
+              </tr>
+            </thead>
+            <tbody lang={pageLang}>
+              {
+                api.problems.map((p) => (
+                  <tr>
+                    <td><code class="status">{p.status}</code></td>
+                    <td><code>{p.code}</code></td>
+                    <td>{meaning(p.code, p.title)}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</SnowflakeLayout>
+
+<script>
+  import '../../../../../../scripts/api-filter';
+  import '../../../../../../scripts/copy-code';
+</script>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: var(--space-6);
+  }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-top: var(--space-6);
+    font-size: var(--text-small);
+    color: var(--ink-2);
+  }
+
+  .stats li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .stats strong {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .stats code {
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+  }
+
+  /* ---------- Layout ---------- */
+
+  .ref {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: clamp(1.5rem, 1rem + 3 * var(--vw, 1vw), 3.5rem);
+    padding-top: var(--section-sm);
+  }
+
+  .ref__side nav {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    max-height: calc(100vh - var(--header-h) - 3rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .ref__side .label {
+    margin-bottom: var(--space-3);
+  }
+
+  .ref__side ol {
+    border-top: 1px solid var(--line);
+  }
+
+  .ref__side a {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--text-small);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .ref__side a:hover {
+    color: var(--accent);
+  }
+
+  .count {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 833.98px) {
+    .ref {
+      grid-template-columns: 1fr;
+    }
+
+    .ref__side {
+      display: none;
+    }
+  }
+
+  /* ---------- Filter ---------- */
+
+  .filter {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+    padding: var(--space-3) 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .filter__box {
+    display: flex;
+    flex: 1 1 16rem;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--paper-raised);
+    color: var(--ink-3);
+  }
+
+  .filter__box:focus-within {
+    border-color: var(--focus);
+  }
+
+  .filter__box input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: var(--text-ui);
+    color: var(--ink);
+    outline: none;
+  }
+
+  .filter__chips {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .filter__chips button {
+    height: 2.25rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .filter__chips button[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .note,
+  .empty {
+    margin-bottom: var(--space-5);
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+
+  /* ---------- Tags and operations ---------- */
+
+  .tag {
+    scroll-margin-top: calc(var(--header-h) + 5rem);
+  }
+
+  .tag + .tag {
+    margin-top: var(--space-9);
+  }
+
+  .tag h2 {
+    font-size: var(--text-h2);
+  }
+
+  .tag__desc {
+    max-width: var(--measure);
+    margin-top: var(--space-3);
+    color: var(--ink-2);
+  }
+
+  .tag__desc :global(p + p) {
+    margin-top: 0.75em;
+  }
+
+  .ops {
+    margin-top: var(--space-5);
+    border-top: 1px solid var(--line);
+  }
+
+  .op {
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-h) + 5rem);
+  }
+
+  .op summary {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, auto) minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.7rem 0.25rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .op summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .op summary:hover {
+    background: var(--paper-raised);
+  }
+
+  .op__path {
+    font-size: 0.8125rem;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .op__summary {
+    font-size: var(--text-small);
+    color: var(--ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .op summary :global(.op__chev) {
+    color: var(--ink-3);
+    transition: rotate var(--dur-base) var(--ease-out);
+  }
+
+  .op details[open] summary :global(.op__chev) {
+    rotate: 180deg;
+  }
+
+  @media (max-width: 719.98px) {
+    .op summary {
+      grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+    }
+
+    .op__summary {
+      grid-column: 2 / -1;
+      grid-row: 2;
+      white-space: normal;
+    }
+
+    .op summary :global(.op__chev) {
+      display: none;
+    }
+  }
+
+  .method {
+    justify-self: start;
+    padding: 0.2rem 0.45rem;
+    border-radius: var(--radius-xs);
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+  }
+
+  .method--get {
+    background: color-mix(in srgb, var(--olive) 26%, transparent);
+  }
+
+  .method--post {
+    background: color-mix(in srgb, var(--sky) 30%, transparent);
+  }
+
+  .method--put,
+  .method--patch {
+    background: color-mix(in srgb, var(--clay) 26%, transparent);
+  }
+
+  .method--delete {
+    background: color-mix(in srgb, var(--accent) 42%, transparent);
+  }
+
+  .access {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .access--write {
+    border-color: color-mix(in srgb, var(--sky) 60%, transparent);
+  }
+
+  .access--delete {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .op__body {
+    padding: var(--space-2) 0.25rem var(--space-6) calc(4.25rem + var(--space-3));
+    font-size: var(--text-small);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 719.98px) {
+    .op__body {
+      padding-left: 0.25rem;
+    }
+  }
+
+  .op__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--ink-3);
+  }
+
+  .op__meta code {
+    color: var(--ink);
+  }
+
+  .op__anchor {
+    display: inline-grid;
+    place-items: center;
+    color: var(--ink-3);
+  }
+
+  .op__anchor:hover {
+    color: var(--accent);
+  }
+
+  .op__desc {
+    margin-top: var(--space-3);
+    max-width: var(--measure);
+  }
+
+  .op__desc :global(p + p) {
+    margin-top: 0.75em;
+  }
+
+  .op__body h3 {
+    margin-top: var(--space-5);
+    margin-bottom: var(--space-2);
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .op__call {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--paper-raised);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .fields {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .fields th,
+  .fields td {
+    padding: 0.5rem 0.5rem 0.5rem 0;
+    border-top: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .fields th {
+    width: 32%;
+    font-weight: 400;
+  }
+
+  .fields th code {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .fields__where,
+  .fields__req {
+    display: inline-block;
+    margin-left: 0.4rem;
+    font-size: 0.6875rem;
+    color: var(--ink-3);
+  }
+
+  .fields__req {
+    color: var(--accent);
+  }
+
+  .fields__type {
+    display: inline-block;
+    margin-right: 0.5rem;
+    padding: 0 0.3rem;
+    border-radius: var(--radius-xs);
+    background: var(--paper-sunken);
+    font-size: 0.75rem;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+
+  .op__body :global(code) {
+    font-size: 0.85em;
+  }
+
+  .responses {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .responses li {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .status {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .errors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .errors a {
+    display: inline-block;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .errors a:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  .problems {
+    margin-top: var(--space-5);
+    overflow-x: auto;
+  }
+
+  .problems table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+  }
+
+  .problems th,
+  .problems td {
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .problems th {
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .problems td {
+    color: var(--ink-2);
+  }
+</style>
