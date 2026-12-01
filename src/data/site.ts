@@ -39,6 +39,9 @@ export interface Product {
   status: string;
 }
 
+/** The CV, linked from the navigation (and so the footer). */
+const cv = '/assets/CV_en.pdf';
+
 export const site = {
   name: 'Endong Liu',
   url: 'https://zzpolariszz.github.io',
@@ -71,19 +74,20 @@ export const site = {
     github: 'https://github.com/ZzPoLariszZ',
     /** Your LinkedIn profile, e.g. 'https://www.linkedin.com/in/…'. Empty hides the link. */
     linkedin: 'https://www.linkedin.com/in/endong-liu/',
-    cv: '/assets/CV_en.pdf',
+    cv,
     /** Your Google Scholar profile, once you have one. Until then the button searches Scholar for your name. */
     scholar: '',
     orcid: '',
     dblp: '',
   },
 
+  /** The name in the header links home, so there is no Home item. */
   nav: [
-    { label: 'Home', href: '/' },
     { label: 'Publications', href: '/publications/' },
     { label: 'Projects', href: '/projects/' },
     { label: 'Service', href: '/service/' },
     { label: 'Misc', href: '/misc/' },
+    { label: 'CV', href: cv },
   ] satisfies NavItem[],
 
   education: [
@@ -129,7 +133,7 @@ export const site = {
     {
       id: 'cooking',
       title: 'Cooking & tasting',
-      text: 'I enjoy cooking and tasting, and keep dining at restaurants selected by the MICHELIN Guide.',
+      text: 'I enjoy cooking, tasting, and dining at restaurants in the MICHELIN Guide.',
       link: { label: 'MICHELIN Guide', url: 'https://guide.michelin.com/gb/en' },
       illustration: 'pan',
       tint: 'peach',
@@ -137,7 +141,7 @@ export const site = {
     {
       id: 'harmonica',
       title: 'Chromatic harmonica',
-      text: 'Currently practising the chromatic harmonica — a tiny instrument you can hold in your hands, yet with a full chromatic range.',
+      text: 'Currently practising the chromatic harmonica — a tiny instrument that fits in your hands, yet has a full chromatic range.',
       link: { label: 'About the instrument', url: 'https://en.wikipedia.org/wiki/Chromatic_harmonica' },
       illustration: 'harmonica',
       tint: 'heather',

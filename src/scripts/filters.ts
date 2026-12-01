@@ -3,6 +3,11 @@
  * full list is server-rendered; this script only hides non-matching items and
  * keeps the state in the URL (?topic=…&year=…&authorship=…&rank=…) so filtered views can be
  * shared. Ranking tokens cover both schemes, e.g. "ccf-a" and "icore-a*".
+ *
+ * Several values can be chosen in each filter: an item matches when it has any of
+ * them, and the filters combine (an item must match every one in use). Clicking a
+ * chosen chip again clears it; "All" clears its whole filter. In the URL, a filter
+ * with several values repeats its key (?topic=a&topic=b).
  */
 const KEYS = ['topic', 'year', 'authorship', 'rank'] as const;
 type Key = (typeof KEYS)[number];
@@ -39,25 +44,28 @@ if (root) {
     value === '' || chips.some((chip) => chip.dataset.filter === key && chip.dataset.value === value);
 
   const params = new URLSearchParams(location.search);
-  const state = {} as Record<Key, string>;
+  const state = {} as Record<Key, Set<string>>;
   for (const key of KEYS) {
-    const value = params.get(key) ?? '';
-    state[key] = isValid(key, value) ? value : '';
+    // Repeated keys, and comma-separated lists for good measure.
+    const values = params.getAll(key).flatMap((value) => value.split(','));
+    state[key] = new Set(values.map((value) => value.trim()).filter((value) => value && isValid(key, value)));
   }
 
   const apply = () => {
     let shown = 0;
     for (const item of items) {
-      const match = KEYS.every((key) => !state[key] || valuesOf(item, key).includes(state[key]));
+      const match = KEYS.every((key) => state[key].size === 0 || valuesOf(item, key).some((value) => state[key].has(value)));
       item.hidden = !match;
       if (match) shown += 1;
     }
     for (const group of groups) group.hidden = !group.querySelector('[data-pub]:not([hidden])');
     for (const chip of chips) {
       const key = chip.dataset.filter as Key;
-      chip.setAttribute('aria-pressed', String(state[key] === chip.dataset.value));
+      const value = chip.dataset.value ?? '';
+      // "All" is on while nothing in its filter is chosen.
+      chip.setAttribute('aria-pressed', String(value === '' ? state[key].size === 0 : state[key].has(value)));
     }
-    const filtered = KEYS.some((key) => state[key]);
+    const filtered = KEYS.some((key) => state[key].size > 0);
     if (status) {
       status.textContent = filtered
         ? `Showing ${shown} of ${total} publication${total === 1 ? '' : 's'}`
@@ -65,7 +73,7 @@ if (root) {
     }
     if (empty) empty.hidden = shown > 0;
     if (moreCount) {
-      const active = MORE.filter((key) => state[key]).length;
+      const active = MORE.reduce((count, key) => count + state[key].size, 0);
       moreCount.hidden = active === 0;
       moreCount.textContent = String(active);
     }
@@ -73,8 +81,8 @@ if (root) {
 
     const url = new URL(location.href);
     for (const key of KEYS) {
-      if (state[key]) url.searchParams.set(key, state[key]);
-      else url.searchParams.delete(key);
+      url.searchParams.delete(key);
+      for (const value of state[key]) url.searchParams.append(key, value);
     }
     history.replaceState(history.state, '', url);
   };
@@ -82,19 +90,23 @@ if (root) {
   root.addEventListener('click', (event) => {
     const chip = (event.target as Element).closest<HTMLButtonElement>('[data-filter]');
     if (!chip) return;
-    state[chip.dataset.filter as Key] = chip.dataset.value ?? '';
+    const chosen = state[chip.dataset.filter as Key];
+    const value = chip.dataset.value ?? '';
+    if (value === '') chosen.clear();
+    else if (chosen.has(value)) chosen.delete(value);
+    else chosen.add(value);
     apply();
   });
 
   for (const reset of resets) {
     reset.addEventListener('click', () => {
-      for (const key of KEYS) state[key] = '';
+      for (const key of KEYS) state[key].clear();
       apply();
       chips[0]?.focus({ preventScroll: true });
     });
   }
 
   // A shared link that filters by a hidden facet opens the section, so the choice is visible.
-  setOpen(MORE.some((key) => state[key]));
+  setOpen(MORE.some((key) => state[key].size > 0));
   apply();
 }

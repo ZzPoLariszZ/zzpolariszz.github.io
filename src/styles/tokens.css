@@ -106,7 +106,7 @@
   --page-top: clamp(2.5rem, 1.8077rem + 3.0769vw, 5.5rem); /* 40 → 88 */
 
   /* Layout */
-  --container: 75rem;
+  --container: 67.5rem; /* 1080 */
   --gutter: clamp(1.25rem, 0.536rem + 3.571vw, 4rem);
   --measure: 40rem;
   --measure-wide: 46rem;

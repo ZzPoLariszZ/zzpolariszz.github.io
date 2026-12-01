@@ -14,10 +14,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       It may have moved when the site was redesigned. The old blog and course notes have been retired.
     </p>
     <ul class="links enter-rise" style="--i: 4" role="list">
+      <li>
+        <Button href="/" variant="primary">Home</Button>
+      </li>
       {
-        site.nav.map((item, i) => (
+        site.nav.map((item) => (
           <li>
-            <Button href={item.href} variant={i === 0 ? 'primary' : 'ghost'}>
+            <Button href={item.href} variant="ghost">
               {item.label}
             </Button>
           </li>

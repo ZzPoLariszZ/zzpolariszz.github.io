@@ -5,9 +5,7 @@ import Brand from './Brand.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
-// Research topic pages belong to Home in the navigation.
-const isHomeSection = path.startsWith('/research/');
+const isCurrent = (href: string) => path.startsWith(href);
 ---
 
 <header class="site-header">
@@ -23,7 +21,7 @@ const isHomeSection = path.startsWith('/research/');
             <li>
               <a
                 href={item.href}
-                aria-current={isCurrent(item.href) ? 'page' : item.href === '/' && isHomeSection ? 'true' : undefined}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
               >
                 {item.label}
               </a>

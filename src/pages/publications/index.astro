@@ -5,7 +5,7 @@ import PageHeader from '../../components/ui/PageHeader.astro';
 import { site } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { authorshipOf, getContent, hasTopic } from '../../lib/content';
-import { plural, rankingLabel, rankingScale, rankingTokens } from '../../lib/format';
+import { rankingLabel, rankingScale, rankingTokens } from '../../lib/format';
 
 const { publications, topics } = await getContent();
 
@@ -45,8 +45,8 @@ const profiles = [
 >
   <PageHeader label="Publications" title="Papers and preprints" art="papers" tint="peach">
     <p>
-      {plural(publications.length, 'publication')}, newest first. Each has a page with the abstract, key findings
-      and a ready-to-copy citation.
+      Each paper has its own page with the abstract, methodology, key findings, limitations and a ready-to-copy
+      citation.
     </p>
     {
       profiles.length > 0 && (
