@@ -103,7 +103,8 @@ const speculationRules = {
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <SiteFooter />
+    <slot name="end" />
+    <SiteFooter flush={Astro.slots.has('end')} />
     <script>
       import '../scripts/reveal';
       import '../scripts/media';

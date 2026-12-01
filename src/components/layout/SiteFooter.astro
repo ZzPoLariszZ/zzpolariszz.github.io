@@ -3,6 +3,12 @@ import { scholarUrl, site } from '../../data/site';
 import { formatDate } from '../../lib/format';
 import Brand from './Brand.astro';
 
+interface Props {
+  /** An end-of-page area sits directly on the footer, so no gap above it. */
+  flush?: boolean;
+}
+
+const { flush = false } = Astro.props;
 const built = formatDate(new Date());
 const contact = [
   { label: 'Email', href: `mailto:${site.email}` },
@@ -15,7 +21,7 @@ const contact = [
 ].filter((link) => link.href);
 ---
 
-<footer class="site-footer">
+<footer class:list={['site-footer', 'theme-dark', { 'site-footer--flush': flush }]}>
   <div class="container site-footer__grid">
     <div class="site-footer__brand">
       <Brand size="sm" />
@@ -50,6 +56,10 @@ const contact = [
     padding-top: clamp(3rem, 2.5rem + 2.5vw, 5rem);
     padding-bottom: var(--space-6);
     font-size: var(--text-ui);
+  }
+
+  .site-footer--flush {
+    margin-top: 0;
   }
 
   .site-footer__grid {

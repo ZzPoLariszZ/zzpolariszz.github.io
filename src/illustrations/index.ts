@@ -19,7 +19,9 @@ import papers from './papers';
 import pen from './pen';
 import plane from './plane';
 import privacy from './privacy';
+import sieve from './sieve';
 import snowflake from './snowflake';
+import speech from './speech';
 
 /** A loose brush underline (600 × 40) for emphasising a phrase. */
 function underline(): Art {
@@ -42,7 +44,9 @@ const registry = {
   pen,
   plane,
   privacy,
+  sieve,
   snowflake,
+  speech,
   underline,
 } satisfies Record<string, () => Art>;
 

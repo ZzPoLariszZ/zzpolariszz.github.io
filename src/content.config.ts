@@ -52,6 +52,9 @@ const publications = defineCollection({
     shortTitle: z.string().optional(),
     /** A word or phrase in the title to set in the accent italic on the detail page. */
     titleAccent: z.string().optional(),
+    /** Its own drawing (src/illustrations) and tile tint; without one, its first topic's is used. */
+    illustration: z.string().optional(),
+    tint: tint.optional(),
     authors: z.array(z.string()).min(1),
     venue: z.object({
       short: z.string(),

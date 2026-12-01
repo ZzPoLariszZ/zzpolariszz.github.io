@@ -2,6 +2,8 @@
 title: 'Talking Transactions: Decentralized Communication through Ethereum Input Data Messages (IDMs)'
 shortTitle: Talking Transactions
 titleAccent: Talking
+illustration: speech
+tint: peach
 authors: [Xihan Xiong, Zhipeng Wang, Qin Wang, Endong Liu, Pascal Berrang, William Knottenbelt]
 venue:
   short: arXiv

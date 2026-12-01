@@ -49,7 +49,8 @@ const older = publications[position + 1];
 
 const [before, accent, after] = splitAccent(data.title, data.titleAccent);
 const statusLabel = publicationStatus[data.status];
-const art = topics[0];
+// Its own drawing, or its first topic's.
+const art = { name: data.illustration ?? topics[0]?.data.illustration, tint: data.tint ?? topics[0]?.data.tint };
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const hasBody = headings.length > 0 || Boolean(publication.body?.trim());
 
@@ -119,91 +120,93 @@ const jsonLd = {
   </Fragment>
 
   <article class="paper">
-    <header class="paper-header container">
-      <Breadcrumbs items={[{ label: 'Publications', href: '/publications/' }, { label: data.venue.short }]} />
-
-      <div class="paper-header__grid">
-        <div class="paper-header__main">
-          <div class="paper-header__badges enter-rise" style="--i: 0">
-            {art && <ArtTile name={art.data.illustration} tint={art.data.tint} size="sm" class="paper-art" />}
-            <Pill tone={data.status === 'published' || data.status === 'accepted' ? 'accent' : 'neutral'}>
-              {data.venue.short} · {statusLabel}
-            </Pill>
-            <RankBadges rankings={data.rankings} />
-          </div>
-          <h1 class="paper-title enter-rise" style="--i: 1">
-            {before}{accent && <em>{accent}</em>}{after}
-          </h1>
-          <p class="paper-authors enter-rise" style="--i: 2"><AuthorList authors={data.authors} /></p>
-          {data.tldr && <p class="paper-dek lead enter-rise" style="--i: 3">{data.tldr}</p>}
-          <div class="enter-rise" style="--i: 4">
-            <ResourceLinks publication={publication} size="md" primary citeHref="#citation" />
+    <header class="article-hero">
+      <div class="container">
+        <Breadcrumbs items={[{ label: 'Publications', href: '/publications/' }, { label: data.venue.short }]} />
+        <div class="article-grid">
+          <div class="article-main">
+            {art.name && <ArtTile name={art.name} tint={art.tint} class="article-tile" />}
+            <div class="paper-header__badges enter-rise" style="--i: 0">
+              <Pill tone={data.status === 'published' || data.status === 'accepted' ? 'accent' : 'neutral'}>
+                {data.venue.short} · {statusLabel}
+              </Pill>
+              <RankBadges rankings={data.rankings} />
+            </div>
+            <h1 class="article-title paper-title enter-rise" style="--i: 1">
+              {before}{accent && <em>{accent}</em>}{after}
+            </h1>
+            <p class="paper-authors enter-rise" style="--i: 2"><AuthorList authors={data.authors} /></p>
+            {data.tldr && <p class="lead enter-rise" style="--i: 3">{data.tldr}</p>}
+            <div class="paper-links enter-rise" style="--i: 4">
+              <ResourceLinks publication={publication} size="md" primary citeHref="#citation" />
+            </div>
           </div>
         </div>
-
-        <aside class="paper-meta enter-rise" style="--i: 3" aria-label="Publication details">
-          <dl>
-            <div>
-              <dt>Venue</dt>
-              <dd>{data.venue.url ? <a href={data.venue.url}>{data.venue.full}</a> : data.venue.full}</dd>
-            </div>
-            <div>
-              <dt>Status</dt>
-              <dd>{statusLabel}, {data.year}</dd>
-            </div>
-            {
-              rankings.length > 0 && (
-                <div>
-                  <dt>Ranking</dt>
-                  <dd class="paper-meta__ranks">
-                    <RankBadges rankings={data.rankings} />
-                  </dd>
-                </div>
-              )
-            }
-            {
-              data.venue.pages && (
-                <div>
-                  <dt>Pages</dt>
-                  <dd class="tabular">{data.venue.pages}</dd>
-                </div>
-              )
-            }
-            {
-              data.links.doi && (
-                <div>
-                  <dt>DOI</dt>
-                  <dd class="doi">
-                    <a href={doiUrl(data.links.doi)}>{data.links.doi}</a>
-                  </dd>
-                </div>
-              )
-            }
-            <div>
-              <dt>Topics</dt>
-              <dd><TopicTags topics={topics} /></dd>
-            </div>
-          </dl>
-          <button class="copy-link js-only" type="button" data-copy-url>
-            <Icon name="link" size={15} />
-            <span data-copy-label>Copy link</span>
-          </button>
-        </aside>
       </div>
-
-      {
-        data.facts.length > 0 && (
-          <div class="paper-facts" data-reveal>
-            <FactTiles facts={data.facts} />
-          </div>
-        )
-      }
     </header>
 
-    <div class="container paper-body">
+    <div class="container article-grid article-body">
       <Toc items={sections} />
 
-      <div class="paper-content">
+      <aside class="article-aside" aria-label="Publication details">
+        <p class="label">Details</p>
+        <dl class="meta-list">
+          <div>
+            <dt>Venue</dt>
+            <dd>{data.venue.url ? <a href={data.venue.url}>{data.venue.full}</a> : data.venue.full}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>{statusLabel}, {data.year}</dd>
+          </div>
+          {
+            rankings.length > 0 && (
+              <div>
+                <dt>Ranking</dt>
+                <dd class="paper-meta__ranks">
+                  <RankBadges rankings={data.rankings} />
+                </dd>
+              </div>
+            )
+          }
+          {
+            data.venue.pages && (
+              <div>
+                <dt>Pages</dt>
+                <dd class="tabular">{data.venue.pages}</dd>
+              </div>
+            )
+          }
+          {
+            data.links.doi && (
+              <div>
+                <dt>DOI</dt>
+                <dd class="doi">
+                  <a href={doiUrl(data.links.doi)}>{data.links.doi}</a>
+                </dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Topics</dt>
+            <dd><TopicTags topics={topics} /></dd>
+          </div>
+        </dl>
+        <button class="copy-link js-only" type="button" data-copy-url>
+          <Icon name="link" size={15} />
+          <span data-copy-label>Copy link</span>
+        </button>
+      </aside>
+
+      <div class="article-main paper-content">
+        {
+          data.facts.length > 0 && (
+            <div class="paper-facts" data-reveal>
+              <FactTiles facts={data.facts} pairs />
+            </div>
+          )
+        }
+
         <section id="abstract" class="paper-section" aria-labelledby="abstract-title">
           <header class="paper-section__head">
             <div>
@@ -353,37 +356,17 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
-  .paper-header {
-    padding-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-  }
-
-  .paper-header__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 17rem;
-    gap: clamp(2rem, 1rem + 4vw, 5rem);
-    margin-top: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
-  }
-
-  /* Wraps on phones, so venue and ranking badges never push the page sideways. */
+  /* Venue and ranking badges, under the art tile. Wraps on phones, so they never push the page sideways. */
   .paper-header__badges {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3) var(--space-4);
-  }
-
-  .paper-header__badges :global(.paper-art) {
-    width: 3.75rem;
-    border-radius: 14px;
+    margin-top: var(--space-8);
   }
 
   .paper-title {
-    margin-top: var(--space-5);
-    font-size: var(--text-h1);
-    font-weight: 440;
-    line-height: 1.12;
-    letter-spacing: -0.012em;
-    max-width: 24ch;
+    margin-top: var(--space-4);
   }
 
   .paper-title em {
@@ -391,41 +374,16 @@ const jsonLd = {
     color: var(--accent);
   }
 
+  /* A list of names, so it wraps like a title (balanced) rather than a paragraph. */
   .paper-authors {
+    text-wrap: balance;
     margin-top: var(--space-4);
     font-size: var(--text-body);
     color: var(--ink-2);
   }
 
-  .paper-dek {
-    margin-block: var(--space-5) var(--space-6);
-    max-width: 40rem;
-  }
-
-  .paper-meta {
-    align-self: start;
-    padding-top: var(--space-2);
-  }
-
-  .paper-meta dl {
-    border-top: 1px solid var(--line);
-  }
-
-  .paper-meta dl > div {
-    padding-block: 0.75rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .paper-meta dt {
-    font-size: var(--text-caption);
-    letter-spacing: 0.01em;
-    color: var(--ink-3);
-  }
-
-  .paper-meta dd {
-    margin: 0.15rem 0 0;
-    font-size: var(--text-ui);
-    color: var(--ink);
+  .paper-links {
+    margin-top: var(--space-6);
   }
 
   .paper-meta__ranks {
@@ -435,46 +393,14 @@ const jsonLd = {
     padding-top: 0.15rem;
   }
 
-  .paper-meta .doi {
+  .doi {
     font-family: var(--mono);
     font-size: 0.8125rem;
     overflow-wrap: anywhere;
   }
 
-  .copy-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    margin-top: var(--space-4);
-    padding: 0;
-    border: 0;
-    background: none;
-    font-size: var(--text-small);
-    font-weight: 500;
-    color: var(--ink-2);
-  }
-
-  .copy-link:hover {
-    color: var(--ink);
-  }
-
-  .copy-link:global(.is-copied) {
-    color: var(--accent);
-  }
-
   .paper-facts {
-    margin-top: clamp(2.5rem, 2rem + 2.5vw, 4rem);
-  }
-
-  .paper-body {
-    display: grid;
-    grid-template-columns: 13rem minmax(0, 1fr);
-    gap: clamp(2rem, 1rem + 5vw, 6rem);
-    padding-top: var(--section-sm);
-  }
-
-  .paper-content {
-    max-width: 42rem;
+    margin-bottom: var(--section-sm);
   }
 
   .paper-section + .paper-section,
@@ -616,13 +542,6 @@ const jsonLd = {
   .pager__all {
     font-size: var(--text-small);
     color: var(--ink-3);
-  }
-
-  @media (max-width: 991.98px) {
-    .paper-header__grid,
-    .paper-body {
-      grid-template-columns: 1fr;
-    }
   }
 
   @media (max-width: 567.98px) {

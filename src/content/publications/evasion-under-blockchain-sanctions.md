@@ -1,6 +1,8 @@
 ---
 title: Evasion Under Blockchain Sanctions
 titleAccent: Sanctions
+illustration: sieve
+tint: sky
 authors: [Endong Liu, Mark Ryan, Liyi Zhou, Pascal Berrang]
 venue:
   short: WWW '26

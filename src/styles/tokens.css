@@ -55,6 +55,8 @@
   --illo-accent: var(--clay);
   --illo-paper: #fbfaf6;
   --portrait-paper: #ece5d8;
+  /* The footer's dark band, as on claude.com (same in both themes). */
+  --band: #141413;
 
   /* Loading placeholders */
   --skeleton: #efede5;
@@ -163,6 +165,36 @@
 
     --shadow-color: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.45));
   }
+}
+
+/*
+ * A dark island in any theme (the footer, as on claude.com). Dark values are
+ * set directly, so it reads the same in light and dark mode and in browsers
+ * without light-dark().
+ */
+.theme-dark {
+  color-scheme: dark;
+  --paper: #1a1918;
+  --paper-raised: #1f1e1d;
+  --paper-sunken: #262624;
+  --line: #30302e;
+  --line-strong: #3d3d3a;
+  --underline: #5e5d59;
+  --ink: #faf9f5;
+  --ink-2: #c2c0b6;
+  --ink-3: #9c9a92;
+  --accent: #e08a6a;
+  --accent-hover: #eba287;
+  --accent-soft: #3a2a23;
+  --tile-peach: #4a3228;
+  --tile-heather: #37354d;
+  --tile-cactus: #2c4440;
+  --tile-oat: #403a31;
+  --tile-sky: #2b3b4c;
+  --illo-ink: #faf9f5;
+  --illo-paper: #232220;
+  background: var(--band);
+  color: var(--ink);
 }
 
 :root[data-theme='light'] {

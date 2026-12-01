@@ -157,7 +157,10 @@ const sections = [
       </div>
     </div>
 
-    <nav class="container others" aria-labelledby="other-topics">
+  </article>
+
+  <nav slot="end" class="others-band" aria-labelledby="other-topics">
+    <div class="container others">
       <h2 id="other-topics" class="label">Other research topics</h2>
       <ul role="list">
         {
@@ -174,8 +177,8 @@ const sections = [
           ))
         }
       </ul>
-    </nav>
-  </article>
+    </div>
+  </nav>
 </BaseLayout>
 
 <script>
@@ -202,8 +205,12 @@ const sections = [
     color: var(--ink-3);
   }
 
-  .others {
-    padding-top: var(--section);
+  /* On the warm band of the "Related articles" section of claude.com articles. */
+  .others-band {
+    margin-top: var(--section);
+    padding-block: var(--section-sm);
+    border-top: 1px solid var(--line);
+    background: var(--paper-sunken);
   }
 
   .others ul {
@@ -221,11 +228,12 @@ const sections = [
     padding: var(--space-3);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    transition: background-color var(--dur-base) ease;
+    background: var(--paper);
+    transition: border-color var(--dur-base) ease;
   }
 
   .other:hover {
-    background: var(--paper-raised);
+    border-color: var(--line-strong);
   }
 
   .other :global(.art-tile--sm) {

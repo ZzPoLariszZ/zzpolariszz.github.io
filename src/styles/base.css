@@ -193,7 +193,7 @@ abbr[title] {
 
 .article-grid {
   display: grid;
-  grid-template-columns: 12rem minmax(1.5rem, 1fr) minmax(0, 40rem) minmax(1.5rem, 1fr) 12rem;
+  grid-template-columns: 12rem minmax(1.5rem, 1fr) minmax(0, 42rem) minmax(1.5rem, 1fr) 12rem;
 }
 
 .article-hero .article-grid {
@@ -220,7 +220,6 @@ abbr[title] {
 
 .article-hero .lead {
   margin-top: var(--space-5);
-  max-width: 40rem;
 }
 
 /*
@@ -306,7 +305,7 @@ abbr[title] {
 
   .article-main {
     grid-column: 1;
-    max-width: 40rem;
+    max-width: 42rem;
   }
 
   .article-aside {

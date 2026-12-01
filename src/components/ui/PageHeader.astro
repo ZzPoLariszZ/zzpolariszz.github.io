@@ -37,10 +37,15 @@ const { label, title, art, tint = 'oat' } = Astro.props;
 </header>
 
 <style>
+  /*
+   * Text and art both start at the top, so the label and title sit at the same
+   * height on every index page whatever the length of the lead. Leads are kept
+   * to two lines on wide screens, so the header ends with the art tile.
+   */
   .page-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
+    align-items: start;
     gap: var(--space-6);
     padding-top: var(--page-top);
     padding-bottom: clamp(2.5rem, 2rem + 2.5vw, 4rem);
@@ -56,7 +61,9 @@ const { label, title, art, tint = 'oat' } = Astro.props;
     font-size: var(--text-h1);
   }
 
+  /* Room for two lines even when the lead needs one, so every header ends level. */
   .page-header__lead {
+    min-height: 2lh;
     margin-top: var(--space-5);
     max-width: 40rem;
   }

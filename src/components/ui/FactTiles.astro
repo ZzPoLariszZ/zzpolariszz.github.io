@@ -2,14 +2,16 @@
 /** Key numbers — value above its label, read in source order as label then value. */
 interface Props {
   facts: { value: string; label: string }[];
+  /** Two by two at every width, for a narrow column. */
+  pairs?: boolean;
 }
 
-const { facts } = Astro.props;
+const { facts, pairs = false } = Astro.props;
 ---
 
 {
   facts.length > 0 && (
-    <dl class="facts" style={`--count: ${Math.min(facts.length, 4)}`}>
+    <dl class:list={['facts', { 'facts--pairs': pairs }]} style={`--count: ${Math.min(facts.length, 4)}`}>
       {facts.map((fact) => (
         <div class="fact">
           <dt>{fact.label}</dt>
@@ -57,6 +59,19 @@ const { facts } = Astro.props;
     line-height: 1.4;
     color: var(--ink-3);
     text-wrap: balance;
+  }
+
+  .facts--pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .facts--pairs .fact:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .facts--pairs .fact:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
   }
 
   @media (max-width: 833.98px) {

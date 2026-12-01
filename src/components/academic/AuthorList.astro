@@ -22,10 +22,17 @@ const people = authors.map((name, i) => {
 ---
 
 <span class="authors">
-  {people.map((p) => (p.me ? <><strong class="me">{p.name}</strong>{p.separator}</> : p.url ? <><a href={p.url} target="_blank" rel="noopener">{p.name}</a>{p.separator}</> : <>{p.name}{p.separator}</>))}
+  {people.map((p) => (p.me ? <><strong class="me">{p.name}</strong>{p.separator}</> : p.url ? <><a href={p.url} target="_blank" rel="noopener">{p.name}</a>{p.separator}</> : <><span class="name">{p.name}</span>{p.separator}</>))}
 </span>
 
 <style>
+  /* A name never breaks across lines; lines break between names. */
+  .me,
+  .name,
+  a {
+    white-space: nowrap;
+  }
+
   .me {
     font-weight: 600;
     color: var(--ink);

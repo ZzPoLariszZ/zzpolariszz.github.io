@@ -102,6 +102,9 @@ function verify(c: SiteContent) {
     if (!hasIllustration(t.data.illustration)) problems.push(`topic "${t.id}" uses unknown illustration "${t.data.illustration}"`);
   }
   for (const p of c.publications) {
+    if (p.data.illustration && !hasIllustration(p.data.illustration)) {
+      problems.push(`publication "${p.id}" uses unknown illustration "${p.data.illustration}"`);
+    }
     for (const t of p.data.topics) {
       if (!topicIds.has(t.id)) problems.push(`publication "${p.id}" references unknown topic "${t.id}"`);
     }
