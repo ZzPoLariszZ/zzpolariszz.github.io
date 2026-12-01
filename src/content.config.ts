@@ -101,7 +101,10 @@ const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
+    /** One sentence for lists (projects page, topic pages, related work). */
     summary: z.string(),
+    /** Lead paragraph on the project's own page; defaults to the summary. */
+    dek: z.string().optional(),
     kind: z.enum(['research-project', 'prototype', 'dataset', 'software']),
     /** `start` is a date (used for ordering); `end` is a year, as on the CV. */
     period: z.object({ start: z.coerce.date(), end: z.number().int().optional() }),

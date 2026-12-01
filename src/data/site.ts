@@ -44,7 +44,7 @@ export const site = {
   url: 'https://zzpolariszz.github.io',
   locale: 'en-GB',
   description:
-    'Endong Liu is a PhD student at the University of Birmingham working on blockchain forensics, privacy-enhancing technologies, and AI for compliance and privacy.',
+    'Endong Liu is a PhD student at the University of Birmingham working on blockchain forensics, privacy enhancing technologies, and AI for compliance and privacy.',
 
   role: 'PhD student',
   stage: 'Third-year PhD student',
@@ -64,8 +64,8 @@ export const site = {
     { name: 'Prof. Mark Dermot Ryan', url: 'https://www.cs.bham.ac.uk/~mdr/' },
   ],
 
-  vision: 'Too much privacy for criminals, too little privacy for general users.',
-  motto: 'Make it possible.',
+  vision: 'Too much privacy for criminals. Too little privacy for ordinary users.',
+  motto: 'Driven by Interest. Make it Possible.',
 
   links: {
     github: 'https://github.com/ZzPoLariszZ',
@@ -137,7 +137,7 @@ export const site = {
     {
       id: 'harmonica',
       title: 'Chromatic harmonica',
-      text: 'Currently practising the chromatic harmonica — a tiny instrument you can hold in your hands, with a full chromatic range.',
+      text: 'Currently practising the chromatic harmonica — a tiny instrument you can hold in your hands, yet with a full chromatic range.',
       link: { label: 'About the instrument', url: 'https://en.wikipedia.org/wiki/Chromatic_harmonica' },
       illustration: 'harmonica',
       tint: 'heather',

@@ -1,6 +1,7 @@
 ---
 title: Identifying Money Laundering on the Blockchain
-summary: An adaptive anti-money-laundering detection system for digital-asset markets that combines real-time fund tracing, machine learning and explainable LLM output.
+summary: An adaptive anti-money-laundering detection system for digital-asset markets that combines real-time fund tracing, machine learning and explainable risk reports.
+dek: An adaptive anti-money-laundering detection system for digital-asset markets that combines real-time fund tracing, machine learning and risk reports explained by large language models.
 kind: research-project
 period:
   start: 2025-02-28
@@ -27,7 +28,7 @@ topics: [blockchain-forensics, ai-for-compliance-and-privacy]
 links:
   - label: CyberASAP programme
     url: https://iuk-business-connect.org.uk/programme/cyberasap/
-illustration: compass
+illustration: laundry
 tint: oat
 ---
 

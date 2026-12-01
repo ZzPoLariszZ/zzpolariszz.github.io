@@ -14,13 +14,14 @@ import { words } from '../lib/format';
 const { topics, news } = await getContent();
 const nameWords = words(site.name);
 
-const allLinks: { label: string; href: string; icon: IconName }[] = [
-  { label: 'Email', href: `mailto:${site.email}`, icon: 'mail' },
-  { label: 'GitHub', href: site.links.github, icon: 'github' },
-  { label: 'LinkedIn', href: site.links.linkedin, icon: 'linkedin' },
-  { label: 'Google Scholar', href: scholarUrl, icon: 'google-scholar' },
-  { label: 'ORCID', href: site.links.orcid, icon: 'id' },
-  { label: 'DBLP', href: site.links.dblp, icon: 'book' },
+/** `compact`: shown as its icon alone on phones (the label stays for screen readers). */
+const allLinks: { label: string; href: string; icon: IconName; compact?: boolean }[] = [
+  { label: 'Email', href: `mailto:${site.email}`, icon: 'mail', compact: true },
+  { label: 'GitHub', href: site.links.github, icon: 'github', compact: true },
+  { label: 'LinkedIn', href: site.links.linkedin, icon: 'linkedin', compact: true },
+  { label: 'Google Scholar', href: scholarUrl, icon: 'google-scholar', compact: true },
+  { label: 'ORCID', href: site.links.orcid, icon: 'id', compact: true },
+  { label: 'DBLP', href: site.links.dblp, icon: 'book', compact: true },
   { label: 'CV', href: site.links.cv, icon: 'download' },
 ];
 const links = allLinks.filter((link) => link.href);
@@ -61,10 +62,11 @@ const jsonLd = {
 
       <div class="hero__intro prose enter-rise" style="--i: 3">
         <p>
-          I'm a third-year PhD student at the <a href={site.affiliation.universityUrl}>University of Birmingham</a>, in
-          the <a href={site.affiliation.unitUrl}>Centre for Cyber Security and Privacy</a>, where I'm fortunate to be
-          co-supervised by <a href={site.supervisors[0].url}>{site.supervisors[0].name}</a> and
-          <a href={site.supervisors[1].url}>{site.supervisors[1].name}</a>. Before Birmingham, I received my MSc in
+          I'm a third-year PhD student at the
+          <a class="hero__key" href={site.affiliation.universityUrl}>University of Birmingham</a>, in the
+          <a href={site.affiliation.unitUrl}>Centre for Cyber Security and Privacy</a>, where I'm fortunate to be
+          co-supervised by <a class="hero__key" href={site.supervisors[0].url}>{site.supervisors[0].name}</a> and
+          <a class="hero__key" href={site.supervisors[1].url}>{site.supervisors[1].name}</a>. Before Birmingham, I received my MSc in
           Information Security from <a href="https://www.ucl.ac.uk/">University College London</a> with Distinction.
         </p>
         <p>
@@ -80,10 +82,10 @@ const jsonLd = {
           <blockquote>
             <p>
               <span class="vision__line">
-                Too much privacy for <span class="mark">criminals<HandUnderline delay={1100} /></span>,
+                Too much privacy for <span class="mark">criminals<HandUnderline delay={1100} /></span>.
               </span>
               <span class="vision__line">
-                too little privacy for <span class="mark">general users<HandUnderline delay={1350} /></span>.
+                Too little privacy for <span class="mark">ordinary users<HandUnderline delay={1350} /></span>.
               </span>
             </p>
           </blockquote>
@@ -93,7 +95,13 @@ const jsonLd = {
           {
             links.map((link, i) => (
               <li>
-                <Button href={link.href} icon={link.icon} variant={i === 0 ? 'primary' : 'ghost'} size="md">
+                <Button
+                  href={link.href}
+                  icon={link.icon}
+                  variant={i === 0 ? 'primary' : 'ghost'}
+                  size="md"
+                  class={link.compact ? 'hero__link--compact' : undefined}
+                >
                   {link.label}
                 </Button>
               </li>
@@ -140,7 +148,7 @@ const jsonLd = {
         that belong to it.
       </p>
     </SectionHeader>
-    <div class="topics" data-reveal>
+    <div class="topics">
       {topics.map((topic) => <TopicTile topic={topic} />)}
     </div>
   </section>
@@ -159,12 +167,13 @@ const jsonLd = {
    * each column's last block is pushed to the bottom.
    */
   .hero {
-    --aside: 24rem;
-    --portrait: 16.5rem;
+    --aside: 25rem;
+    --portrait: 12.5rem;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--aside);
     column-gap: clamp(2rem, 0.5rem + 4.5vw, 4.5rem);
-    padding-top: var(--page-top);
+    /* A little tighter than other pages, so the vision and links fit a laptop's first screen. */
+    padding-top: clamp(2rem, 1rem + 2vw, 3.5rem);
     padding-bottom: var(--section);
   }
 
@@ -181,9 +190,7 @@ const jsonLd = {
   .hero__intro {
     margin-top: auto;
     padding-top: var(--space-6);
-    max-width: 41rem;
-    font-size: var(--text-lead);
-    line-height: 1.55;
+    max-width: 36rem;
   }
 
   .hero__intro a {
@@ -193,6 +200,17 @@ const jsonLd = {
 
   .hero__intro a:hover {
     color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+
+  /* The university and the supervisors stand out in the accent colour. */
+  .hero__intro .hero__key {
+    color: var(--accent);
+    text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  .hero__intro .hero__key:hover {
+    color: var(--accent-hover);
     text-decoration-color: currentColor;
   }
 
@@ -212,11 +230,11 @@ const jsonLd = {
     container-type: inline-size;
   }
 
-  /* Each half of the sentence stays on one line; the size follows the column. */
+  /* Each sentence stays on one line; the size follows the column. */
   .vision blockquote p {
     font-family: var(--serif);
-    /* The longer half is ~13.3em wide: 7cqi keeps it inside the column. */
-    font-size: min(2.25rem, 7cqi);
+    /* The longer sentence is ~14.2em wide: 6.8cqi keeps it inside the column, with a little room. */
+    font-size: min(2rem, 6.8cqi);
     font-style: italic;
     font-weight: 400;
     line-height: 1.35;
@@ -252,7 +270,7 @@ const jsonLd = {
 
   .education {
     margin-top: auto;
-    padding-top: var(--space-7);
+    padding-top: var(--space-5);
   }
 
   .education ol {
@@ -261,7 +279,7 @@ const jsonLd = {
   }
 
   .education__entry {
-    padding-block: 0.75rem;
+    padding-block: 0.6rem;
     border-bottom: 1px solid var(--line);
   }
 
@@ -304,10 +322,10 @@ const jsonLd = {
     border-top: 1px solid var(--line);
   }
 
+  /* One card per topic, stacked: picture beside text (see TopicTile). */
   .topics {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--grid-gap);
+    gap: var(--space-4);
   }
 
   /* Narrower screens: name, then portrait beside education, then the story. */
@@ -363,16 +381,6 @@ const jsonLd = {
     }
   }
 
-  @media (max-width: 833.98px) {
-    .topics {
-      grid-template-columns: 1fr;
-      gap: var(--space-8);
-    }
-
-    .topics :global(.topic-tile) {
-      max-width: 30rem;
-    }
-  }
 
   @media (max-width: 567.98px) {
     .hero__aside :global(.hero__portrait),
@@ -387,6 +395,23 @@ const jsonLd = {
     .education {
       order: 7;
       padding-top: var(--space-8);
+    }
+
+    /* Profile links shrink to square icon buttons; the CV keeps its label. */
+    .hero__links :global(.hero__link--compact) {
+      width: 2.5rem;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .hero__links :global(.hero__link--compact > span) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
     }
   }
 </style>

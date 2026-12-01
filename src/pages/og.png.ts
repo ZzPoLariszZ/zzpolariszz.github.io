@@ -37,7 +37,7 @@ export const GET: APIRoute = async () => {
   <text x="82" y="310" font-family="'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="28" fill="#5e5d59">${escape(`${site.role} · ${site.affiliation.university}`)}</text>
   <line x1="82" y1="372" x2="630" y2="372" stroke="#e8e6dc" stroke-width="2"/>
   <text font-family="Georgia, 'DejaVu Serif', serif" font-style="italic" font-size="28" fill="#30302e">${site.vision
-    .split(/(?<=,)\s+/)
+    .split(/(?<=[,.])\s+/)
     .map((line, i) => `<tspan x="82" y="${424 + i * 40}">${escape(line)}</tspan>`)
     .join('')}</text>
   <text x="82" y="540" font-family="'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="20" fill="#5e5d59">${escape(topicLine)}</text>

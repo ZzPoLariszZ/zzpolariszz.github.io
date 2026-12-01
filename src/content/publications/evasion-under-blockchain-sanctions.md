@@ -42,7 +42,7 @@ methodology:
       section: S4
     - text: '**System model.** Enforcement can happen at three layers: block producers choosing which transactions to include, smart contracts with built-in blacklist checks, and off-chain services such as front-ends and oracles.'
       section: S3.SS1
-    - text: '**Threat model.** Adversaries, from individuals to state-backed groups such as Lazarus, hide flows from sanctioned sources: they dust innocent addresses, layer funds across many addresses, and move them through exchanges, bridges and privacy tools.'
+    - text: '**Threat model.** Adversaries, from individuals to state-backed groups such as Lazarus, hide flows from sanctioned sources: they dust innocent addresses, layer funds across many addresses, and move them through exchanges, cross-chain bridges and privacy tools.'
       section: S3.SS2
     - text: '**Impurity score.** Instead of a sanctioned-or-clean label, each address carries the share of its balance that traces back to sanctioned addresses, from 0 to 1, updated as funds move.'
       section: S3.SS3

@@ -13,6 +13,7 @@ import detective from './detective';
 import forensics from './forensics';
 import goggles from './goggles';
 import harmonica from './harmonica';
+import laundry from './laundry';
 import pan from './pan';
 import papers from './papers';
 import pen from './pen';
@@ -35,6 +36,7 @@ const registry = {
   forensics,
   goggles,
   harmonica,
+  laundry,
   pan,
   papers,
   pen,

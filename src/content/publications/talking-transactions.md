@@ -17,7 +17,7 @@ links:
   doi: 10.48550/arXiv.2505.24724
 paper:
   html: https://arxiv.org/html/2505.24724v1
-tldr: Blockchain transactions can talk. We present the first large-scale analysis of natural-language messages embedded in Ethereum transactions, covering who sends them, what they say, and what that means for security and regulation.
+tldr: Blockchain transactions can talk. We present the first large-scale analysis of the natural-language messages people embed in Ethereum transactions, covering who sends them, what they say, and what that means for security and regulation.
 facts:
   - value: 3,134
     label: days of Ethereum history, from genesis to February 2024
@@ -35,7 +35,7 @@ methodology:
       section: S3
     - text: '**Decoding.** Input data that decodes as UTF-8 text gives 5,238,336 candidate messages, about 0.48 GB.'
       section: S3
-    - text: '**Filtering.** URLs, addresses, hashes, emojis and embedded media are extracted as tokens; FastText detects the language, refined by GPT-4o for noisy, mixed-language text. Messages with tokens or readable language are kept, leaving 867,140 transactions.'
+    - text: '**Filtering.** URLs, addresses, hashes, emojis and embedded media are extracted as tokens; FastText detects the language, refined by GPT-4o for noisy, mixed-language text. Messages with tokens or readable language are kept, leaving 867,140 transactions in the final dataset.'
       section: S3
     - text: '**Topics and sentiment.** GPT-4o maps each message onto a predefined topic taxonomy and a sentiment taxonomy based on the NRC Emotion Lexicon, with human review of the labels.'
       section: S5

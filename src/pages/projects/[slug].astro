@@ -35,7 +35,7 @@ const period = formatPeriod(data.period);
         <div>
           <p class="label enter-rise" style="--i: 0">{projectKind[data.kind]} · {period}</p>
           <h1 class="enter-rise" style="--i: 1">{data.title}</h1>
-          <p class="lead enter-rise" style="--i: 2">{data.summary}</p>
+          <p class="lead enter-rise" style="--i: 2">{data.dek ?? data.summary}</p>
           {
             data.links.length > 0 && (
               <ul class="project-links enter-rise" style="--i: 3" role="list">

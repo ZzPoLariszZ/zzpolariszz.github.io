@@ -1,5 +1,10 @@
 ---
-/** A research topic on the home page: illustration, title, one line, link. */
+/**
+ * A research topic on the home page, as a card: a small illustration beside the
+ * title and one line, with "Explore" at the end. The whole card is one link.
+ * Type matches the product card on the Misc page. Cards are stacked, so each
+ * fades up on its own as it scrolls in (src/scripts/reveal.ts).
+ */
 import type { Topic } from '../../lib/content';
 import ArtTile from '../illustrations/ArtTile.astro';
 import Icon from '../ui/Icon.astro';
@@ -12,12 +17,19 @@ const { topic } = Astro.props;
 const href = `/research/${topic.id}/`;
 ---
 
-<article class="topic-tile">
-  <ArtTile name={topic.data.illustration} tint={topic.data.tint} transitionName={`topic-${topic.id}`} />
-  <h3 class="topic-tile__title">
-    <a href={href} class="stretched-link">{topic.data.title}</a>
-  </h3>
-  <p class="topic-tile__short">{topic.data.short}</p>
+<article class="topic-tile" data-reveal>
+  <ArtTile
+    name={topic.data.illustration}
+    tint={topic.data.tint}
+    transitionName={`topic-${topic.id}`}
+    class="topic-tile__art"
+  />
+  <div class="topic-tile__body">
+    <h3 class="topic-tile__title">
+      <a href={href} class="stretched-link">{topic.data.title}</a>
+    </h3>
+    <p class="topic-tile__short">{topic.data.short}</p>
+  </div>
   <span class="topic-tile__more" aria-hidden="true">
     Explore <Icon name="arrow-right" size={16} />
   </span>
@@ -26,13 +38,34 @@ const href = `/research/${topic.id}/`;
 <style>
   .topic-tile {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    border-radius: var(--radius-xl);
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(1.25rem, 0.5rem + 2vw, 2.5rem);
+    padding: clamp(1rem, 0.7rem + 0.9vw, 1.5rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    transition:
+      border-color var(--dur-base) ease,
+      box-shadow var(--dur-base) ease;
   }
 
-  .topic-tile :global(.art-tile) {
-    transition: background-color var(--dur-slow) ease;
+  /* Keeps the scroll reveal's fade-up, which this card's own transition would replace. */
+  .topic-tile:not(.is-pending) {
+    transition:
+      border-color var(--dur-base) ease,
+      box-shadow var(--dur-base) ease,
+      opacity var(--dur-reveal) var(--ease-out),
+      translate var(--dur-reveal) var(--ease-out);
+  }
+
+  .topic-tile:hover {
+    border-color: var(--line-strong);
+  }
+
+  .topic-tile :global(.topic-tile__art) {
+    border-radius: 20px;
   }
 
   .topic-tile :global(.art-tile .illo) {
@@ -40,12 +73,11 @@ const href = `/research/${topic.id}/`;
   }
 
   .topic-tile:hover :global(.art-tile .illo) {
-    scale: 1.035;
+    scale: 1.04;
   }
 
   .topic-tile__title {
-    margin-top: var(--space-5);
-    font-size: var(--text-h3);
+    font-size: var(--text-h2);
   }
 
   .topic-tile__title a {
@@ -65,11 +97,15 @@ const href = `/research/${topic.id}/`;
 
   .topic-tile:has(a:focus-visible) {
     outline: 2px solid var(--focus);
-    outline-offset: 6px;
+    outline-offset: 4px;
   }
 
   .topic-tile__short {
-    margin-top: var(--space-2);
+    margin-top: var(--space-3);
+    max-width: 42rem;
+    font-family: var(--serif);
+    font-size: var(--text-prose);
+    line-height: 1.55;
     color: var(--ink-2);
   }
 
@@ -77,10 +113,10 @@ const href = `/research/${topic.id}/`;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    margin-top: auto;
-    padding-top: var(--space-4);
+    padding-right: var(--space-2);
     font-size: var(--text-ui);
     font-weight: 500;
+    white-space: nowrap;
     color: var(--ink);
   }
 
@@ -90,5 +126,53 @@ const href = `/research/${topic.id}/`;
 
   .topic-tile:hover .topic-tile__more :global(.icon) {
     translate: 3px 0;
+  }
+
+  /* Tablets: "Explore" moves under the text, which gets the width. */
+  @media (max-width: 833.98px) {
+    .topic-tile {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      row-gap: var(--space-3);
+    }
+
+    .topic-tile :global(.topic-tile__art) {
+      grid-row: span 2;
+    }
+
+    .topic-tile__more {
+      grid-column: 2;
+    }
+  }
+
+  /* Phones: the picture beside the title, the line and "Explore" full width. */
+  @media (max-width: 567.98px) {
+    .topic-tile {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+
+    .topic-tile__body {
+      display: contents;
+    }
+
+    .topic-tile :global(.topic-tile__art) {
+      grid-row: 1;
+      border-radius: 14px;
+    }
+
+    .topic-tile__title {
+      grid-column: 2;
+      grid-row: 1;
+      font-size: 1.375rem;
+    }
+
+    .topic-tile__short {
+      grid-column: 1 / -1;
+      margin-top: 0;
+    }
+
+    .topic-tile__more {
+      grid-column: 1 / -1;
+    }
   }
 </style>

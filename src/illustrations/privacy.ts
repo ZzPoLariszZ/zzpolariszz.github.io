@@ -1,6 +1,6 @@
 import { Sketch, arc, blob, curve, frame, overlap, polygon, roundRect, type Art } from '../lib/ink';
 
-/** Privacy-Enhancing Technologies — a letter sealed with wax. */
+/** Privacy Enhancing Technologies — a letter sealed with wax. */
 export default function privacy(): Art {
   const s = new Sketch(23);
   const rot = -4;

@@ -3,10 +3,15 @@
  * The portrait as a "printed photo" on warm paper. The white studio backdrop
  * multiplies into the paper tone. A skeleton sits behind the image while it
  * loads (src/scripts/media.ts stops the pulse); the image itself is never hidden.
+ *
+ * On hover, the brand's deerstalker drops onto the head and its pipe swings
+ * into the corner of the mouth, puffing smoke. Each is a copy of the brand mark
+ * showing only its own part, placed over the photo in the photo's own units.
  */
 import { Picture } from 'astro:assets';
 import portrait from '../../assets/portrait.jpg';
 import { site } from '../../data/site';
+import Illustration from '../illustrations/Illustration.astro';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -22,11 +27,15 @@ const { class: className } = Astro.props;
       src={portrait}
       alt={`Portrait of ${site.name}`}
       widths={[320, 480, 640, 960]}
-      sizes="(min-width: 992px) 264px, (min-width: 568px) 45vw, 320px"
+      sizes="(min-width: 992px) 200px, (min-width: 568px) 45vw, 320px"
       formats={['avif', 'webp']}
       quality={78}
       priority
     />
+  </div>
+  <div class="portrait__props" aria-hidden="true">
+    <span class="portrait__hat"><Illustration name="detective" fit /></span>
+    <span class="portrait__pipe"><Illustration name="detective" fit /></span>
   </div>
   <figcaption class="portrait__caption">
     <Icon name="pin" size={15} class="portrait__pin" />{site.location}
@@ -35,6 +44,7 @@ const { class: className } = Astro.props;
 
 <style>
   .portrait {
+    position: relative;
     margin: 0;
   }
 
@@ -66,12 +76,121 @@ const { class: className } = Astro.props;
     filter: brightness(0.93);
   }
 
+  /*
+   * Same box as the photo, unclipped, so the hat can rise above its top edge.
+   * The print stays light in both themes, and so do the props on it.
+   * Only where a pointer can hover and the photo has room around it: on a
+   * phone the hat's box would reach past the screen edge.
+   */
+  .portrait__props {
+    --illo-ink: #141413;
+    --illo-accent: #d97757;
+    --illo-paper: #fbfaf6;
+    --spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+    display: none;
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 4 / 5;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (min-width: 568px) {
+    .portrait__props {
+      display: block;
+    }
+  }
+
+  .portrait__hat,
+  .portrait__pipe {
+    position: absolute;
+    opacity: 0;
+    transition:
+      opacity 240ms ease,
+      translate 600ms var(--spring),
+      rotate 600ms var(--spring);
+  }
+
+  .portrait__hat :global(.part-pipe),
+  .portrait__hat :global(.part-smoke),
+  .portrait__pipe :global(.part-hat) {
+    display: none;
+  }
+
+  /* The crown as wide as the head and centred on the face, the band over the hair. */
+  .portrait__hat {
+    width: 110%;
+    left: -2.4%;
+    top: -16.6%;
+    translate: 0 -14%;
+    rotate: -12deg;
+    transform-origin: 48% 48%;
+  }
+
+  /* The mouthpiece (18% across, 77% down the mark) at the corner of the mouth. */
+  .portrait__pipe {
+    width: 54%;
+    left: 51.6%;
+    top: 30.9%;
+    translate: 6% 4%;
+    rotate: 14deg;
+    transform-origin: 18% 77%;
+  }
+
+  .portrait__pipe :global(.part-smoke) {
+    transform-box: view-box;
+  }
+
+  @media (hover: hover) {
+    .portrait:hover .portrait__hat,
+    .portrait:hover .portrait__pipe {
+      opacity: 1;
+      translate: 0 0;
+      rotate: 0deg;
+    }
+
+    .portrait:hover .portrait__hat {
+      rotate: -4deg;
+    }
+
+    .portrait:hover .portrait__pipe {
+      transition-delay: 80ms;
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .portrait:hover .portrait__pipe :global(.part-smoke) {
+      animation: portrait-puff 2.6s var(--ease-out) 520ms infinite both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait__hat,
+    .portrait__pipe {
+      translate: none;
+      rotate: none;
+    }
+  }
+
+  @keyframes portrait-puff {
+    0% {
+      opacity: 0;
+      translate: 0 0;
+    }
+    30% {
+      opacity: 0.65;
+    }
+    100% {
+      opacity: 0;
+      translate: 40% -70%;
+    }
+  }
+
   .portrait__caption {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.3rem;
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
     font-size: var(--text-caption);
     letter-spacing: 0.01em;
     color: var(--ink-3);
