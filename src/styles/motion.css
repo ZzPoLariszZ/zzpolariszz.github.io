@@ -60,6 +60,29 @@
   }
 }
 
+/* ---------- Card artwork ---------- */
+
+/*
+ * Linked cards with an illustration: the artwork leans in (1.04, 300ms
+ * ease-out) on hover or keyboard focus while the text and frame stay still,
+ * as on claude.com. It stays still for reduced motion.
+ */
+.art-card .illo {
+  transition: scale 300ms var(--ease-out);
+}
+
+.art-card:hover .illo,
+.art-card:has(:focus-visible) .illo {
+  scale: 1.04;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-card:hover .illo,
+  .art-card:has(:focus-visible) .illo {
+    scale: none;
+  }
+}
+
 /* ---------- Skeleton placeholders ---------- */
 
 .skeleton {

@@ -24,7 +24,7 @@ rankings:
   icore: A*
 paper:
   html: https://arxiv.org/html/2507.11721v2
-tldr: OFAC sanctions cut Tornado Cash deposit volume by 71.03%, yet attackers still relied on it in 78.33% of Ethereum-related security incidents. We identify three structural limitations that explain why enforcement leaks, and what they mean for regulators.
+tldr: OFAC sanctions cut Tornado Cash deposits by 71.03%, yet attackers still used it in 78.33% of Ethereum-related security incidents. We identify three structural limitations that explain why enforcement leaks, and what they mean for regulators.
 facts:
   - value: '957'
     label: days of Ethereum history analysed
@@ -40,7 +40,7 @@ methodology:
   points:
     - text: '**Data.** The whole Tornado Cash sanction period on Ethereum, from block 15,302,392 (8 August 2022) to block 22,097,863 (21 March 2025): 957 days, 6.79 million blocks and 1.07 billion transactions.'
       section: S4
-    - text: '**System model.** Enforcement can happen at three layers: block producers choosing which transactions to include, smart contracts with built-in blacklist checks, and off-chain services such as front-ends and oracles.'
+    - text: '**System model.** Enforcement can happen at three layers: block producers choosing which transactions to include, smart contracts with built-in blacklist checks, and off-chain services such as the front-ends and oracles that dapps rely on.'
       section: S3.SS1
     - text: '**Threat model.** Adversaries, from individuals to state-backed groups such as Lazarus, hide flows from sanctioned sources: they dust innocent addresses, layer funds across many addresses, and move them through exchanges, cross-chain bridges and privacy tools.'
       section: S3.SS2
@@ -54,9 +54,9 @@ findings:
   points:
     - text: '**Fragmented censorship.** Enforcement is split between the blockchain consensus layer and the application layer.'
       section: S4.SS1
-    - text: '**Complex obfuscation services.** Users exploit the complexity of obfuscation virtual-asset services to keep moving sanctioned funds.'
+    - text: '**Complex obfuscation services.** Users exploit complex obfuscation virtual-asset services to keep moving sanctioned funds.'
       section: S5.SS2
-    - text: '**Naive binary classifications.** Labelling addresses simply as sanctioned or not leaves enforcement susceptible to dusting attacks.'
+    - text: '**Naive binary classifications.** Labelling addresses as sanctioned or not leaves enforcement open to dusting attacks.'
       section: A2
 limitations:
   summary: Where the method can miss or mislabel funds, as set out in the first version of the paper on arXiv.
@@ -65,11 +65,11 @@ limitations:
   points:
     - text: '**Soundness.** Results depend on the impurity threshold, a trade-off between false positives and coverage. It was derived from the Bybit exploit and the overall score distribution, but with no definitive ground truth for sanction evasion, it may not be optimal.'
       section: S7.SS3
-    - text: '**Data sources.** Public Bybit exploit datasets and service label libraries may carry unknown biases, as their collection methods are undocumented; multiple independent sources and manual validation reduce this risk.'
+    - text: '**Data sources.** Public Bybit exploit datasets and service label libraries may carry unknown biases, as their collection methods are undocumented; multiple independent sources and manual validation help to reduce this risk.'
       section: S7.SS3
-    - text: '**Coverage.** Funds are tracked until they reach identifiable services, and the major services analysed cover 83.34% of the funds withdrawn from Tornado Cash, so not every evasion technique is captured.'
+    - text: '**Coverage.** Funds are tracked until they reach identifiable services; the major services analysed cover 83.34% of the funds withdrawn from Tornado Cash, so not every evasion technique is captured.'
       section: S7.SS3
-    - text: '**Native ETH only.** Tracking follows ETH rather than ERC-20 tokens, so balance manipulation, such as swapping ETH into tokens and back, can lower impurity scores. Recall on the proxy ground truth is 74.08%.'
+    - text: '**Native ETH only.** Tracking follows ETH rather than ERC-20 tokens, so swapping ETH into tokens and back can lower impurity scores. Recall on the proxy ground truth is 74.08%.'
       section: S7.SS2.SSS3
     - text: '**Implementation.** Cross-chain tracking needs a custom parser for every bridge protocol, and the algorithms were not run on other EVM-compatible chains, only timed against their block intervals.'
       section: S7.SS3

@@ -17,7 +17,7 @@ links:
   doi: 10.48550/arXiv.2505.24724
 paper:
   html: https://arxiv.org/html/2505.24724v1
-tldr: Blockchain transactions can talk. We present the first large-scale analysis of the natural-language messages people embed in Ethereum transactions, covering who sends them, what they say, and what that means for security and regulation.
+tldr: Blockchain transactions can talk. We present the first large-scale analysis of natural-language messages embedded in Ethereum transactions, covering who sends them, what they say, and what that means for security and regulation.
 facts:
   - value: 3,134
     label: days of Ethereum history, from genesis to February 2024
@@ -31,7 +31,7 @@ methodology:
   summary: A full crawl of Ethereum, filtered down to human-readable messages, then classified with language models and analysed as a network.
   section: S3
   points:
-    - text: '**Data.** Every Ethereum transaction from the genesis block (30 July 2015) to block 19,314,987 (26 February 2024), focusing on transfers between two externally owned accounts, whose input data can carry free text.'
+    - text: '**Data.** Every Ethereum transaction from the genesis block (30 July 2015) to block 19,314,987 (26 February 2024), focusing on transfers between two externally owned accounts, whose input data field can carry a free-text message.'
       section: S3
     - text: '**Decoding.** Input data that decodes as UTF-8 text gives 5,238,336 candidate messages, about 0.48 GB.'
       section: S3
@@ -57,7 +57,7 @@ limitations:
   summary: Where the analysis relies on language models, what the data does and does not cover, and what comes next.
   section: S12
   points:
-    - text: '**Language models as assistants.** Language, topic and sentiment labels come from LLMs, whose outputs are sensitive to prompt design and model behaviour. Prompts were carefully designed and labels checked by human review; the LLM is not treated as ground truth.'
+    - text: '**Language models as assistants.** Language, topic and sentiment labels come from LLMs, whose outputs depend on prompt design and model behaviour. Prompts were carefully designed and labels checked by human review; the LLM is not treated as ground truth.'
       section: S12
     - text: '**A snapshot of Ethereum.** The data ends in February 2024, over 87% of Ethereum’s history as of May 2025, and covers only messages between externally owned accounts that decode as UTF-8 text.'
       section: S3

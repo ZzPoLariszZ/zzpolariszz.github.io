@@ -64,7 +64,7 @@ const jsonLd = {
         <p>
           I'm a third-year PhD student at the
           <a class="hero__key" href={site.affiliation.universityUrl}>University of Birmingham</a>, in the
-          <a href={site.affiliation.unitUrl}>Centre for Cyber Security and Privacy</a>, where I'm fortunate to be
+          <a href={site.affiliation.unitUrl}>Centre for Cyber Security and Privacy</a>, where I'm lucky to be
           co-supervised by <a class="hero__key" href={site.supervisors[0].url}>{site.supervisors[0].name}</a> and
           <a class="hero__key" href={site.supervisors[1].url}>{site.supervisors[1].name}</a>. Before Birmingham, I received my MSc in
           Information Security from <a href="https://www.ucl.ac.uk/">University College London</a> with Distinction.
@@ -306,7 +306,9 @@ const jsonLd = {
     color: var(--ink-2);
   }
 
+  /* A title, so it wraps like one (balanced), not like a paragraph. */
   .education__thesis {
+    text-wrap: balance;
     margin-top: 0.15rem;
     font-size: 0.8125rem;
     line-height: 1.45;
@@ -314,8 +316,7 @@ const jsonLd = {
   }
 
   .education__thesis em {
-    font-family: var(--serif);
-    font-size: 1.05em;
+    font-style: italic;
   }
 
   .section {

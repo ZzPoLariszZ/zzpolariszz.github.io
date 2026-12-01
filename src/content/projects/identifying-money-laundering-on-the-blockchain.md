@@ -1,7 +1,7 @@
 ---
 title: Identifying Money Laundering on the Blockchain
 summary: An adaptive anti-money-laundering detection system for digital-asset markets that combines real-time fund tracing, machine learning and explainable risk reports.
-dek: An adaptive anti-money-laundering detection system for digital-asset markets that combines real-time fund tracing, machine learning and risk reports explained by large language models.
+dek: An adaptive anti-money-laundering system for digital-asset markets, combining real-time fund tracing, machine learning and risk reports explained by large language models.
 kind: research-project
 period:
   start: 2025-02-28

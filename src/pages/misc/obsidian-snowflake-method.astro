@@ -17,7 +17,7 @@ const product = site.products.find((p) => p.id === 'obsidian-snowflake-method')!
       <div>
         <p class="enter-rise" style="--i: 0"><Pill>{product.kind}</Pill></p>
         <h1 class="enter-rise" style="--i: 1">{product.name}</h1>
-        <p class="lead enter-rise" style="--i: 2">{product.description} It is free and open source.</p>
+        <p class="lead enter-rise" style="--i: 2">{product.description} It is free and fully open source.</p>
         <div class="actions enter-rise" style="--i: 3">
           <Button href={product.repo} variant="primary" icon="github" iconEnd="external">View on GitHub</Button>
           <Button href="/misc/" variant="ghost" icon="arrow-left">Back to Misc</Button>
@@ -75,7 +75,6 @@ const product = site.products.find((p) => p.id === 'obsidian-snowflake-method')!
 
   .notice__text {
     margin-top: var(--space-2);
-    font-family: var(--serif);
     font-size: var(--text-lead);
     color: var(--ink-2);
   }

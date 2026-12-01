@@ -2,7 +2,7 @@
 /**
  * A research topic on the home page, as a card: a small illustration beside the
  * title and one line, with "Explore" at the end. The whole card is one link.
- * Type matches the product card on the Misc page. Cards are stacked, so each
+ * Type matches the product card on the Misc page: serif title, sans description. Cards are stacked, so each
  * fades up on its own as it scrolls in (src/scripts/reveal.ts).
  */
 import type { Topic } from '../../lib/content';
@@ -17,7 +17,7 @@ const { topic } = Astro.props;
 const href = `/research/${topic.id}/`;
 ---
 
-<article class="topic-tile" data-reveal>
+<article class="topic-tile art-card" data-reveal>
   <ArtTile
     name={topic.data.illustration}
     tint={topic.data.tint}
@@ -68,14 +68,6 @@ const href = `/research/${topic.id}/`;
     border-radius: 20px;
   }
 
-  .topic-tile :global(.art-tile .illo) {
-    transition: scale 700ms var(--ease-out);
-  }
-
-  .topic-tile:hover :global(.art-tile .illo) {
-    scale: 1.04;
-  }
-
   .topic-tile__title {
     font-size: var(--text-h2);
   }
@@ -103,7 +95,6 @@ const href = `/research/${topic.id}/`;
   .topic-tile__short {
     margin-top: var(--space-3);
     max-width: 42rem;
-    font-family: var(--serif);
     font-size: var(--text-prose);
     line-height: 1.55;
     color: var(--ink-2);

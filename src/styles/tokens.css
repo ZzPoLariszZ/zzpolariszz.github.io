@@ -74,10 +74,11 @@
    */
   --text-display: clamp(2.5rem, 2.0961rem + 1.7949vw, 4.25rem); /* 40 → 68 */
   --text-h1: clamp(2rem, 1.7692rem + 1.0256vw, 3rem); /* 32 → 48 */
+  --text-title: clamp(2.125rem, 1.8365rem + 1.2821vw, 3.375rem); /* 34 → 54: article titles */
   --text-h2: clamp(1.625rem, 1.5096rem + 0.5128vw, 2.125rem); /* 26 → 34 */
   --text-h3: clamp(1.1875rem, 1.1154rem + 0.3205vw, 1.5rem); /* 19 → 24 */
-  --text-lead: clamp(1.125rem, 1.0673rem + 0.2564vw, 1.375rem); /* 18 → 22 */
-  --text-prose: clamp(1.0625rem, 1.0192rem + 0.1923vw, 1.25rem); /* 17 → 20 */
+  --text-lead: clamp(1.1875rem, 1.1298rem + 0.2564vw, 1.4375rem); /* 19 → 23 */
+  --text-prose: clamp(1.125rem, 1.0962rem + 0.1282vw, 1.25rem); /* 18 → 20 */
   --text-body: clamp(1rem, 0.9856rem + 0.0641vw, 1.0625rem); /* 16 → 17 */
   --text-ui: 0.9375rem; /* 15 */
   --text-small: 0.875rem; /* 14 */

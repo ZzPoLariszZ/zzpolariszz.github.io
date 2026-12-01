@@ -5,6 +5,8 @@ import PublicationItem from '../../components/academic/PublicationItem.astro';
 import ArtTile from '../../components/illustrations/ArtTile.astro';
 import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
 import Button from '../../components/ui/Button.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Toc from '../../components/ui/Toc.astro';
 import TopicTags from '../../components/ui/TopicTags.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getContent, relatedToProject, topicsOf, type Project } from '../../lib/content';
@@ -25,59 +27,54 @@ const { Content } = await render(project);
 const topics = await topicsOf(project);
 const related = await relatedToProject(project);
 const period = formatPeriod(data.period);
+const sections = [
+  ...(data.highlights.length > 0 ? [{ id: 'highlights', label: 'Highlights' }] : []),
+  { id: 'description', label: 'Public description' },
+];
 ---
 
 <BaseLayout title={data.title} description={data.summary} type="article">
   <article>
-    <header class="project-header container">
-      <Breadcrumbs items={[{ label: 'Projects', href: '/projects/' }, { label: data.title }]} />
-      <div class="project-header__grid">
-        <div>
-          <p class="label enter-rise" style="--i: 0">{projectKind[data.kind]} · {period}</p>
-          <h1 class="enter-rise" style="--i: 1">{data.title}</h1>
-          <p class="lead enter-rise" style="--i: 2">{data.dek ?? data.summary}</p>
-          {
-            data.links.length > 0 && (
-              <ul class="project-links enter-rise" style="--i: 3" role="list">
-                {data.links.map((link) => (
-                  <li>
-                    <Button href={link.url} variant="ghost" iconEnd="external">
-                      {link.label}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )
-          }
+    <header class="article-hero">
+      <div class="container">
+        <Breadcrumbs items={[{ label: 'Projects', href: '/projects/' }, { label: data.title }]} />
+        <div class="article-grid">
+          <div class="article-main">
+            <ArtTile name={data.illustration} tint={data.tint} class="article-tile" />
+            <h1 class="article-title enter-rise" style="--i: 1">{data.title}</h1>
+            <p class="lead enter-rise" style="--i: 2">{data.dek ?? data.summary}</p>
+            {
+              data.links.length > 0 && (
+                <ul class="project-links enter-rise" style="--i: 3" role="list">
+                  {data.links.map((link) => (
+                    <li>
+                      <Button href={link.url} variant="ghost" iconEnd="external">
+                        {link.label}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+          </div>
         </div>
-        <ArtTile name={data.illustration} tint={data.tint} size="lg" class="project-art enter-rise" />
       </div>
     </header>
 
-    <div class="container project-body">
-      <div class="project-main">
-        {
-          data.highlights.length > 0 && (
-            <section aria-labelledby="highlights-title" class="highlights" data-reveal>
-              <h2 id="highlights-title">Highlights</h2>
-              <ul role="list">
-                {data.highlights.map((h) => (
-                  <li>{h}</li>
-                ))}
-              </ul>
-            </section>
-          )
-        }
-        <section aria-labelledby="description-title" class="description">
-          <h2 id="description-title">Public description</h2>
-          <div class="prose" data-reveal>
-            <Content />
-          </div>
-        </section>
-      </div>
+    <div class="container article-grid article-body">
+      <Toc items={sections} />
 
-      <aside class="project-meta" aria-label="Project details">
-        <dl>
+      <aside class="article-aside" aria-label="Project details">
+        <p class="label">Details</p>
+        <dl class="meta-list">
+          <div>
+            <dt>Type</dt>
+            <dd>{projectKind[data.kind]}</dd>
+          </div>
+          <div>
+            <dt>Period</dt>
+            <dd>{period}</dd>
+          </div>
           {
             data.funding && (
               <>
@@ -131,15 +128,36 @@ const period = formatPeriod(data.period);
             )
           }
           <div>
-            <dt>Period</dt>
-            <dd>{period}</dd>
-          </div>
-          <div>
             <dt>Topics</dt>
             <dd><TopicTags topics={topics} /></dd>
           </div>
         </dl>
+        <button class="copy-link js-only" type="button" data-copy-url>
+          <Icon name="link" size={15} />
+          <span data-copy-label>Copy link</span>
+        </button>
       </aside>
+
+      <div class="article-main">
+        {
+          data.highlights.length > 0 && (
+            <section id="highlights" aria-labelledby="highlights-title" class="highlights" data-reveal>
+              <h2 id="highlights-title">Highlights</h2>
+              <ul role="list">
+                {data.highlights.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        <section id="description" aria-labelledby="description-title" class="description">
+          <h2 id="description-title">Public description</h2>
+          <div class="prose" data-reveal>
+            <Content />
+          </div>
+        </section>
+      </div>
     </div>
 
     {
@@ -163,46 +181,16 @@ const period = formatPeriod(data.period);
   </article>
 </BaseLayout>
 
+<script>
+  import '../../scripts/copy';
+</script>
+
 <style>
-  .project-header {
-    padding-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-  }
-
-  .project-header__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem);
-    align-items: center;
-    gap: clamp(2rem, 1rem + 4vw, 5rem);
-    margin-top: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
-  }
-
-  h1 {
-    margin-top: var(--space-3);
-    font-size: var(--text-h1);
-    max-width: 22ch;
-  }
-
-  .lead {
-    margin-top: var(--space-5);
-    max-width: 38rem;
-  }
-
   .project-links {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: var(--space-6);
-  }
-
-  .project-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 17rem;
-    gap: clamp(2rem, 1rem + 5vw, 6rem);
-    padding-top: var(--section-sm);
-  }
-
-  .project-main {
-    max-width: 42rem;
   }
 
   .highlights {
@@ -215,8 +203,6 @@ const period = formatPeriod(data.period);
   }
 
   .highlights ul {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
     border-top: 1px solid var(--line);
   }
 
@@ -224,9 +210,8 @@ const period = formatPeriod(data.period);
     position: relative;
     padding: var(--space-4) var(--space-4) var(--space-4) 1.4rem;
     border-bottom: 1px solid var(--line);
-    font-family: var(--serif);
-    font-size: 1.125rem;
-    line-height: 1.4;
+    font-size: 1.0625rem;
+    line-height: 1.45;
   }
 
   .highlights li::before {
@@ -238,32 +223,6 @@ const period = formatPeriod(data.period);
     height: 0.45rem;
     border-radius: 50%;
     background: var(--clay);
-  }
-
-  .project-meta {
-    align-self: start;
-    position: sticky;
-    top: calc(var(--header-h) + 2rem);
-  }
-
-  .project-meta dl {
-    border-top: 1px solid var(--line);
-  }
-
-  .project-meta dl > div {
-    padding-block: 0.75rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .project-meta dt {
-    font-size: var(--text-caption);
-    letter-spacing: 0.01em;
-    color: var(--ink-3);
-  }
-
-  .project-meta dd {
-    margin: 0.15rem 0 0;
-    font-size: var(--text-ui);
   }
 
   .phases {
@@ -305,24 +264,4 @@ const period = formatPeriod(data.period);
     border-top-color: var(--line-strong);
   }
 
-  @media (max-width: 991.98px) {
-    .project-header__grid,
-    .project-body {
-      grid-template-columns: 1fr;
-    }
-
-    .project-header__grid :global(.project-art) {
-      max-width: 18rem;
-    }
-
-    .project-meta {
-      position: static;
-    }
-  }
-
-  @media (max-width: 567.98px) {
-    .highlights ul {
-      grid-template-columns: 1fr;
-    }
-  }
 </style>

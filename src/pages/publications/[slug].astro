@@ -364,10 +364,12 @@ const jsonLd = {
     margin-top: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
   }
 
+  /* Wraps on phones, so venue and ranking badges never push the page sideways. */
   .paper-header__badges {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--space-3) var(--space-4);
   }
 
   .paper-header__badges :global(.paper-art) {
@@ -546,7 +548,6 @@ const jsonLd = {
   }
 
   .findings p {
-    font-family: var(--serif);
     font-size: var(--text-prose);
     line-height: 1.55;
   }
