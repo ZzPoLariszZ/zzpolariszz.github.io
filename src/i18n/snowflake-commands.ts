@@ -27,7 +27,7 @@ export interface CommandGroup {
   commands: Command[];
 }
 
-export const source = '36131cd7379848e8';
+export const source = '326e7dfefc517375';
 
 /** Groups in page order, each with its commands; `id:where` marks a command offered only somewhere. */
 const layout: [group: string, commands: string[]][] = [

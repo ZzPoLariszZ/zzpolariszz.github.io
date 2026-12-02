@@ -33,7 +33,7 @@ export interface SettingSection {
   parts: SettingPart[];
 }
 
-export const source = 'e78920ea9b4d7d90';
+export const source = '1d1f78ebdb9de6a9';
 
 /**
  * Sections in the tab's order, each made of parts under their sub-headings
