@@ -4,6 +4,16 @@
 # `link` (optional) points to a page on this site; venue.url points outside.
 # `links` (optional) are small extra links after the venue, e.g. pull requests.
 
+- id: www27-pc
+  category: program-committee
+  role: Programme Committee Member
+  venue:
+    short: WWW '27
+    full: The ACM Web Conference 2027
+    url: https://www2027.thewebconf.org/
+  year: 2027
+  detail: Social Networks and Social Media Track
+
 - id: www26-pc
   category: program-committee
   role: Programme Committee Member
@@ -62,6 +72,16 @@
     url: https://www.web3scholar.org/wsc2026
   year: 2026
   detail: Hong Kong, China
+
+- id: uob-seminar-25
+  category: talks
+  role: Seminar Speaker
+  venue:
+    short: UoB
+    full: University of Birmingham
+    url: https://www.birmingham.ac.uk/
+  year: 2025
+  detail: Birmingham, UK
 
 - id: uob-security-networks-25
   category: teaching

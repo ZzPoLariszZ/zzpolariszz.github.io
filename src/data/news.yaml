@@ -4,6 +4,17 @@
 # `highlight: true` adds the accent dot and a badge.
 # `publication` / `project` link the item to its record (by file name).
 
+- id: 2026-11-06-www27-pc
+  date: 2026-11-06
+  kind: service
+  text: Serving as a member of the Programme Committee for the Social Networks and Social Media Track of *The ACM Web Conference 2027* ([WWW '27](https://www2027.thewebconf.org/)).
+
+- id: 2026-09-29-bluedot-rapid-grant
+  date: 2026-09-29
+  kind: funding
+  highlight: true
+  text: Funding ($5,000) from the *Rapid Grants Program* ([BlueDot Impact](https://bluedot.org/grants/rapid)) as Main Applicant.
+
 - id: 2026-04-23-wsc-talk
   date: 2026-04-23
   kind: talk
@@ -25,6 +36,11 @@
   date: 2026-01-12
   kind: milestone
   text: Started the third year of my PhD.
+
+- id: 2025-12-04-uob-seminar
+  date: 2025-12-04
+  kind: talk
+  text: Seminar at the *University of Birmingham* ([UoB](https://www.birmingham.ac.uk/)), Birmingham, UK.
 
 - id: 2025-11-02-www26-pc
   date: 2025-11-02
