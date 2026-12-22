@@ -336,21 +336,23 @@ const jsonLd = {
           }
         </ul>
         <p class="thanks__label">{c.thanks.support}</p>
-        <ul role="list" class="thanks__links">
+        <ul role="list" class="actions actions--tight">
           {
             sponsors.map((sp) => (
               <li>
                 <a href={sp.url} target="_blank" rel="noopener">
+                  <Icon name={sp.icon} size={17} />
                   {sp.name}
-                  <Icon name="external" size={13} />
+                  <Icon name="external" size={13} class="actions__end" />
                 </a>
               </li>
             ))
           }
           <li>
             <button type="button" popovertarget="sf-pay">
-              <Icon name="qr" size={13} />
+              <Icon name="wechat" size={17} />
               {s.pay.button}
+              <Icon name="qr" size={14} class="actions__end" />
             </button>
           </li>
         </ul>
@@ -360,14 +362,14 @@ const jsonLd = {
         <span class="thanks__icon"><Icon name="bulb" size={18} /></span>
         <h3 id="feedback-title">{c.thanks.feedbackTitle}</h3>
         <p>{c.thanks.feedbackText}</p>
-        <ul role="list" class="feedback">
+        <ul role="list" class="actions">
           {
             feedback.map((f) => (
               <li>
                 <a href={f.href} target="_blank" rel="noopener">
                   <Icon name={f.icon} size={17} />
                   {f.label}
-                  <Icon name="external" size={13} class="feedback__ext" />
+                  <Icon name="external" size={13} class="actions__end" />
                 </a>
               </li>
             ))
@@ -872,15 +874,12 @@ const jsonLd = {
     color: var(--ink-3) !important;
   }
 
-  .thanks__links,
   .credits {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
   }
 
-  .thanks__links a,
-  .thanks__links button,
   .credits a {
     display: inline-flex;
     align-items: center;
@@ -893,27 +892,25 @@ const jsonLd = {
     text-decoration: none;
   }
 
-  /* The WeChat Pay button opens its pop-out; it looks like the links beside it. */
-  .thanks__links button {
-    background: none;
-    font-family: inherit;
-    cursor: pointer;
-  }
-
-  .thanks__links a:hover,
-  .thanks__links button:hover,
   .credits a:hover {
     border-color: var(--ink-3);
     color: var(--ink);
   }
 
-  .feedback {
+  /* Ways to support and to send feedback, one to a row. WeChat Pay is a button, since it opens its pop-out. */
+  .actions {
     display: grid;
     gap: 0.5rem;
     margin-top: var(--space-2);
   }
 
-  .feedback a {
+  /* Under a label of its own, the list starts right away. */
+  .actions--tight {
+    margin-top: 0;
+  }
+
+  .actions a,
+  .actions button {
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -926,15 +923,26 @@ const jsonLd = {
     text-decoration: none;
   }
 
-  .feedback a:hover {
+  .actions button {
+    width: 100%;
+    border: 0;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .actions a:hover,
+  .actions button:hover {
     box-shadow: inset 0 0 0 1px var(--line-strong);
   }
 
-  .feedback :global(.icon) {
+  .actions :global(.icon) {
     color: var(--accent);
   }
 
-  .feedback :global(.feedback__ext) {
+  .actions :global(.actions__end) {
     margin-left: auto;
     color: var(--ink-3);
   }
@@ -1216,6 +1224,13 @@ const jsonLd = {
     margin-top: 0.3rem;
     font-size: 0.8em;
     white-space: nowrap;
+  }
+
+  @media (max-width: 389.98px) {
+    .route__steps :global(br + code) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 
   .route__steps :global(a) {

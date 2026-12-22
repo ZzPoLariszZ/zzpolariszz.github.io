@@ -119,6 +119,11 @@ html.sf:lang(zh) :is(main, footer) {
   text-align: justify;
 }
 
+/* Code keeps its own spacing. */
+html.sf:lang(zh) pre {
+  text-align: start;
+}
+
 /* Command blocks on the Local API pages, each with a copy button (src/scripts/copy-code.ts). */
 html.sf .copyable {
   position: relative;
@@ -128,8 +133,11 @@ html.sf .copyable + .copyable {
   margin-top: 0.5rem;
 }
 
+/* A long command wraps, so all of it can be read and none of it runs under the button. Copying keeps it on one line. */
 html.sf .copyable > pre {
   padding-right: 6.5rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 html.sf .copyable__button {

@@ -188,6 +188,14 @@ const copy = {
     white-space: nowrap;
   }
 
+  /* On a phone the longest commands are wider than the page, so there they may. */
+  @media (max-width: 719.98px) {
+    .doc :global(:not(pre) > code) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
   .doc :global(pre) {
     margin-top: 1.25em;
     padding: 1rem 1.15rem;

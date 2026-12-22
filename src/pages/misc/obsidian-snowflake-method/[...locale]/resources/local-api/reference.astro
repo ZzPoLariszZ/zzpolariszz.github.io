@@ -102,6 +102,9 @@ const copy = {
 }[lang];
 
 const accessLevels: Access[] = ['read', 'write', 'delete'];
+/** An address that breaks after a slash, never inside a name, where a narrow line makes it wrap. Copying is unaffected. */
+const breakable = (address: string) =>
+  address.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(?<!\/)\/(?!\/|$)/g, '/<wbr>');
 const cliOf = (id: string) => `obsidian snowflake-method:api op=${id}`;
 ---
 
@@ -196,7 +199,7 @@ const cliOf = (id: string) => `obsidian snowflake-method:api op=${id}`;
                   <details>
                     <summary>
                       <span class:list={['method', `method--${op.method}`]}>{op.method.toUpperCase()}</span>
-                      <code class="op__path">{op.path}</code>
+                      <code class="op__path" set:html={breakable(op.path)} />
                       <span class="op__summary">{summary(op.id, op.summary)}</span>
                       <span class:list={['access', `access--${op.access}`]} lang={lang === 'zh' ? 'zh-CN' : 'en'}>
                         {copy.access[op.access]}
@@ -216,7 +219,7 @@ const cliOf = (id: string) => `obsidian snowflake-method:api op=${id}`;
                       <div class="op__desc" lang="en" set:html={op.description} />
 
                       <h3 lang={lang === 'zh' ? 'zh-CN' : 'en'}>{copy.call}</h3>
-                      <pre class="op__call"><code>{`${op.method.toUpperCase()} ${api.baseUrl}${op.path}`}</code></pre>
+                      <pre class="op__call"><code set:html={breakable(`${op.method.toUpperCase()} ${api.baseUrl}${op.path}`)} /></pre>
                       <pre class="op__call"><code>{cliOf(op.id)}</code></pre>
 
                       {op.params.length > 0 && (
@@ -532,11 +535,12 @@ const cliOf = (id: string) => `obsidian snowflake-method:api op=${id}`;
     scroll-margin-top: calc(var(--header-h) + 5rem);
   }
 
+  /* Two lines: the address, then what the operation does, each with the whole width, so neither is cut off. */
   .op summary {
     display: grid;
-    grid-template-columns: 4.25rem minmax(0, auto) minmax(0, 1fr) auto auto;
+    grid-template-columns: 4.25rem minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: var(--space-3);
+    gap: 0.15rem var(--space-3);
     padding: 0.7rem 0.25rem;
     cursor: pointer;
     list-style: none;
@@ -557,11 +561,17 @@ const cliOf = (id: string) => `obsidian snowflake-method:api op=${id}`;
   }
 
   .op__summary {
+    grid-column: 2;
+    grid-row: 2;
     font-size: var(--text-small);
+    line-height: 1.45;
     color: var(--ink-3);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  }
+
+  /* The badges and the arrow stand beside both lines. */
+  .op summary :is(.method, .access),
+  .op summary :global(.op__chev) {
+    grid-row: 1 / span 2;
   }
 
   .op summary :global(.op__chev) {
@@ -576,12 +586,6 @@ const cliOf = (id: string) => `obsidian snowflake-method:api op=${id}`;
   @media (max-width: 719.98px) {
     .op summary {
       grid-template-columns: 4.25rem minmax(0, 1fr) auto;
-    }
-
-    .op__summary {
-      grid-column: 2 / -1;
-      grid-row: 2;
-      white-space: normal;
     }
 
     .op summary :global(.op__chev) {
@@ -638,7 +642,7 @@ const cliOf = (id: string) => `obsidian snowflake-method:api op=${id}`;
   }
 
   .op__body {
-    padding: var(--space-2) 0.25rem var(--space-6) calc(4.25rem + var(--space-3));
+    padding: var(--space-2) 0.25rem var(--space-6) calc(4.5rem + var(--space-3));
     font-size: var(--text-small);
     line-height: 1.55;
     color: var(--ink-2);

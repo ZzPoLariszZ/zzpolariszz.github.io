@@ -94,6 +94,15 @@ if (untranslated.length) {
   console.warn(`! src/data/snowflake/openapi.zh.json has no Chinese for: ${untranslated.join(', ')}`);
 }
 
+// The Resources menu says how many operations there are, in both languages.
+const operations = Object.values(spec.paths)
+  .flatMap((item) => Object.values(item))
+  .filter((op) => op?.operationId).length;
+const menu = readFileSync(join(root, 'src/i18n/snowflake.ts'), 'utf8');
+for (const [, count] of menu.matchAll(/referenceText: '\D*(\d+)/g)) {
+  if (Number(count) !== operations) console.warn(`! src/i18n/snowflake.ts says ${count} operations (referenceText); the contract has ${operations}`);
+}
+
 /* Commands and settings ------------------------------------------------------ */
 
 // The Commands and Settings pages are the site's own copies of the README's

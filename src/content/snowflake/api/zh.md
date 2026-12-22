@@ -1,7 +1,7 @@
 ---
 title: 本地接口
 description: "雪花写作法插件的 RESTful API，由插件在它运行的电脑上直接应答，供同一台电脑上的工具和程序使用。"
-source: 1e3dce8dc803c716
+source: 2c66475a6d63218b
 ---
 
 雪花写作法插件的 RESTful API，由插件在它运行的电脑上直接应答，供同一台电脑上的工具和程序使用。
@@ -20,8 +20,8 @@ source: 1e3dce8dc803c716
 | 启用本地接口 | 在 `127.0.0.1` 的下方端口上应答调用。默认关闭。 |
 | 端口 | 默认为 `27125`。同时打开两个仓库时，需要使用两个不同的端口。 |
 | 访问权限 | **只读**（默认）、**读写**，或**读写和删除**。 |
-| 访问令牌 | 在本设备上生成，保存在 Obsidian 的钥匙串中。复制后交给调用方。生成新令牌后，旧令牌随即失效。把它从钥匙串中移除同样会使它失效，并停止监听服务。 |
-| 命令行桥接 | 通过 Obsidian 自带的命令行应答同样的操作。默认关闭。这种方式不需要令牌。 |
+| 访问令牌 | 在本设备上生成，保存在 Obsidian 的钥匙串中，复制后交给调用方。生成新令牌后，旧令牌随即失效。从钥匙串中移除也会使它失效，并停止监听服务。 |
+| 命令行桥接 | 通过 Obsidian 自带的命令行应答同样的操作。默认关闭。不需要令牌。 |
 
 监听服务只绑定 `127.0.0.1`。来自网页的调用一律拒绝：网页发出的请求总会注明来源，而本地接口不接受任何注明来源的调用。
 
@@ -71,7 +71,7 @@ obsidian snowflake-method:api op=listProjects
 
 **列表。** 用 `offset` 和 `limit` 分页。默认每页 100 条，最多 500 条。
 
-**错误。** 每个错误都是一份问题文档（RFC 9457），带有固定不变的 `code`。请按错误码分别处理。接口约定在 `x-snowflake-problems` 下列出了所有错误码。
+**错误。** 每个错误都是一份问题文档（RFC 9457），带有固定不变的 `code`。请按错误码分别处理。接口约定在 `x-snowflake-problems` 下列出了所有错误码，问题文档中的 `title` 和 `status` 始终与那里一致。某个错误码另外附带的信息用别的字段名给出，例如 `concurrent-change` 的 `currentEtag`、`duplicate-field-title` 的 `fieldTitle`。`invalid-reference` 会在 `pointer` 中指出被拒绝的引用位于请求体的哪个位置，例如 `/pov/character` 或 `/characters/0`。
 
 **访问权限。** 每个操作都需要三个级别之一，写在 `x-snowflake-access` 中。超出作者所设级别的调用会返回 `403 access-denied`，并说明它需要的级别。轮到某个调用执行时会重新检查级别，所以作者在它排队期间调低了权限的话，它会按新的级别处理。
 
@@ -85,15 +85,27 @@ obsidian snowflake-method:api op=listProjects
 
 **新笔记的字段。** 新建角色、场景或世界观笔记时，如果不传 `customFields`，笔记会带上该种类默认字段模板中的字段，和插件自己的表单一样。传入 `customFields`（包括空列表）时，笔记的字段就恰好是传入的这些。
 
+**新笔记的进度。** 新建角色、场景或世界观笔记时，如果不传 `progressStatus`，进度从 `not-started` 开始，和插件自己的表单一样。传入 `progressStatus`（包括 null）时，进度就是传入的值。
+
+**已经删除的笔记。** 一篇笔记可能仍然提到已经删除的笔记，比如场景的视角人物、某个时段的结束时间，或者与某个人物的关系。读取时，这样的笔记以链接显示的名称给出，`id` 为 null。如果把读到的内容原样发回，只要被修改的笔记在同一位置仍保留这个引用，就会被接受，链接也保持原样。值为 null 的 `id` 出现在其他位置时，会返回 `422 invalid-reference`，不写入任何内容。
+
 **重命名。** 笔记改名时，Obsidian 会改写指向它的链接。如果作者让 Obsidian 先询问，它会弹出对话框等待确认，而调用方无法回应对话框。因此，当 Obsidian **文件与链接**设置中的**始终更新内部链接**关闭时，任何会重命名笔记或文件夹的改动都会在写入之前返回 `409 link-updates-ask`。`GET /v1` 返回的 `canRename` 会说明当前用的是哪一种设置。
 
 **重命名之后。** Obsidian 改写链接时可能会把它缩短。这时健康检查会把 `incomplete-link` 报告为可修复的问题，`repairProject` 会把这些链接补回完整路径。
+
+**修复。** `repairProject` 补回项目缺少的内容，不会改动笔记里写下的任何内容。场景的时间和地点保持原来的写法，无论是笔记还是普通文字。原本就没有问题的笔记会列在 `unchanged` 中。
+
+**旧格式的笔记。** `getProjectHealth` 在 `outdatedNotes` 中统计由旧版本写下的笔记，其中包括标有 `needsMigration` 的角色、场景和世界观笔记。`migrateProjectNotes` 更新这些笔记，并在 `migrated` 中说明更新了多少篇。区段标记受损的笔记会被跳过，计入 `skipped`，并且仍然标有 `needsMigration`。标有 `needsMigration` 的场景，时间和地点可能还是普通文字，更新时会为每一种写法建立一篇笔记，并列在 `created` 中。已经是最新格式的场景则保留原来的文字。
 
 **只提建议，不直接改。** `createRevision` 对一段文字提出修改建议，但不实际改动。作者会在正文旁看到一张卡片，由作者决定是否采纳。这是建议措辞的温和方式。`acceptRevision` 则执行修订所建议的改动，效果与卡片上的**接受**按钮相同。
 
 **查找和替换。** `searchProject` 按输入的文字原样查找，从不当作正则表达式。在正文笔记中，它查找全文，在其他笔记中，它逐项查找笔记记下的每一项内容，并指出所在字段。`replaceInProject` 只改动正文笔记。请先发送 `dryRun`：返回结果会说明将有多少处被改动，以及有多少条修订和伏笔落点会因此失去所指的文字。
 
-**移动笔记。** `moveManuscriptNote` 只改变阅读顺序，其他一概不动。带编号的笔记会保留原名，所以移动之后，要用 `renameManuscriptNote` 把编号改成正确的序号。
+**一键排版。** `formatManuscript` 整理段落之间的内容，范围可以是指定的笔记，也可以是整部正文，效果与排版面板中的**排版**按钮相同。两行文字之间的单个换行会变成空行，否则 Markdown 会把这两行连成一段。连续的空行会减少为一行，段落末尾和空行里的空格会去掉。段落内部一概不动，行首和词与词之间的空格都会保留。标题、列表、引用、表格、代码和特意写下的换行也保持原样。请先发送 `dryRun`：返回结果会统计每一类改动的数量，以及有多少条修订和伏笔落点会因此失去所指的文字。
+
+**移动笔记。** `moveManuscriptNote` 只改变阅读顺序，其他一概不动。带编号的笔记会保留原名，所以移动之后，要用 `renameManuscriptNote` 把编号改成正确的序号。作者开启阅读顺序时，文件列表按 `listManuscriptNotes` 给出的顺序排列正文笔记，所以在这里移动的笔记，在文件列表里也会立即移动。
+
+**首个标题。** 正文可以把每篇笔记的名称作为这篇笔记的首个标题。`renameManuscriptNote` 和 `splitManuscriptNote` 接受 `heading`，用名称作为重命名后或新拆出的笔记的首个标题。`mergeManuscriptNoteWithNext` 接受 `removeHeading`，去掉后一篇笔记开头的标题。不传这些参数时，效果与插件自己的表单默认的选择相同。与笔记名称一致的标题会跟着名称改变，作者另外写下的标题不会改动。
 
 **看板。** 时间线、节拍表和自由画布视图都通过 id 引用笔记，如果某个 id 在项目中找不到对应的内容，改动会被拒绝。时间线、时间线视图、节拍表和自由画布视图，在各自的类别中名称都不能重复。操作新建的内容，会在返回结果中给出它的 id。把场景从看板上拿下，或把时间从时间线上移除，都需要读写和删除权限，尽管笔记本身仍然保留。
 
@@ -107,7 +119,11 @@ obsidian snowflake-method:api op=listProjects
 
 **导入。** `inspectImport` 逐项列出仓库中另一个项目可以导入的内容，`runImport` 复制指定的部分。某部分离不开的内容会随它一起导入。指向未导入部分的链接会从副本中去掉，返回结果会说明是哪些。来源项目始终不会被改动。
 
-**导出。** `exportManuscript` 把纯文本或 Markdown 写进作者设定的导出文件夹或其子文件夹，不会写到别处，也不会写进任何项目的文件夹，无论是当前项目还是其他项目。`exportCanvas` 把白板文件写在该视图自己的文件旁边。除非调用中注明 `overwrite`，两者都不会覆盖已有的文件。
+**导出。** `exportManuscript` 把整部正文或其中一篇笔记写进作者设定的导出文件夹或其子文件夹，不会写到别处，也不会写进任何项目的文件夹，无论是当前项目还是其他项目。`format` 指定文件格式，可以是纯文本、Markdown、Word 文档、PDF 或图片。后三种沿用页面的排版，字体和间距由设置中的 `page.appearance` 决定，`paper` 则设定 Word 文档或 PDF 的纸张大小。PDF 由桌面端自身的打印功能生成，无法使用这项功能时，调用会返回 `409 format-unavailable`。`exportCanvas` 把白板文件写在该视图自己的文件旁边。除非调用中注明 `overwrite`，两者都不会覆盖已有的文件。
+
+**导出图片。** 图片按笔记逐篇导出。每篇笔记是一张图片，高度随文字而定，除非调用或作者指定了 `imageHeight`。指定之后，每张图片都恰好是这个像素高度，短的笔记在文字下方留白，一张放不下的笔记会拆分成多张。`imageHeight: null` 表示不指定高度。重新导出一篇笔记时，可能会留下之前导出、这次不再写入的图片。这时调用同样会被拒绝。注明 `overwrite` 时，新文件写好之后，这些图片会移到回收站。
+
+**导出文件上的标注。** PDF 每一页的页脚会标明当前页码和总页数，例如 `3/12`，一篇笔记拆分成的多张图片也一样，除非调用中注明 `pageNumbers: false`。调用或作者指定时，PDF 和图片还可以带上两种标注，一种是平铺在每页和每张图片上的水印 `watermark`，另一种是显示在页脚的作者署名 `author`。`watermarkStyle` 设定水印的字号、颜色、不透明度、角度和密度，没有传入的部分以作者的设置为准。每篇笔记各导出一个文件时，文件名以四位数的顺序编号开头，例如 `0001 第一章.txt`，除非调用中注明 `numbered: false`。
 
 **图片。** `addGalleryPictures` 按路径接收仓库中已有的图片，把它们复制到该笔记所属种类的图库文件夹。本地接口不传输图片数据本身。`removeGalleryPicture` 只有在图片位于图库文件夹中、且没有其他笔记使用它时，才会把图片文件移到回收站。
 
@@ -121,13 +137,13 @@ obsidian snowflake-method:api op=listProjects
 
 **忽略的提及。** 作者为提及设下的忽略规则没有自己的 id，所以 `listMentionIgnores` 会根据每条规则的内容推算出一个 id 来标识它。`addMentionIgnore` 接收的文字，必须与 `listNoteMentions` 返回的内容逐字保持一致。
 
-**删除。** 删除的笔记会去往作者的 Obsidian 存放已删除文件的地方。删除的任务、伏笔或修订无法恢复。如果角色、场景或世界观笔记仍被其他笔记引用，删除会被拒绝，并列出引用它的笔记，除非调用中注明 `force=true`。本地接口从不删除项目：`archiveProject` 把项目归档，`restoreProject` 再把它取回。
+**删除。** 删除的笔记会去往作者的 Obsidian 存放已删除文件的地方。删除的任务、伏笔或修订无法恢复。如果角色、场景或世界观笔记仍被其他笔记引用，删除会被拒绝，并列出引用它的笔记，除非调用中注明 `force=true`。这样删除之后，失去某一项引用的笔记会保持完整，它的 `etag` 在下次改动之前一直有效。本地接口从不删除项目：`archiveProject` 把项目归档，`restoreProject` 再把它取回。
 
 **会写入的读取。** 读取不会改动作者写下的任何内容。但和每次打开项目时一样，插件在读取时仍可能顺手修正三件事。项目被移动过时，指向第一篇正文笔记的链接会改指那篇笔记现在的位置，无法再读取的记录文件会改名另存，统计数据和提及会写入本设备专用的缓存文件。此外，如果两个项目显示插件对先前导入的记录已经过时，`inspectImport` 也可能会顺手更正这份记录。
 
 ## 操作列表
 
-接口约定中的全部 163 个操作都可以应答，包括 61 个读取、75 个写入和 27 个删除操作。
+接口约定中的全部 164 个操作都可以应答，包括 61 个读取、76 个写入和 27 个删除操作。
 
 标有 ² 的操作需要读写权限，标有 ³ 的操作需要读写和删除权限。
 
@@ -143,7 +159,7 @@ obsidian snowflake-method:api op=listProjects
 | 世界观 | `listEntities`, `createEntity`&nbsp;², `getEntity`, `updateEntity`&nbsp;², `deleteEntity`&nbsp;³, `moveEntity`&nbsp;² |
 | 词表 | `getVocabulary`, `getVocabularyTree`, `getDefinitionNode`, `createDefinitionNode`&nbsp;², `updateDefinitionNode`&nbsp;², `deleteDefinitionNode`&nbsp;³ |
 | 字段模板 | `listFieldTemplates`, `createFieldTemplate`&nbsp;², `getFieldTemplate`, `updateFieldTemplate`&nbsp;², `deleteFieldTemplate`&nbsp;³ |
-| 正文 | `getManuscript`, `listManuscriptNotes`, `getManuscriptNote`, `planManuscriptNumbering`, `createManuscriptNote`&nbsp;², `writeManuscriptNoteBody`&nbsp;², `appendManuscriptNoteBody`&nbsp;², `renameManuscriptNote`&nbsp;², `moveManuscriptNote`&nbsp;², `splitManuscriptNote`&nbsp;², `mergeManuscriptNoteWithNext`&nbsp;², `deleteManuscriptNote`&nbsp;³, `replaceInProject`&nbsp;², `exportManuscript`&nbsp;² |
+| 正文 | `getManuscript`, `listManuscriptNotes`, `getManuscriptNote`, `planManuscriptNumbering`, `createManuscriptNote`&nbsp;², `writeManuscriptNoteBody`&nbsp;², `appendManuscriptNoteBody`&nbsp;², `renameManuscriptNote`&nbsp;², `moveManuscriptNote`&nbsp;², `splitManuscriptNote`&nbsp;², `mergeManuscriptNoteWithNext`&nbsp;², `deleteManuscriptNote`&nbsp;³, `replaceInProject`&nbsp;², `formatManuscript`&nbsp;², `exportManuscript`&nbsp;² |
 | 任务 | `listTasks`, `getTask`, `listDerivedTasks`, `createTask`&nbsp;², `updateTask`&nbsp;², `moveTask`&nbsp;², `deleteTask`&nbsp;³, `purgeArchivedTasks`&nbsp;³ |
 | 伏笔 | `listForeshadowing`, `getForeshadowing`, `createForeshadowing`&nbsp;², `updateForeshadowing`&nbsp;², `addForeshadowingOccurrence`&nbsp;², `updateForeshadowingOccurrence`&nbsp;², `deleteForeshadowingOccurrence`&nbsp;³, `deleteForeshadowing`&nbsp;³ |
 | 修订 | `listRevisions`, `getRevision`, `createRevision`&nbsp;², `updateRevision`&nbsp;², `acceptRevision`&nbsp;², `discardRevision`&nbsp;³ |
@@ -159,4 +175,4 @@ obsidian snowflake-method:api op=listProjects
 
 每个操作都在 `x-snowflake-availability` 中注明实现它的开发轮次。接口约定可能先描述某个操作，之后的版本才会应答它，这样的操作在那里标为 `planned`。它会返回 `501 planned-operation`，也不会出现在本地接口提供的文档中。目前没有处于计划中的操作。
 
-每个操作还在 `x-snowflake-tier` 中标有层级：`core`、`extended` 或 `advanced`。只想提供少量工具的客户端，可以先从核心层级的操作开始。
+每个操作还在 `x-snowflake-tier` 中标有层级：`core`、`extended` 或 `advanced`。只想提供少量工具的客户端，可以先从核心层级开始。

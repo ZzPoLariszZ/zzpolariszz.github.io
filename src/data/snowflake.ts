@@ -128,6 +128,7 @@ export const inspirations = [
   { name: 'aDHL', url: 'https://github.com/tine-schreibt/aDHL' },
   { name: 'dotpm', url: 'https://github.com/dotpm/obsidian-pm' },
   { name: 'Editing Toolbar', url: 'https://github.com/pkm-er/obsidian-editing-toolbar' },
+  { name: 'Export Image', url: 'https://github.com/zhouhua/obsidian-export-image' },
   { name: 'Hider', url: 'https://github.com/kepano/obsidian-hider' },
   { name: 'Immersive Folder', url: 'https://github.com/iblinkq/immersive-folder' },
 ] as const;

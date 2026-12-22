@@ -3175,8 +3175,10 @@ paths:
       description: |
         Puts back what a project is missing: a folder, a step's note, a
         template, the note its manuscript begins with. Nothing the author wrote
-        is changed or removed. What cannot be put right this way is left, and
-        the health in the answer still names it.
+        is changed or removed. A scene keeps the times and places it names,
+        notes and plain words alike, and a link keeps the name it shows. What
+        cannot be put right this way is left, and the health in the answer
+        still names it.
       x-snowflake-access: write
       x-snowflake-availability: { status: available, round: 1 }
       x-snowflake-tier: extended
@@ -3495,6 +3497,12 @@ paths:
         foreshadowing marked there move with it. Say where to cut by the words
         the second note should begin with, or by a place in the text. Send the
         `etag` the note was read with in `If-Match`.
+
+        `heading` gives the new note its name as its first heading, as the
+        tick in the plugin's own naming form does. Left out, the new note
+        takes one where the manuscript keeps such headings: the note being
+        cut opens under a heading that says its own name, and the text going
+        has none of its own.
       x-snowflake-access: write
       x-snowflake-availability: { status: available, round: 1 }
       x-snowflake-tier: extended
@@ -3535,6 +3543,11 @@ paths:
         keeps its title and its place and takes the later one's text after its
         own, with what was marked there. The later note goes to the trash. The
         words are counted as moved and not as written.
+
+        `removeHeading` leaves out the heading the later note opens with, so
+        that none stands in the middle of the joined text. Left out, the
+        heading goes where it still says the later note's name, and stays
+        where the author wrote another.
       x-snowflake-access: write
       x-snowflake-availability: { status: available, round: 1 }
       x-snowflake-tier: extended
@@ -3800,6 +3813,65 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /projects/{projectId}/manuscript/format:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+    post:
+      operationId: formatManuscript
+      tags: [Manuscript]
+      summary: Put line breaks and spaces in order
+      description: |
+        Formats the prose of the manuscript's notes, or of the ones named, as
+        the Format button of the page's Typography panel does. A manuscript
+        pasted from plain text has a line a paragraph and nothing between
+        them, which a Markdown reader runs together into one. It often has
+        blank lines in a row and spare spaces as well. Sent with `dryRun`,
+        nothing is written and the answer says what would be.
+
+        Three kinds of change are made, all of them between two paragraphs,
+        and the answer counts each. A single line break between two lines of
+        prose is doubled. Blank lines in a row are brought down to one. The
+        spaces between two paragraphs are taken out: the ones a paragraph's
+        last line ends in, and the ones that are all a blank line holds.
+
+        Only prose and the blank lines around it are changed. A heading, a
+        list, a quote, a table, a code block, a math block, a comment and raw
+        HTML keep theirs, as does what the plugin itself wrote into a note.
+        Nothing inside a paragraph is changed: the spaces a line opens with
+        stay, as the author's indent, and so does a row of spaces between
+        two words. So does a break written on purpose, with the spaces
+        before it: under a line that ends in a backslash or `<br>`, and
+        above a line indented as code. Two spaces at a line's end are spare
+        spaces like any others, and the break under them is doubled.
+
+        Each note is changed as `replaceInProject` changes one, and left the
+        same way: a note the author typed into in that very moment, one whose
+        editor could not save what it held, and one a newer version of the
+        plugin wrote are told under `skipped`, and the rest go on.
+
+        A revision or an appearance of a thread whose passage a change
+        reaches into loses its place. `marksLost` says how many would, so a
+        dry run shows it before anything is written.
+      x-snowflake-access: write
+      x-snowflake-availability: { status: available, round: 8 }
+      x-snowflake-tier: advanced
+      x-snowflake-errors: [not-found, ambiguous-project, invalid-managed-document, read-only, project-archived]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FormattingRequest"
+      responses:
+        "200":
+          description: What was changed, or would be, note by note.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FormattingResult"
+        default:
+          $ref: "#/components/responses/Problem"
+
   /projects/{projectId}/revisions/{revisionId}/accept:
     parameters:
       - $ref: "#/components/parameters/ProjectId"
@@ -3849,6 +3921,10 @@ paths:
         whose notes are numbered may read out of count afterwards.
         `renameManuscriptNote` gives a note another name. The order is a number
         each note keeps in its properties, so the note's `etag` changes with it.
+
+        The file explorer lists a project's manuscript notes in this order too,
+        while the author has that switched on, so a note moved here moves
+        there at once.
       x-snowflake-access: write
       x-snowflake-availability: { status: available, round: 2 }
       x-snowflake-tier: extended
@@ -3949,16 +4025,37 @@ paths:
       summary: Bring a project's notes up to date
       description: |
         Rewrites the notes an older version of the plugin wrote into the
-        shape this one writes. The health check says how many there are, in
-        `outdatedNotes`. Nothing the author wrote is changed. A note whose
-        section markers are damaged is passed over and counted in `skipped`.
+        shape this one writes. They are the characters, scenes and
+        worldbuilding notes that read `needsMigration`, and every other
+        note whose version is behind. The health check says how many there
+        are, in `outdatedNotes`, and `migrated` says how many of them this
+        call brought up to date. A note whose section markers are damaged
+        is passed over and counted in `skipped`. It keeps the version it
+        had, so it still reads `needsMigration` and is counted again the
+        next time.
+
+        A scene from before its time and its place named notes says them in
+        plain words. In a scene that reads `needsMigration`, those words
+        are taken for the name of the note the author would have made. The
+        scene is pointed at the time or the place note that already goes by
+        them, whatever their case, and one is made where there is none, a
+        single note however many scenes say the same words. `created` lists
+        the notes made. A scene that is up to date keeps the plain words it
+        holds, and no note is made of them.
+
+        Nothing else the author wrote is changed. What the plugin itself
+        writes is brought level in every note, one that is up to date among
+        them: the overview a note carries of its own properties, the form
+        of its record lines and its category links, and the order of its
+        properties. The plugin's own files are brought current as well.
+        None of that is counted.
       x-snowflake-access: write
       x-snowflake-availability: { status: available, round: 2 }
       x-snowflake-tier: advanced
       x-snowflake-errors: [not-found, ambiguous-project, invalid-managed-document, read-only, project-archived]
       responses:
         "200":
-          description: How many notes were brought up to date, and the health after.
+          description: How many notes were brought up to date, the notes that were made, and the health after.
           content:
             application/json:
               schema:
@@ -4766,13 +4863,56 @@ paths:
       tags: [Manuscript]
       summary: Export the manuscript to a file
       description: |
-        Writes the manuscript, or one of its notes, as plain text or
-        Markdown into the folder the author keeps exports in, or a folder below
-        it. What the call leaves out is taken from the author's own export
-        settings. The manuscript itself is not changed.
+        Writes the manuscript, or one of its notes, into the folder the author
+        keeps exports in, or a folder below it: as plain text or Markdown, as
+        a Word document, as a PDF, or as pictures. What the call leaves out is
+        taken from the author's own export settings. The manuscript itself is
+        not changed.
+
+        A Word document, a PDF and a picture wear the dress of the manuscript's
+        page, which `page.appearance` in the settings tells and sets. They keep
+        headings, bold and italic, and say everything else as plain text does.
+        A picture is always written a note at a time. Without an
+        `imageHeight` a note is one picture as tall as its text, however
+        long it is. With one, every picture is exactly that many pixels
+        tall. A note too long for one such picture is cut as a book is into
+        pages, into numbered pictures each filled to the last line it holds.
+        A picture its text does not fill, the last of a long note or the
+        only one of a short, is left empty under it. A note past what one
+        file may hold is cut with or without a height, between two
+        paragraphs. A PDF is printed by the desktop's own shell. Where that cannot
+        be reached the call is refused with `format-unavailable`, which names
+        the `format`, and nothing is written.
+
+        A PDF and a picture may carry two marks. The `watermark` is a line
+        of words laid across every page and every picture, under the text,
+        and `watermarkStyle` says how its words are set: their size, color,
+        opacity, angle and how close they stand. The `author` is a line at
+        the foot of each, at the left. A mark that is empty is left off, and
+        a Word document and plain text carry neither.
+
+        With `pageNumbers` the foot of every page of a PDF says at the
+        right which page it is and of how many, as in `3/12`, and so does
+        the foot of every picture of a note cut into several. Each PDF
+        counts its own pages, and each note its own pictures.
+
+        Where the manuscript is written a note a file, each file's name begins
+        with its note's place in the manuscript, in four digits or more, so
+        the folder lists in reading order: `0001 Chapter 1.txt`. With
+        `numbered` false a file goes by its note's name alone, as it does
+        when the note is exported on its own.
 
         A file that already stands where one would be written is left alone and
         the call refused, unless it says `overwrite`.
+
+        Exported as pictures again, a note may be cut into fewer than before,
+        or into one where it was several. The pictures the earlier export
+        left under its name, which this one does not write, would then read
+        as part of the new set. They refuse the call as a file that stands
+        does, and the refusal lists them after the files that stand. With
+        `overwrite` they are moved to the trash once the new files are
+        written. The one picture another note of the project is exported as
+        is never taken for one of them.
 
         Nothing is written into the folder of a project, this one or another.
         The files go under the project's own name, so a `folder` that holds
@@ -4780,7 +4920,7 @@ paths:
       x-snowflake-access: write
       x-snowflake-availability: { status: available, round: 4 }
       x-snowflake-tier: advanced
-      x-snowflake-errors: [not-found, ambiguous-project, invalid-managed-document, read-only, project-archived, path-conflict]
+      x-snowflake-errors: [not-found, ambiguous-project, invalid-managed-document, read-only, project-archived, path-conflict, format-unavailable]
       requestBody:
         required: true
         content:
@@ -5374,8 +5514,13 @@ components:
     Problem:
       type: object
       description: |
-        An error, in the shape of RFC 9457. Some codes add members of their
-        own, such as `currentEtag` on a `concurrent-change`.
+        An error, in the shape of RFC 9457. `type`, `title`, `status` and
+        `code` always say what `x-snowflake-problems` says of the code. Some
+        codes add members of their own beside them, such as `currentEtag`
+        on a `concurrent-change`, and never under one of those names. An
+        `invalid-reference` says in `pointer` where the refused reference
+        stands: a JSON Pointer into the body, as `/pov/character` or
+        `/characters/0`, or `params/` followed by a parameter's name.
       required: [type, title, status, code]
       additionalProperties: true
       properties:
@@ -5404,6 +5549,9 @@ components:
         currentEtag:
           type: string
           description: The note's `etag` as it stands now, on a `concurrent-change`.
+        fieldTitle:
+          type: string
+          description: The title two of the fields share, on a `duplicate-field-title`.
 
     ProblemIssue:
       type: object
@@ -5853,7 +6001,12 @@ components:
           type: boolean
         outdatedNotes:
           type: integer
-          description: How many notes were written by an older version of the plugin and not brought up to date since.
+          description: |
+            How many notes were written by an older version of the plugin
+            and not brought up to date since: the characters, scenes and
+            worldbuilding notes that read `needsMigration`, and every other
+            note whose version is behind. `migrateProjectNotes` brings them
+            up to date.
         issues:
           type: array
           items:
@@ -5934,6 +6087,7 @@ components:
           type: [string, "null"]
         name:
           type: string
+          description: What the note is called. For a note that is gone, the name the link to it shows, or the last part of that link's path where it shows none. A task or a foreshadowing thread gives the name it last knew.
         path:
           type: [string, "null"]
           description: The note, as a path in the vault.
@@ -6282,6 +6436,7 @@ components:
           type: boolean
         needsMigration:
           type: boolean
+          description: True where an older version of the plugin wrote the note and it was not brought up to date since.
         progressStatus:
           oneOf:
             - $ref: "#/components/schemas/ProgressStatus"
@@ -6443,6 +6598,7 @@ components:
           type: boolean
         needsMigration:
           type: boolean
+          description: True where an older version of the plugin wrote the note and it was not brought up to date since.
         progressStatus:
           oneOf:
             - $ref: "#/components/schemas/ProgressStatus"
@@ -8934,13 +9090,25 @@ components:
 
     MemberRefInput:
       type: object
-      description: A note of the project, named by its id. A reference as it was read is taken, and only its `id` is looked at.
+      description: |
+        A note of the project, named by its id. A reference as it was read
+        is taken, and only its `id` is looked at.
+
+        A read tells a note that is gone by its name alone, with a null
+        `id`. Such a reference is taken as it was read where the note being
+        changed still holds it in the same place: the same list, a scene's
+        point of view, the same end of a period, or a clause of the same
+        kind in the same section. It is found there by its `name`, and the
+        link the note keeps is left exactly as it is. A null `id` anywhere
+        else is refused as `invalid-reference`. A note being made holds
+        nothing yet, so every null `id` is refused there.
       required: [id]
       additionalProperties: false
       properties:
         id:
-          type: string
+          type: [string, "null"]
           minLength: 1
+          description: Null only in a reference a read gave for a note that is gone.
         kind:
           type: [string, "null"]
         name:
@@ -9096,6 +9264,7 @@ components:
           items:
             type: string
         progressStatus:
+          description: How far along the note is. Left out, the note begins as `not-started`, as one made in the plugin's own form does. Null makes it with none.
           oneOf:
             - $ref: "#/components/schemas/ProgressStatus"
             - type: "null"
@@ -9225,6 +9394,7 @@ components:
           items:
             type: string
         progressStatus:
+          description: How far along the note is. Left out, the note begins as `not-started`, as one made in the plugin's own form does. Null makes it with none.
           oneOf:
             - $ref: "#/components/schemas/ProgressStatus"
             - type: "null"
@@ -9377,6 +9547,7 @@ components:
           items:
             type: string
         progressStatus:
+          description: How far along the note is. Left out, the note begins as `not-started`, as one made in the plugin's own form does. Null makes it with none.
           oneOf:
             - $ref: "#/components/schemas/ProgressStatus"
             - type: "null"
@@ -9546,7 +9717,7 @@ components:
           description: Where the note stood before it went to the trash.
         detached:
           type: array
-          description: The notes that listed it and no longer do.
+          description: The notes that listed it and no longer do. Each is left whole, so the `etag` a read gives of it afterwards holds until the note is next changed.
           items:
             $ref: "#/components/schemas/MemberRef"
         dangling:
@@ -9611,7 +9782,7 @@ components:
           description: How many notes went with the folder.
         detached:
           type: array
-          description: The notes that listed one of them and no longer do.
+          description: The notes that listed one of them and no longer do. Each is left whole, as a note is that lost an entry to `deleteEntity`.
           items:
             $ref: "#/components/schemas/MemberRef"
         dangling:
@@ -9865,6 +10036,14 @@ components:
           type: boolean
           default: true
           description: "Whether the numbered notes after it are renamed by one to keep the count, where the author's numbering rule is on."
+        heading:
+          type: boolean
+          description: |
+            Whether the new note takes its name as its first heading: above
+            its text, or in place of the level-one heading its text opens
+            with. Left out, it does where the note being cut opens under a
+            heading that says its own name and the text going has no heading
+            of its own.
 
     ManuscriptNoteMerge:
       type: object
@@ -9874,6 +10053,13 @@ components:
           type: boolean
           default: true
           description: "Whether the numbered notes after it are renamed by one to keep the count, where the author's numbering rule is on."
+        removeHeading:
+          type: boolean
+          description: |
+            Whether the level-one heading the later note opens with is left
+            out of the joined text, with the blank lines under it. Left out,
+            it is where that heading still says the later note's name. A note
+            that opens with anything else is joined whole.
 
     ManuscriptNoteDeletion:
       type: object
@@ -10290,6 +10476,83 @@ components:
                 enum: [read-only, changed]
                 description: "`read-only` for a note a newer version of the plugin wrote. `changed` for one the author typed into while the call ran, or whose editor could not save what it held."
 
+    FormattingRequest:
+      type: object
+      description: Which notes to format. Sent empty, every note of the manuscript is.
+      additionalProperties: false
+      properties:
+        notes:
+          type: array
+          description: The manuscript notes to change, each by its `relativePath`. Left out, every note of the manuscript.
+          items:
+            type: string
+        dryRun:
+          type: boolean
+          default: false
+          description: Whether to say what would be changed and write nothing.
+
+    FormattingResult:
+      type: object
+      required: [dryRun, lineBreaks, blankLines, spaces, notes, skipped]
+      additionalProperties: false
+      properties:
+        dryRun:
+          type: boolean
+        lineBreaks:
+          type: integer
+          description: How many single line breaks were doubled, or would be.
+        blankLines:
+          type: integer
+          description: How many blank lines were taken out from under another, or would be.
+        spaces:
+          type: integer
+          description: How many places spare spaces were taken out of, or would be. A place is the end of a paragraph, or a blank line that held nothing else.
+        notes:
+          type: array
+          description: The notes changed, or that would be, in reading order.
+          items:
+            type: object
+            required: [relativePath, path, lineBreaks, blankLines, spaces, etag, marksLost]
+            additionalProperties: false
+            properties:
+              relativePath:
+                type: string
+              path:
+                type: string
+              lineBreaks:
+                type: integer
+              blankLines:
+                type: integer
+              spaces:
+                type: integer
+              etag:
+                type: string
+                description: The note's version after the change, or as it stands for a dry run.
+              marksLost:
+                type: object
+                description: The marks kept beside the note whose passage a change reaches into.
+                required: [revisions, occurrences]
+                additionalProperties: false
+                properties:
+                  revisions:
+                    type: integer
+                  occurrences:
+                    type: integer
+        skipped:
+          type: array
+          description: Notes that hold something to format and were left as they are.
+          items:
+            type: object
+            required: [relativePath, reason]
+            additionalProperties: false
+            properties:
+              relativePath:
+                type: string
+              reason:
+                type: string
+                enum: [read-only, changed]
+                description: "`read-only` for a note a newer version of the plugin wrote. `changed` for one the author typed into while the call ran, or whose editor could not save what it held."
+
     ManuscriptNoteMove:
       type: object
       description: Where the note goes. One of `after` and `position`, and only one.
@@ -10330,14 +10593,20 @@ components:
 
     ProjectMigration:
       type: object
-      required: [migrated, skipped, health]
+      required: [migrated, skipped, created, health]
       additionalProperties: false
       properties:
         migrated:
           type: integer
+          description: Notes an older version wrote that this call brought up to date.
         skipped:
           type: integer
-          description: Notes passed over because their section markers are damaged. `repairProject` mends those first.
+          description: Notes passed over because their section markers are damaged. `repairProject` mends those first. Until then each still reads `needsMigration`.
+        created:
+          type: array
+          description: The time and place notes made for the plain words of older scenes, each as a path in the vault.
+          items:
+            type: string
         health:
           $ref: "#/components/schemas/ProjectHealth"
 
@@ -11189,26 +11458,117 @@ components:
           description: A folder below the author's export folder to write into, named from inside it. Left out, the export folder itself.
         format:
           type: string
-          enum: [md, txt]
-          description: The ending of the files' names. The text is the same in both.
+          enum: [md, txt, docx, pdf, png]
+          description: |
+            The kind of file. `md` and `txt` hold the same plain text under two
+            endings. `docx` is a Word document, `pdf` a PDF and `png` pictures.
         layout:
           type: string
           enum: [single, folder]
-          description: One file for the whole manuscript, or one file a note in a folder.
+          description: |
+            One file for the whole manuscript, or one file a note in a folder.
+            Pictures are written a note at a time whatever this says.
+        numbered:
+          type: boolean
+          description: |
+            Whether each file's name begins with its note's place in the
+            manuscript, where the manuscript is written a note a file. It
+            says nothing of one file that holds the whole manuscript, or of
+            one note exported on its own.
+        imageHeight:
+          type: [integer, "null"]
+          minimum: 1000
+          maximum: 16000
+          description: |
+            How tall every picture is, in pixels of the file written. A
+            note too long for one such picture is cut into several numbered
+            pictures, and a picture its text does not fill is left empty
+            under it. `null` asks for no height, and a note is then one
+            picture as tall as its text, however long. It says nothing of
+            the other formats.
+        watermark:
+          type: string
+          maxLength: 80
+          description: |
+            Words laid across every page of a PDF and every picture, under
+            the text. It is one line, so a line break in it is read as a
+            space. Empty for none. It says nothing of the other formats.
+        watermarkStyle:
+          type: object
+          description: |
+            How the watermark's words are set. Each measure left out is as
+            the author has it. It says nothing where there is no watermark.
+          additionalProperties: false
+          properties:
+            size:
+              type: integer
+              minimum: 8
+              maximum: 96
+              description: The size of the words, in the pixels `page.appearance` tells the text's own size in.
+            color:
+              type: string
+              pattern: "^#[0-9a-fA-F]{6}$"
+              description: The color of the words, as `#rrggbb`.
+            opacity:
+              type: integer
+              minimum: 5
+              maximum: 100
+              description: How strongly the words stand on the white ground, in the hundred.
+            rotation:
+              type: integer
+              minimum: -90
+              maximum: 90
+              description: How far the words lean, in degrees. Above nought they rise to the right, below it they fall.
+            density:
+              type: integer
+              minimum: 1
+              maximum: 15
+              description: How close the words stand to one another, from 1, the sparsest, to 15.
+        author:
+          type: string
+          maxLength: 80
+          description: |
+            A line at the foot of every page of a PDF and of every picture,
+            such as the author's name. It is one line. Empty for none. It
+            says nothing of the other formats.
         separator:
           type: string
-          enum: [blank, rule, asterisks]
-          description: What stands between two notes in a single file.
+          enum: [blank, rule, asterisks, page]
+          description: |
+            What stands between two notes in a single file. `page` begins each
+            note on a new page of a Word document or a PDF, and is read as
+            `blank` in plain text and Markdown.
         indent:
           type: boolean
-          description: Whether each paragraph begins with the indent of the project's language.
+          description: |
+            Whether each paragraph begins with the indent of the project's
+            language, in plain text and Markdown. The other formats take their
+            indent from the page's dress.
         paragraphSpacing:
           type: boolean
-          description: Whether the blank lines between paragraphs are kept.
+          description: |
+            Whether the blank lines between paragraphs are kept, in plain text
+            and Markdown. The other formats take their spacing from the page's
+            dress.
+        paper:
+          type: string
+          enum: [a4, letter, a5, b5]
+          description: The paper a Word document or a PDF is laid out for.
+        pageNumbers:
+          type: boolean
+          description: |
+            Whether the foot of every page of a PDF says which page it is
+            and of how many, as in `3/12`, at the right, where the author's
+            line stands at the left. With an `imageHeight` the pictures of
+            a note cut into several are numbered the same way. It says
+            nothing of a note in one picture, or of the other formats.
         overwrite:
           type: boolean
           default: false
-          description: Whether a file that already stands is written over.
+          description: |
+            Whether a file that already stands is written over, and whether
+            the pictures an earlier export of the same note left over are
+            moved to the trash.
 
     CanvasExport:
       type: object
@@ -11355,7 +11715,7 @@ components:
         export:
           type: object
           description: How the manuscript is exported where a call does not say.
-          required: [folder, format, layout, separator, indent, paragraphSpacing]
+          required: [folder, format, layout, numbered, imageHeight, watermark, watermarkStyle, author, separator, indent, paragraphSpacing, paper, pageNumbers]
           additionalProperties: false
           properties:
             folder:
@@ -11363,17 +11723,68 @@ components:
               description: The folder exports go into, as a path in the vault.
             format:
               type: string
-              enum: [md, txt]
+              enum: [md, txt, docx, pdf, png]
             layout:
               type: string
               enum: [single, folder]
+            numbered:
+              type: boolean
+              description: Whether each file of a manuscript written a note a file begins with its note's place in the manuscript.
+            imageHeight:
+              type: [integer, "null"]
+              minimum: 1000
+              maximum: 16000
+              description: How tall every picture is, in pixels of the file written, a short note left empty under its text and a long one cut into several. `null` where none is asked for, and a note is one picture as tall as its text.
+            watermark:
+              type: string
+              description: The words laid across every page of a PDF and every picture. Empty for none.
+            watermarkStyle:
+              type: object
+              description: How the watermark's words are set.
+              required: [size, color, opacity, rotation, density]
+              additionalProperties: false
+              properties:
+                size:
+                  type: integer
+                  minimum: 8
+                  maximum: 96
+                  description: The size of the words, in the pixels `page.appearance` tells the text's own size in.
+                color:
+                  type: string
+                  pattern: "^#[0-9a-fA-F]{6}$"
+                  description: The color of the words, as `#rrggbb`.
+                opacity:
+                  type: integer
+                  minimum: 5
+                  maximum: 100
+                  description: How strongly the words stand on the white ground, in the hundred.
+                rotation:
+                  type: integer
+                  minimum: -90
+                  maximum: 90
+                  description: How far the words lean, in degrees. Above nought they rise to the right.
+                density:
+                  type: integer
+                  minimum: 1
+                  maximum: 15
+                  description: How close the words stand to one another, from 1, the sparsest, to 15.
+            author:
+              type: string
+              description: The line at the foot of every page of a PDF and of every picture. Empty for none.
             separator:
               type: string
-              enum: [blank, rule, asterisks]
+              enum: [blank, rule, asterisks, page]
             indent:
               type: boolean
             paragraphSpacing:
               type: boolean
+            paper:
+              type: string
+              enum: [a4, letter, a5, b5]
+              description: The paper a Word document or a PDF is laid out for.
+            pageNumbers:
+              type: boolean
+              description: Whether the foot of every page of a PDF, and of every picture of a note cut into several, says which it is and of how many.
 
     SettingsPatch:
       type: object
@@ -11918,6 +12329,9 @@ x-snowflake-problems:
   session-on-break:
     status: 409
     title: The session is in a break that ends by itself.
+  format-unavailable:
+    status: 409
+    title: This device cannot make a file of that format.
   internal-error:
     status: 500
     title: The operation failed.

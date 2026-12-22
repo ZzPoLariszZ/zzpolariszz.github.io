@@ -7,11 +7,15 @@
  * one list of frames and boxes gives both languages. Boxes are the window's CSS
  * px; most follow the promo's own 小红书 crops (xhs/ep*-crop.py).
  *
- *   SNOWFLAKE_PROMO=/Volumes/Extra-Storage/video-shotcraft/snowflake-promo npm run shots:snowflake
+ *   SNOWFLAKE_PROMO=../video-shotcraft/snowflake-promo npm run shots:snowflake
  *
- * Writes src/assets/snowflake/screenshots/{en,zh}/<name>.webp (the old set is
- * replaced) and the tour's covers in src/assets/snowflake/posters. The promo's
- * files are only read. Output is committed: the deploy cannot see the promo.
+ * Writes src/assets/snowflake/screenshots/{en,zh}/<name>.webp and the tour's
+ * covers in src/assets/snowflake/posters. The promo's files are only read.
+ * Output is committed: the deploy cannot see the promo.
+ *
+ * What the series was filmed too early to show was captured on the plugin 1.0.0
+ * in the same look and has no take to cut it from (RELEASE): those files are
+ * left as they are.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -19,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const promo = process.env.SNOWFLAKE_PROMO ?? '/Volumes/Extra-Storage/video-shotcraft/snowflake-promo';
+const promo = resolve(root, process.env.SNOWFLAKE_PROMO ?? '../video-shotcraft/snowflake-promo');
 if (!existsSync(join(promo, 'capture'))) {
   console.error(`No promo project at ${promo}. Set SNOWFLAKE_PROMO.`);
   process.exit(1);
@@ -75,7 +79,6 @@ const SHOTS = {
   ms_typewriter: [series('ep13'), 700, [232, 150, 1252, 640], 960],
   ms_replace: [series('ep12'), 2193, [325, 113, 1310, 800], 960],
   ms_marks: [series('ep13'), 1120, [140, 236, 710.33, 556], 600],
-  ms_exported: [series('ep17'), 1036, [44, 40, 1440, 668], 1080],
   ms_alias: [series('ep16'), 580, [680, 76, 1120, 300], 520],
 
   // Tasks, foreshadowing, revisions, sticky notes (Episodes 14 and 15).
@@ -102,6 +105,9 @@ const SHOTS = {
   im_create: [series('ep17'), 1650, [448, 248, 992, 652], 560],
   im_update: [series('ep17'), 2340, [448, 130, 992, 440], 560],
 };
+
+/** Captured on the plugin 1.0.0: one-click formatting, and the export previews of an image and a PDF. */
+const RELEASE = ['ms_format', 'ms_preview', 'ms_pdf'];
 
 /** The tour's cover: the promo's own square cover (not its logo variant). */
 const COVERS = { en: 'out/promo-1x1-en-cover.jpg', zh: 'out/promo-1x1-zh-cover.jpg' };
@@ -138,8 +144,8 @@ function imageAt(base, lang, spec, win) {
 const out = join(root, 'src/assets/snowflake/screenshots');
 for (const lang of ['en', 'zh']) {
   const dir = join(out, lang);
-  rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
+  for (const file of readdirSync(dir)) if (!RELEASE.includes(file.replace('.webp', ''))) rmSync(join(dir, file));
 }
 
 let made = 0;
@@ -178,4 +184,4 @@ for (const [lang, rel] of Object.entries(COVERS)) {
 }
 
 console.log(`Made ${made} screenshots (${made / 2} in each language) and the tour's covers.`);
-console.log(readdirSync(join(out, 'en')).length === Object.keys(SHOTS).length ? 'All present.' : 'Some missing!');
+console.log(readdirSync(join(out, 'en')).length === Object.keys(SHOTS).length + RELEASE.length ? 'All present.' : 'Some missing!');

@@ -1,7 +1,7 @@
 ---
 title: Local API
 description: "A RESTful API for the Snowflake Method plugin, answered by the plugin itself on the computer it runs on. It is made for the tools and programs that work beside the author."
-source: 1e3dce8dc803c716
+source: 2c66475a6d63218b
 ---
 
 A RESTful API for the Snowflake Method plugin, answered by the plugin itself on the computer it runs on. It is made for the tools and programs that work beside the author.
@@ -71,7 +71,7 @@ A value that begins with `%` is read back out of percent-encoding first, which s
 
 **Lists.** `offset` and `limit` page a list, 100 by default and 500 at most.
 
-**Errors.** Every error is a problem document (RFC 9457) with a stable `code`. Branch on the code. The contract lists every code under `x-snowflake-problems`, with what it means.
+**Errors.** Every error is a problem document (RFC 9457) with a stable `code`. Branch on the code. The contract lists every code under `x-snowflake-problems`, and a problem's `title` and `status` are always the ones listed there. What a code adds of its own stands beside them under another name, such as `currentEtag` on a `concurrent-change` or `fieldTitle` on a `duplicate-field-title`. An `invalid-reference` also says in `pointer` which place in the body holds the reference it refused, such as `/pov/character` or `/characters/0`.
 
 **Access.** Each operation needs one of the three levels, said in `x-snowflake-access`. A call above the author's level answers `403 access-denied` with what it needs. The level is checked again when a call's turn comes, so a call that waited while the author lowered it is held to the new level.
 
@@ -79,21 +79,33 @@ A value that begins with `%` is read back out of percent-encoding first, which s
 
 **The author may be typing.** A manuscript note or a sticky note may be open in the plugin with words not yet saved. Those words are saved first. A change is then made only against that latest text, which is what `If-Match` is for. Once the change is sure to be made, the plugin's editor on that note closes. A call that is refused leaves the author writing where they were. So does one that meets words the plugin cannot save, on a full disk for one: it answers `409 editor-unsaved` and changes nothing.
 
-**Word counts.** Text written through the API is not counted as the author's own typing, and the modification history files it as the plugin's. Deleting a note through the API counts its words as lost, as with any deleted note.
+**Word counts.** Text written through the API is not counted as the author's own typing, and the modification history files it as the plugin's. The words of a note deleted through the API are counted as lost, as they are for any other note the author deletes.
 
 **Names.** A project, a character, a scene and a worldbuilding note keep the name they are sent, and are filed under what a file can be called: what a path cannot hold becomes a dash, and the dots at either end are left off. A manuscript note's name is its file's name, so it is kept in that form. A name of dots alone leaves nothing to file it under, and answers `422 invalid-name` before anything is written. A kind and a field template are sent a name a file can carry as it stands.
 
 **A new note's fields.** A character, a scene or a worldbuilding note made without `customFields` begins with the fields of its kind's default field template, as the plugin's own form does. Send `customFields`, an empty list among them, and the note has exactly those.
 
+**A new note's progress.** A character, a scene or a worldbuilding note made without `progressStatus` begins as `not-started`, as one made in the plugin's own form does. Send `progressStatus`, null among its values, and the note has exactly that.
+
+**Notes that are gone.** A note may still name one that was deleted: a scene seen through that character's eyes, a period that ends at that time, a line about that person. A read tells such a note by the name its link shows, with a null `id`. Sent back as it was read, the reference is accepted where the note being changed still holds it in the same place, and its link stays. Elsewhere, a null `id` answers `422 invalid-reference`.
+
 **Renaming.** Obsidian rewrites the links to a note that takes another name. Where the author has Obsidian ask first, it opens a dialog and waits, and a caller cannot answer a dialog. While **Automatically update internal links** is off in Obsidian's **Files and links** settings, every change that would rename a note or a folder answers `409 link-updates-ask` before anything is written. `GET /v1` says which way it is set, in `canRename`.
 
 **After a rename.** Obsidian may shorten a link it rewrites. The health check then reports `incomplete-link` as repairable, and `repairProject` writes the link back in full.
+
+**Repairing.** `repairProject` puts back what a project is missing and changes nothing a note says. A scene keeps its times and places as it names them, notes and plain words alike. A note that was already in order is listed in `unchanged`.
+
+**Older notes.** `getProjectHealth` counts the notes an older version wrote in `outdatedNotes`, the characters, scenes and worldbuilding notes that read `needsMigration` among them. `migrateProjectNotes` brings them up to date and says how many in `migrated`. A note whose section markers are damaged is passed over, counted in `skipped`, and still reads `needsMigration`. A scene that reads `needsMigration` may say its time and place in plain words, and each wording is given a note, listed in `created`. A scene that is up to date keeps its words.
 
 **Proposing, not changing.** `createRevision` proposes a change to a passage without making it. The author sees it as a card beside the text and decides. It is the gentle way to suggest prose. `acceptRevision` makes the change a revision proposes, as the card's own button does.
 
 **Finding and replacing.** `searchProject` looks for words as they are typed, never as an expression. In a manuscript note it looks in the whole text. In any other note it looks in each thing the note says, and names the field. `replaceInProject` changes the manuscript's notes only. Send `dryRun` first: the answer says how many places would change, and how many revisions and thread appearances would lose their passage.
 
-**Moving a note.** `moveManuscriptNote` changes the reading order and nothing else. A numbered note keeps its name, so `renameManuscriptNote` is what puts the count right afterwards.
+**Formatting.** `formatManuscript` puts what stands between paragraphs in order, in the notes named or in the whole manuscript, as the **Format** button in the Typography panel does. It doubles every single line break between two lines of prose, which a Markdown reader would run together into one paragraph. It brings blank lines in a row down to one, and takes out the spaces at the end of a paragraph and on a blank line. Nothing inside a paragraph is changed, so the spaces a line opens with stay, and so does a row of spaces between two words. A heading, a list, a quote, a table, code and a break written on purpose are left alone too. Send `dryRun` first: the answer counts each kind of change, and how many revisions and thread appearances would lose their place.
+
+**Moving a note.** `moveManuscriptNote` changes the reading order and nothing else. A numbered note keeps its name, so `renameManuscriptNote` is what puts the count right afterwards. The file explorer lists a project's manuscript notes in the order `listManuscriptNotes` gives, while the author has that switched on, so a note moved here moves there at once.
+
+**First headings.** A manuscript may keep each note's name as the note's first heading. `renameManuscriptNote` and `splitManuscriptNote` take `heading`, which gives the renamed or the new note its name as that heading. `mergeManuscriptNoteWithNext` takes `removeHeading`, which leaves out the heading the later note opens with. Left out, each does what the plugin's own form starts on: a heading that says the note's name follows the name, and one the author wrote otherwise is left alone.
 
 **Boards.** A timeline, a beat sheet and a freeform view name a note by its id, and a change is refused where an id names nothing the project has. A timeline, a view of the timelines, a beat sheet and a freeform view each go by a name no other of its kind has. What an operation makes is told by its id in the answer. Taking a scene off a board, or a time off a timeline, needs the delete level, though the note itself stands.
 
@@ -107,7 +119,11 @@ A value that begins with `%` is read back out of percent-encoding first, which s
 
 **Importing.** `inspectImport` says what another project of the vault has to bring, part by part, and `runImport` copies the parts named. Whatever a part cannot stand without comes with it. A link to a part that was not brought is dropped from the copy, and the answer says which. The project you import from is never changed.
 
-**Exporting.** `exportManuscript` writes plain text or Markdown into the folder the author keeps exports in, or a folder below it, and nowhere else. It writes nothing into the folder of a project, this one or another. `exportCanvas` writes a canvas beside the board's own file. Neither writes over a file that already stands unless the call says `overwrite`.
+**Exporting.** `exportManuscript` writes the manuscript, or one note of it, into the folder the author keeps exports in, or a folder below it, and nowhere else. It writes nothing into the folder of a project, this one or another. `format` names the kind of file, which is plain text, Markdown, a Word document, a PDF or pictures. The last three wear the page's dress, so `page.appearance` in the settings is where their font and spacing are set, and `paper` sets the paper of a Word document or a PDF. A PDF is printed by the desktop's own shell, and the call answers `409 format-unavailable` where that cannot be reached. `exportCanvas` writes a canvas beside the board's own file. Neither writes over a file that already stands unless the call says `overwrite`.
+
+**Exporting pictures.** Pictures are written a note at a time. A note is one picture as tall as its text, unless the call or the author names an `imageHeight`. Every picture is then exactly that many pixels tall. A short note's picture is left empty under its text, and a note too long for one is cut into several. `imageHeight: null` asks for no height. A note exported again may leave pictures of the earlier export that the new one does not write. They refuse the call as a file that already stands does, and with `overwrite` they are moved to the trash once the new files are written.
+
+**What an export carries.** The foot of a PDF's pages says which page each is and of how many, as in `3/12`, and so does the foot of each picture of a note cut into several, unless the call says `pageNumbers: false`. A PDF and a picture carry two marks where the call or the author names them: `watermark`, a line of words laid across every page and picture, and `author`, a line at the foot of each. `watermarkStyle` sets the watermark's size, color, opacity, angle and density, and whatever it leaves out is as the author has it. Where the manuscript is written as one file per note, each name begins with its note's place in four digits, as in `0001 Chapter 1.txt`, unless the call says `numbered: false`.
 
 **Pictures.** `addGalleryPictures` takes pictures that already stand in the vault, each by its path, and copies them into the gallery folder of the note's kind. The API carries no picture's bytes. `removeGalleryPicture` sends a picture's file to the trash only where it stands in a gallery folder and no other note shows it.
 
@@ -121,13 +137,13 @@ A value that begins with `%` is read back out of percent-encoding first, which s
 
 **Mentions set aside.** A rule the author made about a mention has no id of its own, so `listMentionIgnores` tells each by an id worked out from what it says. `addMentionIgnore` takes the words exactly as `listNoteMentions` gives them, letter for letter.
 
-**Deleting.** A deleted note goes where the author's Obsidian sends deleted files. A deleted task, thread or revision cannot be brought back. A character, a scene or a worldbuilding note that other notes name is refused with what names it, unless the call says `force=true`. A project is never deleted here. Instead, `archiveProject` puts it away and `restoreProject` brings it back again.
+**Deleting.** A deleted note goes where the author's Obsidian sends deleted files. A deleted task, thread or revision cannot be brought back. A character, a scene or a worldbuilding note that other notes name is refused with what names it, unless the call says `force=true`. A note that loses an entry that way is left whole, and its `etag` holds until it is next changed. A project is never deleted here. Instead, `archiveProject` puts it away and `restoreProject` brings it back again.
 
 **Reads that write.** A read changes nothing the author wrote. The plugin may still put three things right as it reads, as it does whenever it opens a project. A moved project has its link to the first manuscript note pointed at where that note stands. A record file that can no longer be read is set aside under a new name. Statistics and mentions are kept in a cache file of this device's own. `inspectImport` may put the plugin's record of earlier imports right where the two projects show it to be out of date.
 
 ## Operations
 
-The API answers all 163 operations, 61 read, 75 write and 27 delete.
+The API answers all 164 operations, 61 read, 76 write and 27 delete.
 
 A name marked ² needs the write level, ³ the delete level.
 
@@ -143,7 +159,7 @@ A name marked ² needs the write level, ³ the delete level.
 | Entities | `listEntities`, `createEntity`&nbsp;², `getEntity`, `updateEntity`&nbsp;², `deleteEntity`&nbsp;³, `moveEntity`&nbsp;² |
 | Vocabularies | `getVocabulary`, `getVocabularyTree`, `getDefinitionNode`, `createDefinitionNode`&nbsp;², `updateDefinitionNode`&nbsp;², `deleteDefinitionNode`&nbsp;³ |
 | Field templates | `listFieldTemplates`, `createFieldTemplate`&nbsp;², `getFieldTemplate`, `updateFieldTemplate`&nbsp;², `deleteFieldTemplate`&nbsp;³ |
-| Manuscript | `getManuscript`, `listManuscriptNotes`, `getManuscriptNote`, `planManuscriptNumbering`, `createManuscriptNote`&nbsp;², `writeManuscriptNoteBody`&nbsp;², `appendManuscriptNoteBody`&nbsp;², `renameManuscriptNote`&nbsp;², `moveManuscriptNote`&nbsp;², `splitManuscriptNote`&nbsp;², `mergeManuscriptNoteWithNext`&nbsp;², `deleteManuscriptNote`&nbsp;³, `replaceInProject`&nbsp;², `exportManuscript`&nbsp;² |
+| Manuscript | `getManuscript`, `listManuscriptNotes`, `getManuscriptNote`, `planManuscriptNumbering`, `createManuscriptNote`&nbsp;², `writeManuscriptNoteBody`&nbsp;², `appendManuscriptNoteBody`&nbsp;², `renameManuscriptNote`&nbsp;², `moveManuscriptNote`&nbsp;², `splitManuscriptNote`&nbsp;², `mergeManuscriptNoteWithNext`&nbsp;², `deleteManuscriptNote`&nbsp;³, `replaceInProject`&nbsp;², `formatManuscript`&nbsp;², `exportManuscript`&nbsp;² |
 | Tasks | `listTasks`, `getTask`, `listDerivedTasks`, `createTask`&nbsp;², `updateTask`&nbsp;², `moveTask`&nbsp;², `deleteTask`&nbsp;³, `purgeArchivedTasks`&nbsp;³ |
 | Foreshadowing | `listForeshadowing`, `getForeshadowing`, `createForeshadowing`&nbsp;², `updateForeshadowing`&nbsp;², `addForeshadowingOccurrence`&nbsp;², `updateForeshadowingOccurrence`&nbsp;², `deleteForeshadowingOccurrence`&nbsp;³, `deleteForeshadowing`&nbsp;³ |
 | Revisions | `listRevisions`, `getRevision`, `createRevision`&nbsp;², `updateRevision`&nbsp;², `acceptRevision`&nbsp;², `discardRevision`&nbsp;³ |

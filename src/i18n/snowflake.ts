@@ -76,7 +76,7 @@ const en = {
     /** Shorter, for the header menus, where it has one line. */
     localApiMenu: 'Connect your own tools to your projects.',
     reference: 'API reference',
-    referenceText: 'All 163 operations, access levels and errors.',
+    referenceText: 'All 164 operations, access levels and errors.',
     changelog: 'Changelog',
     changelogText: 'What changed in every release.',
     issues: 'Report an issue',
@@ -132,7 +132,7 @@ const en = {
   },
   ctaBand: {
     title: 'Your novel starts with *one sentence*',
-    text: 'Install Snowflake Method from Obsidian’s community plugins. It is free, works offline and keeps every word in your vault.',
+    text: 'Get Snowflake Method from Obsidian’s community plugins. It is free, works offline and keeps every word in your vault.',
   },
   media: {
     screenshot: 'Screenshot',
@@ -177,7 +177,7 @@ const zh: Strings = {
     localApiText: '让电脑上的工具和程序读写你的项目。',
     localApiMenu: '让电脑上的工具和程序读写你的项目。',
     reference: '接口参考',
-    referenceText: '全部 163 个操作，附访问级别与错误码。',
+    referenceText: '全部 164 个操作，附访问级别与错误码。',
     changelog: '更新日志',
     changelogText: '每个版本改了什么。',
     issues: '反馈问题',

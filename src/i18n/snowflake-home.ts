@@ -25,7 +25,7 @@ const en = {
   hero: {
     pill: 'Obsidian plugin · free & open source',
     title: 'Grow a novel\n*from one sentence*',
-    lead: 'Snowflake Method turns Obsidian into a writing room for fiction. Start from a single line, grow it in ten guided steps into characters, scenes and worlds, lay the story out on boards and timelines, then draft it as one continuous manuscript.',
+    lead: 'Snowflake Method turns Obsidian into a writing room for fiction. Start from a single line, grow it in ten steps into characters, scenes and worlds, lay the story out on boards and timelines, then draft it as one continuous manuscript.',
     badges: ['Eight languages', 'Windows, macOS, Linux, iOS and Android', 'Local-first, no account'],
   },
   pains: {
@@ -96,7 +96,7 @@ const en = {
       bullets: [
         'Typewriter scrolling, focus mode and your own typography',
         'Search and replace across the whole manuscript',
-        'Word milestones, automatic chapter numbers and plain-text export',
+        'Word milestones, chapter numbers and export to Word, PDF or images',
       ],
       page: 'manuscript',
       art: 'typewriter',
@@ -346,7 +346,7 @@ const zh: HomeCopy = {
       eyebrow: '正文流',
       title: '整本书，*写在一页上*',
       text: '每一章都是独立的笔记，正文流却把它们连成连续的一页来读写，就像 Scrivener 的 Scrivenings 模式。上千章的长篇也依然流畅。',
-      bullets: ['打字机滚动、专注模式与自定义排版', '在整部正文里查找和替换', '字数里程碑、自动章节编号与纯文本导出'],
+      bullets: ['打字机滚动、专注模式与自定义排版', '在整部正文里查找和替换', '字数里程碑、自动章节编号，还能导出 Word、PDF 和图片'],
       page: 'manuscript',
       art: 'typewriter',
       alt: '',

@@ -27,7 +27,7 @@ export interface CommandGroup {
   commands: Command[];
 }
 
-export const source = '326e7dfefc517375';
+export const source = 'e78856e91ef028ac';
 
 /** Groups in page order, each with its commands; `id:where` marks a command offered only somewhere. */
 const layout: [group: string, commands: string[]][] = [
@@ -101,8 +101,8 @@ const en: Copy = {
     'manuscript-stop-editing': ['Stop editing the current manuscript note', 'Leave the note at the center of the page and return it to reading view.'],
     'search-manuscript': ['Search the manuscript', 'Open the search bar above the manuscript stream, to find words anywhere in the manuscript.'],
     'search-replace-manuscript': ['Search and replace in the manuscript', 'Open the manuscript stream’s search bar with its replace row.'],
-    'export-manuscript': ['Export the manuscript as plain text', 'Save the whole manuscript as plain text in the export folder.'],
-    'export-manuscript-note': ['Export the current manuscript note as plain text', 'Save the note at the center of the page as plain text in the export folder.'],
+    'export-manuscript': ['Export the manuscript', 'Save the whole manuscript in the export folder, in the format you chose.'],
+    'export-manuscript-note': ['Export the current manuscript note', 'Save the note at the center of the page in the export folder, in the format you chose.'],
     'copy-manuscript-note': ['Copy the current manuscript note as plain text', 'Copy the note at the center of the page to the clipboard, with every mark removed.'],
     'toggle-typewriter-scrolling': ['Toggle typewriter scrolling', 'Keep the line you are writing at the middle of the page.'],
     'set-focus-mode-off': ['Set focus mode to off', 'Turn focus mode off, so nothing on the page is faded.'],
@@ -204,8 +204,8 @@ const zh: Copy = {
     'manuscript-stop-editing': ['退出当前正文笔记的编辑', '让页面正中的那一篇退出写作状态，回到渲染后的样子。'],
     'search-manuscript': ['在正文中查找', '打开正文流上方的查找栏，在整部正文里查找。'],
     'search-replace-manuscript': ['在正文中查找并替换', '打开带替换栏的查找栏，在整部正文里替换。'],
-    'export-manuscript': ['将全篇正文导出为纯文本', '把整部正文导出为纯文本，写进导出文件夹。'],
-    'export-manuscript-note': ['将当前正文笔记导出为纯文本', '把页面正中的这一篇导出为纯文本，写进导出文件夹。'],
+    'export-manuscript': ['导出全篇正文', '把整部正文按你选的格式导出，写进导出文件夹。'],
+    'export-manuscript-note': ['导出当前正文笔记', '把页面正中的这一篇按你选的格式导出，写进导出文件夹。'],
     'copy-manuscript-note': ['复制当前正文笔记为纯文本', '去掉页面正中这一篇的所有标记，再放到剪贴板。'],
     'toggle-typewriter-scrolling': ['切换打字机滚动', '让正在写的一行保持在页面中部。'],
     'set-focus-mode-off': ['将专注模式设为关', '关闭专注模式，不淡化任何内容。'],
